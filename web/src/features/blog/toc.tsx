@@ -4,13 +4,15 @@ export function Toc({ items }: { items: TocItem[] }) {
   if (items.length === 0) return null;
   return (
     <nav aria-label="目录" className="text-sm">
-      <p className="mb-3 font-medium">目录</p>
-      <ul className="space-y-1.5 border-l border-zinc-200 dark:border-zinc-800">
+      <p className="mb-4 font-semibold">目录</p>
+      <ul className="space-y-2 border-l border-line-strong">
         {items.map((item) => (
-          <li key={item.id} className={item.depth === 3 ? "pl-6" : "pl-3"}>
+          <li key={item.id} className={item.depth === 3 ? "pl-7" : "pl-4"}>
             <a
               href={`#${item.id}`}
-              className="block leading-6 text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
+              className={`block leading-snug transition-colors hover:text-ink ${
+                item.depth === 2 ? "text-ink-2" : "text-subtle"
+              }`}
             >
               {item.text}
             </a>

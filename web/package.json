@@ -10,6 +10,9 @@
     "import-hexo": "node scripts/import-hexo-post.mjs"
   },
   "dependencies": {
+    "@fontsource-variable/hanken-grotesk": "^5.3.1",
+    "@fontsource-variable/jetbrains-mono": "^5.3.1",
+    "@fontsource-variable/newsreader": "^5.3.1",
     "@shikijs/rehype": "^4.6.1",
     "hast-util-to-string": "^3.0.1",
     "next": "16.5.1",

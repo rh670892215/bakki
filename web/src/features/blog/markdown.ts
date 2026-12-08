@@ -28,6 +28,22 @@ function rehypePostImages(slug: string) {
   };
 }
 
+// 宽表格在窄屏上横向滚动，而不是撑破页面
+function rehypeScrollableTables() {
+  return (tree: Root) => {
+    visit(tree, "element", (node: Element, index, parent) => {
+      if (node.tagName !== "table" || !parent || index === undefined) return;
+      parent.children[index] = {
+        type: "element",
+        tagName: "div",
+        properties: { className: ["table-wrap"] },
+        children: [node],
+      };
+      return "skip";
+    });
+  };
+}
+
 function rehypeCollectToc(toc: TocItem[]) {
   return (tree: Root) => {
     visit(tree, "element", (node: Element) => {
@@ -61,6 +77,7 @@ export async function renderMarkdown(source: string, slug: string) {
     .use(rehypeSanitize, sanitizeSchema)
     .use(rehypeSlug)
     .use(rehypePostImages, slug)
+    .use(rehypeScrollableTables)
     .use(rehypeCollectToc, toc)
     .use(rehypeShiki, {
       themes: { light: "github-light", dark: "github-dark" },

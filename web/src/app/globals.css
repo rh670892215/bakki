@@ -1,54 +1,137 @@
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
+/*
+ * 设计语言：暖调中性色 + 衬线/无衬线混排 + 细线分区（灵感来自编辑型网站排版）。
+ * 只做浅色主题：暖白纸面是这套视觉的基础，深色只用于页脚与"岸"的视觉面板。
+ *
+ * 字体：拉丁字符用自托管的开源字体（npm 包，构建期无需访问 Google）；
+ * 中文回落到系统字体——衬线用宋体/思源宋体，无衬线用苹方/思源黑体。
+ */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  /* 中文站点用系统字体：无需构建期下载字体，且各平台都有完整中文字形 */
+  --color-paper: #faf9f5; /* 页面底色 */
+  --color-card: #f0eee6; /* 卡片 */
+  --color-card-2: #f5f4ed; /* 次级面 */
+  --color-line: #e8e6dc; /* 细分隔线 */
+  --color-line-strong: #d1cfc5; /* 描边 */
+  --color-ink: #141413; /* 正文/标题 */
+  --color-ink-2: #3d3d3a; /* 次级正文 */
+  --color-muted: #5e5d59; /* 说明文字 */
+  --color-subtle: #87867f; /* 元信息 */
+  --color-clay: #c4613f; /* 强调色：岸边陶土 */
+  --color-night: #141413; /* 深色面 */
+  --color-night-2: #262624;
+  --color-on-night: #faf9f5;
+  --color-on-night-muted: #b0aea5;
+
   --font-sans:
-    -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB",
-    "Microsoft YaHei", "Noto Sans CJK SC", "Segoe UI", Roboto, sans-serif;
+    "Hanken Grotesk Variable", -apple-system, BlinkMacSystemFont, "PingFang SC",
+    "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  --font-serif:
+    "Newsreader Variable", "Songti SC", "Noto Serif SC", "Source Han Serif SC",
+    "Noto Serif CJK SC", STSong, SimSun, serif;
   --font-mono:
-    ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo, Consolas, monospace;
+    "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, Consolas,
+    monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+:root {
+  color-scheme: light;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
+  background: var(--color-paper);
+  color: var(--color-ink);
   font-family: var(--font-sans);
+  font-feature-settings: "ss01", "cv11";
 }
 
-/* 锚点跳转时避开吸顶导航 */
+::selection {
+  background: #ebdbbc;
+}
+
+/* ---------- 文章正文 ---------- */
+.prose {
+  --tw-prose-body: var(--color-ink-2);
+  --tw-prose-headings: var(--color-ink);
+  --tw-prose-lead: var(--color-muted);
+  --tw-prose-links: var(--color-ink);
+  --tw-prose-bold: var(--color-ink);
+  --tw-prose-counters: var(--color-subtle);
+  --tw-prose-bullets: #b0aea5;
+  --tw-prose-hr: var(--color-line);
+  --tw-prose-quotes: var(--color-ink-2);
+  --tw-prose-quote-borders: var(--color-line-strong);
+  --tw-prose-captions: var(--color-subtle);
+  --tw-prose-code: var(--color-ink);
+  --tw-prose-pre-code: var(--color-ink);
+  --tw-prose-pre-bg: var(--color-card);
+  --tw-prose-th-borders: var(--color-line-strong);
+  --tw-prose-td-borders: var(--color-line);
+  line-height: 1.85;
+  /* 长网址、长行内代码在窄屏上允许断行，避免撑宽页面（代码块不受影响：pre 不换行、横向滚动） */
+  overflow-wrap: anywhere;
+}
 .prose :is(h2, h3, h4) {
-  scroll-margin-top: 5rem;
+  scroll-margin-top: 2rem;
+  letter-spacing: -0.01em;
+}
+.prose a {
+  text-decoration-color: var(--color-clay);
+  text-underline-offset: 3px;
+}
+.prose a:hover {
+  color: var(--color-clay);
+}
+.prose mark {
+  background: #ebdbbc;
+  color: inherit;
+  padding: 0 0.15em;
+  border-radius: 2px;
+}
+.prose img {
+  border-radius: 8px;
+}
+/* 宽表格在窄屏上横向滚动（容器由 rehypeScrollableTables 生成） */
+.prose .table-wrap {
+  margin: 1.75em 0;
+  overflow-x: auto;
+}
+.prose .table-wrap table {
+  margin: 0;
+}
+.prose :not(pre) > code {
+  background: var(--color-card);
+  border-radius: 4px;
+  padding: 0.15em 0.35em;
+  font-weight: 500;
+}
+.prose :not(pre) > code::before,
+.prose :not(pre) > code::after {
+  content: none;
 }
 
-/* 代码高亮（Shiki 双主题）：浅色为默认内联色，深色模式切到 --shiki-dark 变量 */
+/* 代码块：Shiki 浅色主题，底色换成卡片色 */
 .prose pre.shiki {
-  border: 1px solid rgb(0 0 0 / 0.08);
+  background-color: var(--color-card) !important;
+  border: 1px solid var(--color-line);
+  border-radius: 10px;
 }
 .prose pre.shiki code {
-  font-size: 0.85em;
+  font-size: 0.84em;
 }
-@media (prefers-color-scheme: dark) {
-  .shiki,
-  .shiki span {
-    color: var(--shiki-dark) !important;
-    background-color: var(--shiki-dark-bg) !important;
+
+/* ---------- "岸"视觉面板 ---------- */
+@keyframes shore-drift {
+  to {
+    transform: translateX(-600px);
   }
-  .prose pre.shiki {
-    border-color: rgb(255 255 255 / 0.1);
+}
+.shore-wave {
+  animation: shore-drift linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .shore-wave {
+    animation: none;
   }
 }

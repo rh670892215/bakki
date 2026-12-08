@@ -15,6 +15,7 @@ bank 的个人网站：博客、项目与实验。
 | 目录 | 内容 |
 |---|---|
 | `web/` | Next.js 16（App Router）+ React 19 + TypeScript + Tailwind CSS 4，静态导出 |
+| `web/content/` | 站点内容（博客文章等），Markdown + 同目录配图 |
 | `api/` | Go 1.27，标准库 `net/http` 路由 + pgx + goose 迁移 + slog |
 | `deploy/` | 生产编排、本地开发数据库、服务器脚本 |
 | `.github/workflows/` | CI（vet / test / lint / build）与 CD（经 SSH 送源码，服务器构建并发布） |
@@ -38,6 +39,50 @@ cd web && pnpm install && pnpm dev
 (cd api && go vet ./... && go test -race ./...)
 (cd web && pnpm lint && pnpm build)
 ```
+
+## 写博客
+
+每篇文章一个目录，目录名即网址（`/blog/<slug>`，只用小写字母、数字、连字符）：
+
+```
+web/content/blog/linux-kernel/
+├── index.md        正文
+└── fig-01.webp     配图，正文里用相对路径 ![说明](./fig-01.webp)
+```
+
+```markdown
+---
+title: 文章标题
+date: 2026-12-08          # YYYY-MM-DD，按此排序
+summary: 一句话摘要        # 显示在列表页
+tags: [Go, 并发]
+draft: false              # true：只在本地 pnpm dev 可见，不会发布
+---
+```
+
+写完 `git push` 即发布（约 1.5 分钟）。本地预览：`cd web && pnpm dev`（新增配图后需重启以同步）。
+也可以直接在 GitHub 网页上编辑 `web/content/blog/` 下的文件并提交。
+
+迁移旧 Hexo 文章（自动转换配图为 WebP、清理 Hexo 专有写法，需 `brew install webp`）：
+
+```bash
+cd web && pnpm import-hexo ~/files/blog/source "_posts/<文件名>.md" <slug> <YYYY-MM-DD>
+```
+
+## 新增功能模块
+
+博客是第一个模块，其余模块照同样的结构加：
+
+| 层 | 位置 | 说明 |
+|---|---|---|
+| 前端路由 | `web/src/app/<module>/` | 页面 |
+| 前端逻辑 | `web/src/features/<module>/` | 数据读取、组件，模块之间互不引用 |
+| 导航 | `web/src/config/site.ts` | 在 `nav` 里登记 |
+| 后端 | `api/internal/<module>/` | handler + 存储，在 `httpapi.New` 中挂到 `/api/<module>/` |
+| 表结构 | `api/internal/store/migrations/` | 新增迁移文件，随发布自动执行 |
+
+前端是静态导出：页面在构建期生成，运行时的动态数据（阅读量、留言、登录态等）由浏览器调用 `/api/*` 获取。
+若将来某个模块需要按请求服务端渲染，可把 web 切换为 Next standalone 模式（多一个 Node 容器），页面代码基本不变。
 
 ## 发布流程
 

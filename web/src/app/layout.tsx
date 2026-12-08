@@ -1,15 +1,22 @@
 import type { Metadata } from "next";
+import { SiteFooter } from "@/components/site-footer";
+import { SiteHeader } from "@/components/site-header";
+import { site } from "@/config/site";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "bakki · 岸",
-  description: "bank 的个人网站：博客、项目与实验。",
+  title: { default: site.name, template: `%s · ${site.name}` },
+  description: site.description,
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="zh-CN" className="h-full antialiased">
-      <body className="flex min-h-full flex-col">{children}</body>
+      <body className="flex min-h-full flex-col">
+        <SiteHeader />
+        <main className="flex flex-1 flex-col">{children}</main>
+        <SiteFooter />
+      </body>
     </html>
   );
 }

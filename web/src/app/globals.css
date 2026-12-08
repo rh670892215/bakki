@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@plugin "@tailwindcss/typography";
 
 :root {
   --background: #ffffff;
@@ -27,4 +28,27 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
+}
+
+/* 锚点跳转时避开吸顶导航 */
+.prose :is(h2, h3, h4) {
+  scroll-margin-top: 5rem;
+}
+
+/* 代码高亮（Shiki 双主题）：浅色为默认内联色，深色模式切到 --shiki-dark 变量 */
+.prose pre.shiki {
+  border: 1px solid rgb(0 0 0 / 0.08);
+}
+.prose pre.shiki code {
+  font-size: 0.85em;
+}
+@media (prefers-color-scheme: dark) {
+  .shiki,
+  .shiki span {
+    color: var(--shiki-dark) !important;
+    background-color: var(--shiki-dark-bg) !important;
+  }
+  .prose pre.shiki {
+    border-color: rgb(255 255 255 / 0.1);
+  }
 }

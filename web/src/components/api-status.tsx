@@ -7,9 +7,9 @@ type Ready = { status: string; db: string; version: string };
 type State =
   | { kind: "loading" }
   | { kind: "ok"; data: Ready }
-  | { kind: "error"; message: string };
+  | { kind: "error" };
 
-// 浏览器 → Caddy → Go API → PostgreSQL 全链路探针，用于验证基础设施。
+// 浏览器 → Caddy → Go API → PostgreSQL 全链路探针
 export function ApiStatus() {
   const [state, setState] = useState<State>({ kind: "loading" });
 
@@ -18,28 +18,24 @@ export function ApiStatus() {
     fetch("/api/readyz", { signal: ctrl.signal, cache: "no-store" })
       .then(async (res) => {
         const data = (await res.json()) as Ready;
-        setState(
-          res.ok ? { kind: "ok", data } : { kind: "error", message: `HTTP ${res.status}` },
-        );
+        setState(res.ok ? { kind: "ok", data } : { kind: "error" });
       })
-      .catch((err: unknown) => {
-        if (!ctrl.signal.aborted) setState({ kind: "error", message: String(err) });
+      .catch(() => {
+        if (!ctrl.signal.aborted) setState({ kind: "error" });
       });
     return () => ctrl.abort();
   }, []);
 
-  const dot =
-    state.kind === "ok" ? "bg-emerald-500" : state.kind === "error" ? "bg-red-500" : "bg-zinc-400";
-  const text =
+  const [dot, text] =
     state.kind === "ok"
-      ? `API 正常 · 数据库 ${state.data.db} · 版本 ${state.data.version}`
+      ? ["bg-emerald-500", `服务正常 · ${state.data.version.slice(0, 7)}`]
       : state.kind === "error"
-        ? `API 不可用（${state.message}）`
-        : "正在检查 API…";
+        ? ["bg-red-500", "服务不可用"]
+        : ["bg-zinc-400", "检查服务状态…"];
 
   return (
-    <p className="flex items-center gap-2 font-mono text-sm text-zinc-500 dark:text-zinc-400">
-      <span className={`inline-block h-2 w-2 rounded-full ${dot}`} />
+    <p className="flex items-center gap-2 font-mono text-xs" title="Caddy → Go API → PostgreSQL">
+      <span className={`inline-block h-1.5 w-1.5 rounded-full ${dot}`} />
       {text}
     </p>
   );

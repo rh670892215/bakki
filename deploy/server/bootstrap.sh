@@ -10,6 +10,7 @@
 #   3. 首次生成 .env（随机数据库密码）
 #   4. 把 CI 公钥写入 deploy 的 authorized_keys，并强制绑定到 deploy.sh
 #   5. 安装每日备份的 cron
+#   6. 安装运维别名 bakki / bakki-compose / bakki-backup
 set -euo pipefail
 
 PUBKEY=${1:?usage: bootstrap.sh "<ssh public key used by CI>"}
@@ -54,5 +55,13 @@ cat > /etc/cron.d/bakki << EOF
 15 4 * * * deploy $APP_DIR/bin/backup.sh >> $APP_DIR/backups/backup.log 2>&1
 EOF
 chmod 644 /etc/cron.d/bakki
+
+# 6. 运维别名（/opt/bakki 只对 deploy 可见，日常操作统一以 deploy 身份执行）
+cat > /etc/profile.d/bakki.sh << EOF
+alias bakki='sudo -u deploy $APP_DIR/bin/deploy.sh'
+alias bakki-compose='sudo -u deploy docker compose --project-directory $APP_DIR'
+alias bakki-backup='sudo -u deploy $APP_DIR/bin/backup.sh'
+EOF
+chmod 644 /etc/profile.d/bakki.sh
 
 echo "bootstrap done"

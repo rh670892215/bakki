@@ -9,7 +9,7 @@
 #   rollback [sha]   回滚到指定版本（默认上一个版本）
 #   status           当前版本、可回滚版本、容器状态
 #
-# 手动执行：sudo -u deploy /opt/bakki/bin/deploy.sh status
+# 手动执行：bakki status（bootstrap 安装的别名，等价于 sudo -u deploy /opt/bakki/bin/deploy.sh status）
 set -euo pipefail
 
 APP_DIR=/opt/bakki
@@ -124,7 +124,11 @@ cmd_status() {
   echo "site:     $(env_get SITE_ADDRESS)"
   echo "releases (newest first):"
   releases_list | head -n "$KEEP_RELEASES" | sed 's/^/  /'
-  docker compose ps --format 'table {{.Service}}\t{{.Image}}\t{{.Status}}'
+  if [[ -f docker-compose.yml ]]; then
+    docker compose ps --format 'table {{.Service}}\t{{.Image}}\t{{.Status}}'
+  else
+    echo "(not deployed yet)"
+  fi
 }
 
 case "$CMD" in

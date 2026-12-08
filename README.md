@@ -63,12 +63,14 @@ CI 需要的仓库 Secrets：
 
 服务器目录 `/opt/bakki`：`.env`（密钥与配置，不进仓库）、`docker-compose.yml`（随发布更新）、`releases/`、`backups/`、`bin/`。
 
+`/opt/bakki` 只对 `deploy` 用户可见，日常操作用 bootstrap 安装的别名（以 `deploy` 身份执行）：
+
 ```bash
 ssh bakki
-sudo -u deploy /opt/bakki/bin/deploy.sh status            # 当前版本 / 可回滚版本 / 容器状态
-sudo -u deploy /opt/bakki/bin/deploy.sh rollback [sha]    # 回滚（默认上一版本）
-cd /opt/bakki && sudo docker compose logs -f api          # 查看日志
-sudo -u deploy /opt/bakki/bin/backup.sh                   # 立即备份数据库
+bakki status                     # 当前版本 / 可回滚版本 / 容器状态
+bakki rollback [sha]             # 回滚（默认上一版本）
+bakki-compose logs -f api        # 查看日志（任意 docker compose 子命令）
+bakki-backup                     # 立即备份数据库
 ```
 
 - **备份**：每天 04:15 `pg_dump` 到 `/opt/bakki/backups`，保留 14 天。备份与数据同盘，只防误操作；整机故障依赖腾讯云快照（建议在控制台开启定期快照），后续可加 COS 异地备份。
@@ -78,4 +80,4 @@ sudo -u deploy /opt/bakki/bin/backup.sh                   # 立即备份数据�
 
 1. DNS 添加 A 记录：`bakki.art`、`www.bakki.art` → 服务器 IP
 2. 服务器 `/opt/bakki/.env` 设置 `SITE_ADDRESS=bakki.art, www.bakki.art`
-3. `cd /opt/bakki && sudo -u deploy docker compose up -d`：web 容器以新配置重建，Caddy 自动申请并续期证书
+3. `bakki-compose up -d`：web 容器以新配置重建，Caddy 自动申请并续期证书

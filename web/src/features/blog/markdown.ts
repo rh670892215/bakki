@@ -1,6 +1,8 @@
 import rehypeShiki from "@shikijs/rehype";
 import type { Element, Root } from "hast";
 import { toString } from "hast-util-to-string";
+import rehypeRaw from "rehype-raw";
+import rehypeSanitize, { defaultSchema } from "rehype-sanitize";
 import rehypeSlug from "rehype-slug";
 import rehypeStringify from "rehype-stringify";
 import remarkGfm from "remark-gfm";
@@ -40,14 +42,23 @@ function rehypeCollectToc(toc: TocItem[]) {
   };
 }
 
-// 构建期把 Markdown 渲染为 HTML。不开启原始 HTML 透传（remark-rehype 默认丢弃），
-// 因此输出可以安全地直接插入页面。
+// 允许文章内嵌 HTML（表格、折叠块等），但按 GitHub 的白名单过滤：剔除 script、事件属性、
+// javascript: 链接与内联样式，未知标签去壳留文字。额外放行 <mark> 用于高亮。
+const sanitizeSchema = {
+  ...defaultSchema,
+  tagNames: [...(defaultSchema.tagNames ?? []), "mark"],
+};
+
+// 构建期把 Markdown 渲染为 HTML。原始 HTML 先解析再过滤，因此输出可以安全地插入页面。
+// 顺序要点：sanitize 在 slug / shiki 之前，否则会把生成的 id 与高亮样式一并过滤掉。
 export async function renderMarkdown(source: string, slug: string) {
   const toc: TocItem[] = [];
   const file = await unified()
     .use(remarkParse)
     .use(remarkGfm)
-    .use(remarkRehype)
+    .use(remarkRehype, { allowDangerousHtml: true })
+    .use(rehypeRaw)
+    .use(rehypeSanitize, sanitizeSchema)
     .use(rehypeSlug)
     .use(rehypePostImages, slug)
     .use(rehypeCollectToc, toc)

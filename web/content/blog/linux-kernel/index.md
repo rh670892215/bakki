@@ -1,10 +1,8 @@
 ---
-title: linux内核
+title: "linux内核"
 date: 2023-07-11
-summary: 从 CPU、IO、内存、网络四个方向梳理 Linux 内核机制——调度器、IO 调度、内存分配、流量控制与 cgroup 资源隔离，附常用排查命令与实验。
-tags:
-  - Linux
-  - 操作系统
+summary: "从 CPU、IO、内存、网络四个方向梳理 Linux 内核机制——调度器、IO 调度、内存分配、流量控制与 cgroup 资源隔离，附常用排查命令与实验。"
+tags: ["Linux", "操作系统"]
 draft: false
 ---
 
@@ -167,17 +165,13 @@ soft：软中断
 
 以网卡接收数据包为例，cpu把一次网卡数据接收分成中断的上半部和下半部，其中上半部是硬中断`irq`，只负责数据的接收，具体的协议解包等操作放在中断的下半部进行处理，其中软中断是中断下半部的一种实现方式。
 
-
 #### perf
 
-
 #### pidstat
-
 
 #### cat /proc/cpuinfo
 查看CPU硬件配置信息，
 bogomips：CPU每秒钟可以跑多少百万的CPU指令(整数运算单元)，相对比较客观的对CPU运算能力的评估。
-
 
 ### NUMA
 NUMA技术
@@ -220,7 +214,6 @@ cat /boot/config-5.4.119-1-tlinux4-0008 | grep HZ
 ![硬件始时钟中断](./fig-07.webp)
 如图可以看出，系统中当前的始终中断频率是每秒钟250次。通过调整这个值可以调整服务器更倾向于高响应速度和高吞吐量，比如上图中的系统，就被配置成了高吞吐量，时钟中断频率较低，减少上下文切换的次数。（时间片轮转，时间片较大）
 
-
 ### 调度器
 **O1调度器**
 进程可分成如下两类：
@@ -237,7 +230,6 @@ NI（静态优先级），nice值，值越大优先级越低，可以通过`reni
 ![chrt](./fig-09.webp)
 对于老版本的服务器，`top`命令中展示的`PR`值可能会动态调整，最多在`-5 ~ +5`之间浮动，如：IO消耗性进程PR值-5，CPU消耗性进程PR值+5。但是对于新版本的服务器就不会动态调整了，因为不再使用O1调度器了。
 
-
 **CFS调度器**
 完全公平调度保证该进程在预期时间内一定能被执行，
 `/proc/sys/kernel/sched_latency_ns`文件下存储了这个预期时间,具体的时间片是这个时间除以所有R状态的进程个数；
@@ -249,7 +241,6 @@ NI（静态优先级），nice值，值越大优先级越低，可以通过`reni
 底层使用红黑树，key为进程占用cpu时间，占用cpu时间少的进程会被添加到左子树，也就越先优先调度，执行之后其执行时间增加，再加回红黑树；对于IO型进程，经常会主动让出cpu等待IO，其占用cpu的时间就较短，所以其被优先调度的几率就越高，也就天然形成IO消耗型进程优先级更高，这也就导致了上面说过的内核不再动态调整进程优先级了，因为在调度算法层面解决了使IO消耗型进程优先级较高的问题。
 
 每个cpu内部都有一个这样的红黑树，通过计算整个红黑树的一个标准值，将标准值赋给这个key值；（否则可能会导致一个父进程通过不断开启新的子进程来达到一直占用cpu的目的）
-
 
 ### 资源隔离
 首先来讨论一下cgroup，路径`/sys/fs/cgroup`下面可以设置资源隔离。
@@ -274,7 +265,6 @@ cgexec -g cpuset:bankren ./prime &> /dev/null &
 执行结果：
 ![cgroup_res](./fig-12.webp)
 可以看到只有配置的1,2号的cpu存在占用。
-
 
 **配置进程占用cpu的上限（配额）**
 `cat cpu.cfs_period_us`：cpu在1s内被分成多少份；
@@ -318,7 +308,6 @@ cat /sys/fs/cgroup/cpu/bank/tasks
 ```
 查看`cgroup`是`bank`下有哪些进程在执行。
 
-
 查看进程的相关信息，下面路径下的文件存储了进程相关的各种信息：
 ```bash
 cd /proc/[pid]
@@ -357,7 +346,6 @@ iostat -x 1
 strace -tt -p [pid]
 ```
 查看指定进程的系统调用。
-
 
 #### lsof
 ```bash
@@ -412,7 +400,6 @@ bash    23095 root  255u   CHR              136,0       0t0          3 /dev/pts/
 - NODE：文件的节点号。
 - NAME：文件的路径和名称。
 
-
 #### stat
 ```bash
 stat [file_path]
@@ -434,14 +421,11 @@ man 2 open
 write-through & sync IO    : write-through = sync IO
 write-back 写回, 内核把内存数据写到硬盘
 
-
 #### sync
 `sync`全局同步，触发全局的buf/cache中文件的写回;
 `fsync <fd>` 只针对某个文件同步，写回;
 `fdatasync` 只同步数据内容，写回;
 文件的存储分成两部分，1. 文件实际数据；2. 文件元信息，如属性信息等。对于`fdatasync`就是只同步第一部分的文件实际数据，而不同步属性信息；
-
-
 
 #### mount
 `mount`命令可以用于查看当前系统中已经挂载的文件系统列表。如果不指定任何参数，mount命令会列出当前系统中已经挂载的所有文件系统。
@@ -450,8 +434,6 @@ write-back 写回, 内核把内存数据写到硬盘
 - `noatime` 挂载的时候设置不写atime 
 - `ro` 只读 
 - `Sync` 同步挂载
-
-
 
 ### linux IO体系结构
 ```bash
@@ -476,7 +458,6 @@ dumpe2fs执行结果：
 
 文件系统的结构如下：
 ![文件系统结构](./fig-18.webp)
-
 
 ```bash
 # 查看系统中inode的使用情况
@@ -552,7 +533,6 @@ EXT4_N_BLOCKS = 15，其中前12个是直接指针，直接指向block块，第1
 - 二级：1k * 1k * 4k	        =>    4G
 - 三级：1 k* 1k * 1k * 4k	    =>    4T
 
-
 ```bash
 # 修改文件的操作权限,通过 + 实现添加不配置
 chattr
@@ -564,7 +544,6 @@ lsattr
 ```
 
 #### xfs文件系统
-
 
 ### linux IO调度
 查看系统挂载的全部磁盘：
@@ -599,7 +578,6 @@ discard_zeroes_data   logical_block_size  minimum_io_size         read_ahead_kb 
 [root@VM-236-124-centos /sys/class/block/vda/queue/iosched]# ls
 fifo_batch  front_merges  read_expire  write_expire  writes_starved
 ```
-
 
 下面来讨论一下几种IO调度策略：（下面的调度策略都是对于机械硬盘来说的，对于SSD有无调度策略对性能几乎没有影响）
 #### CFQ
@@ -682,7 +660,6 @@ struct cfq_rb_root service_tree_idle;
 
 #### kyber
 
-
 ### 资源隔离
 设置IO资源隔离的路径：
 ```bash
@@ -711,8 +688,6 @@ blkio.diskstats_recursive             blkio.throttle.readwrite_iops_device
 - blkio.throttle.read_iops_device：用于限制块设备IO读取速率的IOPS（每秒IO操作数）。
 - blkio.throttle.write_bps_device：用于限制块设备IO写入速率的字节数/秒。
 - blkio.throttle.write_iops_device：用于限制块设备IO写入速率的IOPS（每秒IO操作数）。
-
-
 
 #### 实验：
 ```bash
@@ -750,7 +725,6 @@ brw-rw---- 1 root disk 253, 1 Sep  6  2022 /dev/vda1
 [root@VM-236-124-centos /sys/fs/cgroup/blkio/bankren]# echo $[10*1024*1024]
 10485760
 ```
-
 
 快速计算：
 ```bash
@@ -819,7 +793,6 @@ Average:     12980661   3144367     19.50    294157   2021976   2228756     13.8
 |kbactive|活跃内存||
 |kbinact|非活跃内存||
 |kbdirty|脏内存||
-
 
 ```bash
 sar -B 1
@@ -917,7 +890,6 @@ swapon -s
 
 #### ps
 
-
 #### vmstat
 ```bash
 [root@VM-236-124-centos /dev/shm]# vmstat 1
@@ -933,7 +905,6 @@ procs -----------memory---------- ---swap-- -----io---- -system-- ------cpu-----
 ```
 这里`cs`是指上下文切换次数，如中断或进程切换会导致上下文切换。
 
-
 #### cat /proc/meminfo 
 查看系统的内存占用情况。
 
@@ -941,12 +912,10 @@ procs -----------memory---------- ---swap-- -----io---- -system-- ------cpu-----
 32位操作系统内存布局：
 ![32位操作系统内存布局](./fig-23.webp)
 
-
 64位操作系统内存布局：
 ![64位操作系统内存布局](./fig-24.webp)
 
 ### 内存申请
-
 
 申请内存方式：
 int a;
@@ -988,7 +957,6 @@ cat /proc/slabinfo
 slabtop
 ```
 如果free的used很高，但是ps里占用都很低。就要考虑可能是内核用的，ps看不到。这时看slabtop。
-
 
 内存回收：
 ```bash
@@ -1093,7 +1061,6 @@ LISTEN      0      4096                                  [::]:9013              
 `ss`指令兼容`netstat`指令的参数，建议使用ss指令。
 上面的输出，若处于`LISTEN`状态的`Send-Q`不是零，则这个值表示这个`socket`的`backup`（全连接队列数）是多大。
 
-
 ```bash
 # 查看详细信息
 ss -i
@@ -1129,8 +1096,6 @@ sar -n DEV 1
 ```
 关注前四个参数，每秒网卡接收包数、发送包数、接收字节数、发送字节数
 
-
-
 ```bash
 # 查看网卡的错误状态
 sar -n EDEV 1
@@ -1138,8 +1103,6 @@ sar -n EDEV 1
 
 #### tcpdump
 抓包指令
-
-
 
 ### traffic control 流量控制
 在讨论下面的tcp前，先来讨论下linux内核对网卡队列的控制。
@@ -1192,7 +1155,6 @@ tc qd add dev eth1 root red limit 200000 min 20000 max 40000 avpkt 1000 burst 10
 - `adaptive`:开启智能probability参数选择，当平均队列长度超过(max-min)/2时，RED会动态的根据情况让probability的值在1%到50%之间变化；
 - `bandwidth`:用于在网络空闲的时候计算平均队列长度的参数，应配置成网络的实际带宽大小；
 
-
 #### CoDel & fq_codel队列
 ##### CoDel算法
 与RED算法不同，CoDel是通过数据包在队列中的驻留时间来进行控制。
@@ -1228,7 +1190,6 @@ flow:根据源地址、源端口、目的地址、目的端口、协议类型的
 5. 调度A，现在可以发送数据了，`deficit`变成-200；
 .....
 
-
 #### SFQ随机公平队列
 SFQ使用将每个会话散列到有限的FIFO队列中，然后使用轮询的方式调度队列，以实现公平调度，同时会定时更改使用的散列算法来保证公平。
 
@@ -1237,7 +1198,6 @@ SFQ使用将每个会话散列到有限的FIFO队列中，然后使用轮询的�
 - `quantum`:一个流至少要传输多少字节后才切换到下一个队列。却省设置为一个最大包的长度(MTU 的大小)。不要设置这个数值低于 MTU！
 - `redflowlimit`:用来限制在RED模式下的SFQ的每个队列的字节数上限。
 - `depth`:限制每一个队列的深度（长度），默认值127，只能减少，单位包个数
-
 
 一般将SFQ随机公平队列和RED搭配使用，使用RED来调度单个队列中的请求，来避免bufferbloat，队列间使用SFQ随机公平队列进行调度，来保证公平，SFQ随机公平队列和RED的对应关系更像是前面介绍的CoDel算法和fq_codel队列。
 ![sfq](./fig-27.webp)
@@ -1250,7 +1210,6 @@ SFQ使用将每个会话散列到有限的FIFO队列中，然后使用轮询的�
 1. 数据包到来的速率等于虚拟数据的产生速率，则无延时，直接对数据进行处理；
 2. 数据包到来的速率小于虚拟数据的产生速率，token队列中的元素会进行累积，可以应对短暂的流量突增；
 3. 数据包到来的速率大于虚拟数据的产生速率，数据包会在队列中等待，等待令牌到来时才能继续处理，若数据包队列满了还有数据到来，会导致丢包；
-
 
 #### HTB队列
 在有如下需求时，使用HTB的层级化方式进行配置很适用：
@@ -1303,7 +1262,6 @@ tc fi add dev eth1 protocol ip parent 1:0 prio 1 u32 match ip sport 80 0Xffff fl
 引入滑动窗口后带宽得到了充分的利用，但是由于网络环境的波动，可能会导致数据包的堵塞，因此，引入了拥塞控制。
 **拥塞控制**
 拥塞控制本质上就是通过调整滑动窗口的大小来实现的。在接受端引入一个新的变量叫做cwnd：拥塞窗口，来反应当前网络的传输能力，而之前的接收窗口可以表示为awnd。此时发送端实际可用的窗口为cwnd和awnd的较小者。
-
 
 下面我们从tcp建立连接到断开连接，按照时间顺序讨论一下各个环节。
 #### 建立连接
@@ -1731,7 +1689,6 @@ linux内核中这个状态的时间设置成60s。如果服务器上的TIME_WAIT
 1. 重用端口；
 2. 限制TIME_WAIT状态的最大连接数；
 3. 直接发送reset断开连接；
-
 
 ```bash
 # 重用TIME_WITE状态的端口

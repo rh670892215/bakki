@@ -1,0 +1,85 @@
+name: CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  # PR 上的旧构建可以取消；main 上的部署必须排队按顺序完成
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  api:
+    name: API · vet & test
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: api
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: api/go.mod
+          cache-dependency-path: api/go.sum
+      - run: go vet ./...
+      - run: go test -race -count=1 ./...
+
+  web:
+    name: Web · lint & build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+      - run: npm install -g "$(node -p "require('./package.json').packageManager")"
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm build
+
+  # 服务器在国内，访问 GitHub / GHCR 不稳定，因此不经镜像仓库：
+  # 在 runner 上构建镜像 → 打包 → 经 SSH 直接送到服务器，由 deploy.sh 加载并上线。
+  deploy:
+    name: Deploy
+    needs: [api, web]
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set release tag
+        run: echo "TAG=${GITHUB_SHA::12}" >> "$GITHUB_ENV"
+
+      - name: Build images
+        run: |
+          docker build -t "bakki-api:$TAG" --build-arg VERSION="$TAG" api
+          docker build -t "bakki-web:$TAG" web
+
+      - name: Package release
+        run: |
+          docker save "bakki-api:$TAG" "bakki-web:$TAG" | zstd -T0 -10 -o "$RUNNER_TEMP/images.tar.zst"
+          ls -lh "$RUNNER_TEMP/images.tar.zst"
+
+      - name: Ship and deploy
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          tar -cf - -C deploy docker-compose.yml -C "$RUNNER_TEMP" images.tar.zst \
+            | ssh -i ~/.ssh/deploy_key -o BatchMode=yes -o ServerAliveInterval=15 \
+                "deploy@$DEPLOY_HOST" "deploy $TAG"

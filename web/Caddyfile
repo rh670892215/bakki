@@ -1,0 +1,33 @@
+# 站点地址由环境变量 SITE_ADDRESS 决定：
+#   备案前  ":80"                   → 仅 HTTP，通过 IP 访问
+#   备案后  "bakki.art, www.bakki.art" → Caddy 自动申请并续期 HTTPS 证书
+{$SITE_ADDRESS::80} {
+	encode zstd gzip
+	log
+
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		X-Frame-Options DENY
+		-Server
+	}
+
+	handle /api/* {
+		reverse_proxy api:8080
+	}
+
+	handle {
+		root * /srv
+		# Next 静态导出：/about → about.html；带 hash 的静态资源可永久缓存
+		@immutable path /_next/static/*
+		header @immutable Cache-Control "public, max-age=31536000, immutable"
+		try_files {path} {path}.html {path}/index.html
+		file_server
+	}
+
+	handle_errors 404 {
+		root * /srv
+		rewrite * /404.html
+		file_server
+	}
+}

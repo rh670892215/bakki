@@ -17,7 +17,7 @@ bank 的个人网站：博客、项目与实验。
 | `web/` | Next.js 16（App Router）+ React 19 + TypeScript + Tailwind CSS 4，静态导出 |
 | `api/` | Go 1.27，标准库 `net/http` 路由 + pgx + goose 迁移 + slog |
 | `deploy/` | 生产编排、本地开发数据库、服务器脚本 |
-| `.github/workflows/` | CI（vet / test / lint / build）与 CD（构建镜像并经 SSH 发布） |
+| `.github/workflows/` | CI（vet / test / lint / build）与 CD（经 SSH 送源码，服务器构建并发布） |
 
 ## 本地开发
 
@@ -43,20 +43,21 @@ cd web && pnpm install && pnpm dev
 
 推送到 `main` → GitHub Actions 依次执行：
 
-1. `api` / `web` 两个检查任务并行
-2. 在 runner 上构建 `bakki-api:<sha>`、`bakki-web:<sha>` 镜像
-3. `docker save | zstd` 打包，连同 `deploy/docker-compose.yml` 经 SSH 送达服务器
-4. 服务器 `deploy.sh` 加载镜像 → `docker compose up --wait` → 经 Caddy 请求 `/api/readyz` 冒烟测试
-5. 任一步失败自动回滚到上一版本
+1. `api` / `web` 两个检查任务并行（vet / test / lint / build），不通过则不发布
+2. `git archive` 打包源码（几十 KB），经 SSH 送达服务器
+3. 服务器 `deploy.sh` 用国内镜像源构建 `bakki-api:<sha>`、`bakki-web:<sha>`（构建缓存常驻，通常 1–2 分钟）
+4. `docker compose up --wait` 等待健康检查 → 经 Caddy 请求 `/api/readyz` 冒烟测试
+5. 任一步失败自动回滚到上一版本；服务器保留最近 5 个版本用于手动回滚
 
-为什么不用镜像仓库：服务器在国内，访问 GitHub / GHCR 不稳定；直接送达免去仓库依赖，镜像以 git SHA 为版本，服务器保留最近 5 个版本用于回滚。
+为什么在服务器上构建：GitHub runner → 北京的跨境 SSH 实测仅约 11KB/s，传送镜像（~29MB）需要 45 分钟；
+源码只有几十 KB，而服务器访问 goproxy.cn / npmmirror / Docker Hub 镜像都很快。
 
 CI 需要的仓库 Secrets：
 
 | 名称 | 内容 |
 |---|---|
 | `DEPLOY_HOST` | 服务器 IP |
-| `DEPLOY_SSH_KEY` | 部署私钥（服务器端被强制绑定到 `deploy.sh`，无 shell 权限） |
+| `DEPLOY_SSH_KEY` | 部署私钥（服务器端被强制绑定到 `deploy.sh`，无 shell / pty / 转发权限） |
 | `DEPLOY_KNOWN_HOSTS` | 服务器 SSH 主机公钥（防中间人） |
 
 ## 运维
@@ -74,7 +75,7 @@ bakki-backup                     # 立即备份数据库
 ```
 
 - **备份**：每天 04:15 `pg_dump` 到 `/opt/bakki/backups`，保留 14 天。备份与数据同盘，只防误操作；整机故障依赖腾讯云快照（建议在控制台开启定期快照），后续可加 COS 异地备份。
-- **服务器初始化**（新机器或重建）：安装 Docker 与 zstd 后执行 `deploy/server/bootstrap.sh`，用法见脚本头部注释。
+- **服务器初始化**（新机器或重建）：安装 Docker 后执行 `deploy/server/bootstrap.sh`，用法见脚本头部注释。
 
 ## 启用域名与 HTTPS（ICP 备案通过后）
 

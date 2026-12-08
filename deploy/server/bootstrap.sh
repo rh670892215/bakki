@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 服务器一次性初始化（幂等，可重复执行）。前提：已安装 Docker 与 zstd。
+# 服务器一次性初始化（幂等，可重复执行）。前提：已安装 Docker。
 #
 #   rsync -a deploy/server/ bakki:/tmp/bakki-server/
 #   ssh bakki 'sudo bash /tmp/bakki-server/bootstrap.sh "<CI 部署公钥>"'
@@ -18,7 +18,7 @@ SRC=$(cd "$(dirname "$0")" && pwd)
 APP_DIR=/opt/bakki
 
 [[ $EUID -eq 0 ]] || { echo "must run as root" >&2; exit 1; }
-command -v docker > /dev/null && command -v zstd > /dev/null || { echo "docker and zstd are required" >&2; exit 1; }
+command -v docker > /dev/null || { echo "docker is required" >&2; exit 1; }
 
 # 1. 发布用户（无密码，只能用密钥登录）
 id deploy > /dev/null 2>&1 || useradd --create-home --shell /bin/bash deploy

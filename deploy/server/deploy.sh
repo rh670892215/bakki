@@ -4,8 +4,11 @@
 # CI 的部署密钥在 authorized_keys 里被 command= 强制绑定到本脚本，因此该密钥
 # 只能执行下面三个子命令，拿不到 shell：
 #
-#   deploy <sha>     从 stdin 读取发布包（tar：docker-compose.yml + images.tar.zst），
-#                    加载镜像、上线、健康检查；失败自动回滚到上一版本
+#   deploy <sha>     从 stdin 读取源码包（git archive 的 tar.gz），在本机构建镜像、
+#                    上线、健康检查；失败自动回滚到上一版本
+#
+# 为什么在服务器上构建：GitHub runner → 北京的跨境 SSH 实测约 11KB/s，传 29MB 镜像
+# 要 45 分钟；源码包只有几十 KB，而本机访问国内镜像源很快，且构建缓存常驻。
 #   rollback [sha]   回滚到指定版本（默认上一个版本）
 #   status           当前版本、可回滚版本、容器状态
 #
@@ -14,6 +17,9 @@ set -euo pipefail
 
 APP_DIR=/opt/bakki
 KEEP_RELEASES=5
+# 构建用国内源（可在 .env 中覆盖）
+DEFAULT_GOPROXY=https://goproxy.cn,direct
+DEFAULT_NPM_REGISTRY=https://registry.npmmirror.com/
 cd "$APP_DIR"
 
 log() { printf '[deploy] %s\n' "$*" >&2; }
@@ -26,6 +32,12 @@ CMD=${ARGS[0]:-}
 ARG=${ARGS[1]:-}
 
 valid_sha() { [[ $1 =~ ^[0-9a-f]{7,40}$ ]]; }
+
+# 同一时刻只允许一个发布/回滚
+take_lock() {
+  exec 9> "$APP_DIR/.deploy.lock"
+  flock -w 900 9 || die "another deploy is still running"
+}
 
 env_get() { sed -n "s/^$1=//p" .env | tail -n 1; }
 env_set() {
@@ -74,6 +86,7 @@ prune() {
     docker image rm "bakki-api:$sha" "bakki-web:$sha" > /dev/null 2>&1 || true
   done
   docker image prune -f > /dev/null
+  docker builder prune -f --filter until=168h > /dev/null # 一周未用的构建缓存
 }
 
 cmd_deploy() {
@@ -84,14 +97,23 @@ cmd_deploy() {
   trap 'rm -rf "$TMP_DIR"' EXIT
   local tmp=$TMP_DIR
 
-  log "receiving release $tag"
-  tar -xf - -C "$tmp" docker-compose.yml images.tar.zst
-  zstd -dc "$tmp/images.tar.zst" | docker load -q >&2
-  for img in bakki-api bakki-web; do
-    docker image inspect "$img:$tag" > /dev/null 2>&1 || die "release does not contain $img:$tag"
-  done
+  log "receiving source $tag"
+  tar -xzf - -C "$tmp"
+  [[ -f $tmp/api/Dockerfile && -f $tmp/web/Dockerfile && -f $tmp/deploy/docker-compose.yml ]] \
+    || die "source archive is incomplete"
+
+  local goproxy npm_registry
+  goproxy=$(env_get BUILD_GOPROXY)
+  npm_registry=$(env_get BUILD_NPM_REGISTRY)
+  log "building bakki-api:$tag"
+  docker build --progress=plain -t "bakki-api:$tag" \
+    --build-arg VERSION="$tag" --build-arg GOPROXY="${goproxy:-$DEFAULT_GOPROXY}" "$tmp/api" >&2
+  log "building bakki-web:$tag"
+  docker build --progress=plain -t "bakki-web:$tag" \
+    --build-arg NPM_REGISTRY="${npm_registry:-$DEFAULT_NPM_REGISTRY}" "$tmp/web" >&2
+
   mkdir -p "releases/$tag"
-  install -m 644 "$tmp/docker-compose.yml" "releases/$tag/docker-compose.yml"
+  install -m 644 "$tmp/deploy/docker-compose.yml" "releases/$tag/docker-compose.yml"
 
   if activate "$tag"; then
     echo "$tag" >> releases/history
@@ -132,8 +154,8 @@ cmd_status() {
 }
 
 case "$CMD" in
-  deploy) cmd_deploy ;;
-  rollback) cmd_rollback ;;
+  deploy) take_lock && cmd_deploy ;;
+  rollback) take_lock && cmd_rollback ;;
   status) cmd_status ;;
   *) die "usage: deploy <sha> | rollback [sha] | status" ;;
 esac

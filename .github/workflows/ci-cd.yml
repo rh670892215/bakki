@@ -46,31 +46,19 @@ jobs:
       - run: pnpm lint
       - run: pnpm build
 
-  # 服务器在国内，访问 GitHub / GHCR 不稳定，因此不经镜像仓库：
-  # 在 runner 上构建镜像 → 打包 → 经 SSH 直接送到服务器，由 deploy.sh 加载并上线。
+  # 服务器在国内：GitHub runner → 北京的跨境 SSH 实测约 11KB/s，传镜像（~29MB）要 45 分钟。
+  # 因此只传源码（几十 KB），由服务器上的 deploy.sh 用国内镜像源构建、上线、健康检查。
   deploy:
     name: Deploy
     needs: [api, web]
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     environment: production
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
 
-      - name: Set release tag
-        run: echo "TAG=${GITHUB_SHA::12}" >> "$GITHUB_ENV"
-
-      - name: Build images
-        run: |
-          docker build -t "bakki-api:$TAG" --build-arg VERSION="$TAG" api
-          docker build -t "bakki-web:$TAG" web
-
-      - name: Package release
-        run: |
-          docker save "bakki-api:$TAG" "bakki-web:$TAG" | zstd -T0 -10 -o "$RUNNER_TEMP/images.tar.zst"
-          ls -lh "$RUNNER_TEMP/images.tar.zst"
-
-      - name: Ship and deploy
+      - name: Ship source and deploy
         env:
           DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
           DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
@@ -80,6 +68,7 @@ jobs:
           printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
           printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
-          tar -cf - -C deploy docker-compose.yml -C "$RUNNER_TEMP" images.tar.zst \
-            | ssh -i ~/.ssh/deploy_key -o BatchMode=yes -o ServerAliveInterval=15 \
-                "deploy@$DEPLOY_HOST" "deploy $TAG"
+          git archive --format=tar.gz HEAD \
+            | ssh -i ~/.ssh/deploy_key -o BatchMode=yes -o ConnectTimeout=30 \
+                -o ServerAliveInterval=15 -o ServerAliveCountMax=8 \
+                "deploy@$DEPLOY_HOST" "deploy ${GITHUB_SHA::12}"

@@ -89,13 +89,14 @@ cd web && pnpm import-hexo ~/files/blog/source "_posts/<文件名>.md" <slug> <Y
 推送到 `main` → GitHub Actions 依次执行：
 
 1. `api` / `web` 两个检查任务并行（vet / test / lint / build），不通过则不发布
-2. `git archive` 打包源码（几十 KB），经 SSH 送达服务器
-3. 服务器 `deploy.sh` 用国内镜像源构建 `bakki-api:<sha>`、`bakki-web:<sha>`（构建缓存常驻，通常 1–2 分钟）
+2. 只打包服务器还没有的提交（`git bundle` 增量包：改代码几 KB，新文章只传一次它的配图），经 SSH 送达
+3. 服务器把增量并入源码镜像 `src.git`，导出该提交的源码，用国内镜像源构建 `bakki-api:<sha>`、`bakki-web:<sha>`（构建缓存常驻，通常 1–2 分钟）
 4. `docker compose up --wait` 等待健康检查 → 经 Caddy 请求 `/api/readyz` 冒烟测试
 5. 任一步失败自动回滚到上一版本；服务器保留最近 5 个版本用于手动回滚
 
-为什么在服务器上构建：GitHub runner → 北京的跨境 SSH 实测仅约 11KB/s，传送镜像（~29MB）需要 45 分钟；
-源码只有几十 KB，而服务器访问 goproxy.cn / npmmirror / Docker Hub 镜像都很快。
+为什么这样设计：GitHub runner → 北京的跨境 SSH 实测只有 10–15KB/s，传送镜像（~29MB）需要 45 分钟，每次传整个仓库也会随内容增长越来越慢；
+增量提交通常只有几 KB，而服务器访问 goproxy.cn / npmmirror / Docker Hub 镜像都很快。
+单次新增配图建议控制在 10MB 以内（约 10 分钟传输；发布任务超时为 20 分钟）。
 
 CI 需要的仓库 Secrets：
 
@@ -107,7 +108,7 @@ CI 需要的仓库 Secrets：
 
 ## 运维
 
-服务器目录 `/opt/bakki`：`.env`（密钥与配置，不进仓库）、`docker-compose.yml`（随发布更新）、`releases/`、`backups/`、`bin/`。
+服务器目录 `/opt/bakki`：`.env`（密钥与配置，不进仓库）、`docker-compose.yml`（随发布更新）、`src.git`（源码镜像）、`releases/`、`backups/`、`bin/`。
 
 `/opt/bakki` 只对 `deploy` 用户可见，日常操作用 bootstrap 安装的别名（以 `deploy` 身份执行）：
 

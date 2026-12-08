@@ -6,7 +6,8 @@
 #
 # 做的事：
 #   1. 创建 deploy 用户（docker 组），作为发布身份
-#   2. 建立 /opt/bakki 目录结构，安装 deploy.sh / backup.sh（root 所有，deploy 不可改）
+#   2. 建立 /opt/bakki 目录结构，安装 deploy.sh / backup.sh（root 所有，deploy 不可改），
+#      初始化源码镜像 src.git
 #   3. 首次生成 .env（随机数据库密码）
 #   4. 把 CI 公钥写入 deploy 的 authorized_keys，并强制绑定到 deploy.sh
 #   5. 安装每日备份的 cron
@@ -19,6 +20,7 @@ APP_DIR=/opt/bakki
 
 [[ $EUID -eq 0 ]] || { echo "must run as root" >&2; exit 1; }
 command -v docker > /dev/null || { echo "docker is required" >&2; exit 1; }
+command -v git > /dev/null || DEBIAN_FRONTEND=noninteractive apt-get install -y -q git
 
 # 1. 发布用户（无密码，只能用密钥登录）
 id deploy > /dev/null 2>&1 || useradd --create-home --shell /bin/bash deploy
@@ -29,6 +31,8 @@ install -d -o deploy -g deploy -m 750 "$APP_DIR" "$APP_DIR/releases" "$APP_DIR/b
 install -d -o root -g root -m 755 "$APP_DIR/bin"
 install -o root -g root -m 755 "$SRC/deploy.sh" "$APP_DIR/bin/deploy.sh"
 install -o root -g root -m 755 "$SRC/backup.sh" "$APP_DIR/bin/backup.sh"
+# 源码镜像：CI 每次只推送增量提交（git bundle），服务器据此导出源码构建
+[[ -f $APP_DIR/src.git/HEAD ]] || sudo -u deploy git init -q --bare -b main "$APP_DIR/src.git"
 
 # 3. 环境变量（仅首次生成，之后不覆盖）
 if [[ ! -f $APP_DIR/.env ]]; then

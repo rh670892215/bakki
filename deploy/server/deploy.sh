@@ -2,20 +2,23 @@
 # bakki 发布入口，安装在服务器 /opt/bakki/bin/deploy.sh（root 所有，deploy 用户执行）。
 #
 # CI 的部署密钥在 authorized_keys 里被 command= 强制绑定到本脚本，因此该密钥
-# 只能执行下面三个子命令，拿不到 shell：
+# 只能执行下面几个子命令，拿不到 shell：
 #
-#   deploy <sha>     从 stdin 读取源码包（git archive 的 tar.gz），在本机构建镜像、
-#                    上线、健康检查；失败自动回滚到上一版本
-#
-# 为什么在服务器上构建：GitHub runner → 北京的跨境 SSH 实测约 11KB/s，传 29MB 镜像
-# 要 45 分钟；源码包只有几十 KB，而本机访问国内镜像源很快，且构建缓存常驻。
+#   head             输出服务器源码镜像（src.git）的最新提交，CI 据此只打包新增提交
+#   deploy <sha>     从 stdin 读取增量 git bundle 并入 src.git，导出 <sha> 源码，
+#                    在本机构建镜像、上线、健康检查；失败自动回滚到上一版本
 #   rollback [sha]   回滚到指定版本（默认上一个版本）
 #   status           当前版本、可回滚版本、容器状态
+#
+# 为什么这样设计：GitHub runner → 北京的跨境 SSH 实测只有 10–15KB/s。
+#   - 不传镜像（29MB 要 45 分钟），而是传源码、在本机用国内镜像源构建（构建缓存常驻）
+#   - 不传整个仓库，只传服务器还没有的提交：改错别字几 KB，新文章只传一次它的配图
 #
 # 手动执行：bakki status（bootstrap 安装的别名，等价于 sudo -u deploy /opt/bakki/bin/deploy.sh status）
 set -euo pipefail
 
 APP_DIR=/opt/bakki
+SRC_REPO=$APP_DIR/src.git
 KEEP_RELEASES=5
 # 构建用国内源（可在 .env 中覆盖）
 DEFAULT_GOPROXY=https://goproxy.cn,direct
@@ -97,10 +100,17 @@ cmd_deploy() {
   trap 'rm -rf "$TMP_DIR"' EXIT
   local tmp=$TMP_DIR
 
-  log "receiving source $tag"
-  tar -xzf - -C "$tmp"
-  [[ -f $tmp/api/Dockerfile && -f $tmp/web/Dockerfile && -f $tmp/deploy/docker-compose.yml ]] \
-    || die "source archive is incomplete"
+  # stdin：增量 bundle（HEAD ^<head>）；若服务器已有该提交（重新发布），CI 发送空输入
+  cat > "$tmp/release.bundle"
+  if [[ -s $tmp/release.bundle ]]; then
+    log "received $(du -h "$tmp/release.bundle" | cut -f1) of new commits"
+    git -C "$SRC_REPO" bundle verify -q "$tmp/release.bundle" > /dev/null || die "bundle prerequisites missing"
+    git -C "$SRC_REPO" fetch -q "$tmp/release.bundle" "+HEAD:refs/heads/main"
+  fi
+  git -C "$SRC_REPO" rev-parse -q --verify "$tag^{commit}" > /dev/null || die "commit $tag not found in $SRC_REPO"
+  mkdir "$tmp/src"
+  git -C "$SRC_REPO" archive "$tag" | tar -x -C "$tmp/src"
+  tmp=$tmp/src
 
   local goproxy npm_registry
   goproxy=$(env_get BUILD_GOPROXY)
@@ -154,8 +164,9 @@ cmd_status() {
 }
 
 case "$CMD" in
+  head) git -C "$SRC_REPO" rev-parse -q --verify refs/heads/main || true ;;
   deploy) take_lock && cmd_deploy ;;
   rollback) take_lock && cmd_rollback ;;
   status) cmd_status ;;
-  *) die "usage: deploy <sha> | rollback [sha] | status" ;;
+  *) die "usage: head | deploy <sha> | rollback [sha] | status" ;;
 esac

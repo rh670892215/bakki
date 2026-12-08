@@ -46,19 +46,22 @@ jobs:
       - run: pnpm lint
       - run: pnpm build
 
-  # 服务器在国内：GitHub runner → 北京的跨境 SSH 实测约 11KB/s，传镜像（~29MB）要 45 分钟。
-  # 因此只传源码（几十 KB），由服务器上的 deploy.sh 用国内镜像源构建、上线、健康检查。
+  # 服务器在国内：GitHub runner → 北京的跨境 SSH 实测只有 10–15KB/s。因此：
+  #   - 不传镜像，传源码，由服务器上的 deploy.sh 用国内镜像源构建、上线、健康检查
+  #   - 不传整个仓库，只传服务器还没有的提交（git bundle 增量包）
   deploy:
     name: Deploy
     needs: [api, web]
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     environment: production
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # 生成增量包需要完整历史
 
-      - name: Ship source and deploy
+      - name: Ship new commits and deploy
         env:
           DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
           DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
@@ -68,7 +71,19 @@ jobs:
           printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
           printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
-          git archive --format=tar.gz HEAD \
-            | ssh -i ~/.ssh/deploy_key -o BatchMode=yes -o ConnectTimeout=30 \
-                -o ServerAliveInterval=15 -o ServerAliveCountMax=8 \
-                "deploy@$DEPLOY_HOST" "deploy ${GITHUB_SHA::12}"
+          remote() {
+            ssh -i ~/.ssh/deploy_key -o BatchMode=yes -o ConnectTimeout=30 \
+              -o ServerAliveInterval=15 -o ServerAliveCountMax=8 "deploy@$DEPLOY_HOST" "$@"
+          }
+
+          bundle="$RUNNER_TEMP/release.bundle"
+          base=$(remote head)
+          if [ "$base" = "$(git rev-parse HEAD)" ]; then
+            : > "$bundle" # 服务器已有该提交（重新运行），无需传输
+          elif [ -n "$base" ] && git merge-base --is-ancestor "$base" HEAD 2>/dev/null; then
+            git bundle create "$bundle" HEAD "^$base"
+          else
+            git bundle create "$bundle" HEAD # 首次或历史被改写：全量
+          fi
+          echo "base=${base:-<none>} bundle=$(du -h "$bundle" | cut -f1)"
+          remote "deploy ${GITHUB_SHA::12}" < "$bundle"

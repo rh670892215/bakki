@@ -15,7 +15,7 @@ bank 的个人网站：博客、项目与实验。
 | 目录 | 内容 |
 |---|---|
 | `web/` | Next.js 16（App Router）+ React 19 + TypeScript + Tailwind CSS 4，静态导出 |
-| `web/content/` | 站点内容（博客文章等），Markdown + 同目录配图 |
+| `web/content/` | 站点内容：博客文章（Markdown + 同目录配图）、学习路线、书架 |
 | `api/` | Go 1.27，标准库 `net/http` 路由 + pgx + goose 迁移 + slog |
 | `deploy/` | 生产编排、本地开发数据库、服务器脚本 |
 | `.github/workflows/` | CI（vet / test / lint / build）与 CD（经 SSH 送源码，服务器构建并发布） |
@@ -68,6 +68,31 @@ draft: false              # true：只在本地 pnpm dev 可见，不会发布
 ```bash
 cd web && pnpm import-hexo ~/files/blog/source "_posts/<文件名>.md" <slug> <YYYY-MM-DD>
 ```
+
+## 学习路线与书架
+
+内容与博客一样放在 `web/content/` 下，改完 `git push` 即发布。构建时会校验所有引用，写错 slug 或 id 会直接构建失败。
+
+| 文件 | 页面 | 说明 |
+|---|---|---|
+| `content/learn/backend.yaml` | `/learn/backend` | 后端路线 |
+| `content/learn/frontend.yaml` | `/learn/frontend` | 前端路线 |
+| `content/learn/ai.yaml` | `/learn/ai` | AI 路线 |
+| `content/shelf.yaml` | `/shelf` | 书架：书与学习资料 |
+
+路线图结构：阶段 → 主题。每个主题有 `status`（`done` 已学 / `learning` 学习中 / `planned` 计划），可选 `posts`（引用博客文章 slug）与 `resources`（引用书架条目 id）；每个阶段可写一个 `practice`（阶段作品）。
+学完一个主题：把状态改成 `done`，在 `posts` 里挂上笔记即可。
+
+书架条目：`kind`（book / course / doc / video）、`status`（read / reading / want）、`tracks`（backend / frontend / ai / general）、`desc` 客观介绍、`note` 自己的一句收获、`post` 对应的读书笔记。
+
+## 实践作品（规划）
+
+学习过程中做的小网站和后端系统放在仓库的 `labs/<slug>/` 下，与主站同仓库、同流水线发布：
+
+- **前端小站**：任意静态站点（纯 HTML 或带构建的 Vite 项目），构建产物挂在 `/labs/<slug>/`
+- **后端系统**：带 Dockerfile 的独立服务，作为 compose 中的独立容器运行（限制内存），由 Caddy 转发 `/labs/<slug>/api/*`；数据用独立的数据库，与主站隔离
+
+这套约定在第一个作品出现时实现，届时在"项目"页与对应路线的阶段作品中链接。
 
 ## 新增功能模块
 

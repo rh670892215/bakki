@@ -1,0 +1,107 @@
+# AI 学习路线（零基础起步）。主干依据 roadmap.sh AI Engineer 2026；顺序上先应用、后原理：
+# 先学会用大模型构建应用（与后端经验直接衔接），再深入神经网络与 Transformer。
+# 注：国内服务器只能调用国内大模型服务；面向公众的生成式功能需关注合规要求。
+title: AI
+summary: 先学会用大模型构建应用——提示与上下文工程、向量检索、RAG、Agent 与 MCP、评测与可观测性；再回到原理，从神经网络一路实现一个小型 GPT。
+basis:
+  - label: roadmap.sh · AI Engineer（2026-11）
+    url: https://roadmap.sh/ai-engineer
+  - label: Hugging Face Learn
+    url: https://huggingface.co/learn
+stages:
+  - title: 认识大模型
+    goal: 知道大模型能做什么、不能做什么，以及如何选型。
+    topics:
+      - name: LLM 如何工作：token、上下文窗口、采样参数
+        status: planned
+        resources: [hf-llm-course]
+      - name: 模型类型：对话、推理、嵌入、多模态；开源与闭源
+        status: planned
+        resources: [hf-llm-course]
+      - name: 调用大模型 API：流式输出、成本与延迟
+        status: planned
+    practice: 用 Go 写一个命令行对话工具，支持流式输出。
+
+  - title: 提示与上下文工程
+    goal: 让模型稳定地按要求输出。
+    topics:
+      - name: 提示词技巧：角色、示例、思维链
+        status: planned
+        resources: [anthropic-courses]
+      - name: 结构化输出（JSON）与校验
+        status: planned
+      - name: 上下文工程：信息的选择、压缩与组织
+        status: planned
+    practice: 给命令行工具加上结构化输出，用它批量整理笔记标签。
+
+  - title: 嵌入与向量检索
+    goal: 理解语义相似度，能搭建检索系统。
+    topics:
+      - name: 嵌入（Embedding）与相似度
+        status: planned
+        resources: [hf-llm-course]
+      - name: 向量数据库：pgvector
+        status: planned
+      - name: 文本切分与索引策略
+        status: planned
+    practice: 用 pgvector 给本站博客做语义搜索。
+
+  - title: RAG
+    goal: 让模型基于自己的资料回答问题，并能评估回答质量。
+    topics:
+      - name: 检索增强生成的流程
+        status: planned
+      - name: 重排序与混合检索
+        status: planned
+      - name: 引用与可追溯
+        status: planned
+    practice: 基于博客的问答（先限邀请码访问）。
+
+  - title: Agent 与 MCP
+    goal: 让模型调用工具、多步完成任务。
+    topics:
+      - name: 工具调用与 Agent 循环
+        status: planned
+        resources: [hf-agents-course]
+      - name: Model Context Protocol
+        status: planned
+        resources: [mcp-docs]
+      - name: 多 Agent 协作与可靠性
+        status: planned
+    practice: 用 Go 写一个 MCP Server，暴露本站的博客搜索能力。
+
+  - title: 评测与可观测性
+    goal: 用数据而不是感觉判断效果。
+    topics:
+      - name: 评测集与自动化评测
+        status: planned
+      - name: 回归测试
+        status: planned
+      - name: 链路追踪、成本与延迟监控
+        status: planned
+    practice: 为博客问答建立评测集，每次改动自动跑分。
+
+  - title: 原理：从神经网络到 GPT
+    goal: 真正理解模型内部在做什么。
+    topics:
+      - name: 机器学习基础
+        status: planned
+        resources: [google-mlcc]
+      - name: 神经网络与反向传播
+        status: planned
+        resources: [karpathy-zero-to-hero]
+      - name: Transformer 与注意力机制
+        status: planned
+        resources: [karpathy-zero-to-hero, llm-from-scratch]
+      - name: 从零实现并训练一个小型 GPT
+        status: planned
+        resources: [llm-from-scratch]
+    practice: 跟着课程从零训练一个小模型，记录每一步的理解。
+
+  - title: 安全与本地模型
+    goal: 了解风险与边界。
+    topics:
+      - name: 提示注入、越狱与数据安全
+        status: planned
+      - name: 本地运行开源模型（Ollama）
+        status: planned

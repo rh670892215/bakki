@@ -1,0 +1,123 @@
+# 前端学习路线（零基础起步）。主干依据 MDN Curriculum 的 Core → Extensions 顺序，
+# 参照 roadmap.sh Frontend 2026 补充工程化、框架与 AI 辅助编码。每个阶段配一个可上线的阶段作品。
+title: 前端
+summary: 从 HTML、CSS、JavaScript 起步，经过工程化与 TypeScript，进入 React 与 Next.js；每个阶段做一个能上线的小作品，最终能独立读懂并改造这个网站。
+basis:
+  - label: MDN Curriculum（2025-10）
+    url: https://developer.mozilla.org/en-US/curriculum/
+  - label: roadmap.sh · Frontend（2026-11）
+    url: https://roadmap.sh/frontend
+stages:
+  - title: Web 是如何工作的
+    goal: 知道浏览器从输入网址到渲染页面的全过程。
+    topics:
+      - name: HTTP、DNS 与浏览器渲染流程
+        status: planned
+        resources: [mdn-curriculum]
+      - name: 开发环境：编辑器、浏览器开发者工具
+        status: planned
+        resources: [mdn-curriculum]
+
+  - title: HTML 与语义化
+    goal: 用正确的标签表达内容结构。
+    topics:
+      - name: 语义化标签、表单、表格
+        status: planned
+        resources: [mdn-learn]
+      - name: 可访问性基础
+        status: planned
+        resources: [mdn-learn]
+    practice: 纯 HTML 写一份个人简历页。
+
+  - title: CSS 与布局
+    goal: 能还原设计稿，并适配手机与桌面。
+    topics:
+      - name: 盒模型、选择器、层叠与继承
+        status: planned
+        resources: [mdn-learn]
+      - name: 文字排版与 Web 字体
+        status: planned
+        resources: [mdn-learn]
+      - name: Flexbox 与 Grid
+        status: planned
+        resources: [mdn-learn]
+      - name: 响应式设计
+        status: planned
+        resources: [web-dev-learn]
+    practice: 用 HTML + CSS 还原一个响应式落地页。
+
+  - title: JavaScript 基础
+    goal: 掌握语言本身，以及操作页面与网络的能力。
+    topics:
+      - name: 语法、函数、作用域与闭包
+        status: planned
+        resources: [javascript-info]
+      - name: DOM 与事件
+        status: planned
+        resources: [javascript-info]
+      - name: 异步：Promise、async / await、fetch
+        status: planned
+        resources: [javascript-info]
+    practice: 原生 JavaScript 写一个待办应用（本地存储）。
+
+  - title: 工程化与 TypeScript
+    goal: 用现代工具链组织项目，用类型约束代码。
+    topics:
+      - name: Git 与 GitHub
+        status: done
+        posts: [git-notes]
+      - name: 包管理（npm / pnpm）与模块
+        status: planned
+      - name: 构建工具 Vite、代码检查与格式化
+        status: planned
+      - name: TypeScript
+        status: planned
+        resources: [ts-handbook]
+    practice: 把待办应用迁移到 Vite + TypeScript。
+
+  - title: React
+    goal: 用组件与状态构建交互界面，并对接自己的后端。
+    topics:
+      - name: 组件、Props 与状态
+        status: planned
+        resources: [react-learn]
+      - name: Effect 与数据获取
+        status: planned
+        resources: [react-learn]
+      - name: 前后端联调：对接 Go API
+        status: planned
+    practice: 用 React 重写待办应用，数据存到自己写的 Go 服务里——第一个全栈小项目。
+
+  - title: Next.js 与渲染模式
+    goal: 理解 SSR、SSG、静态导出的区别与取舍。
+    topics:
+      - name: App Router、路由与布局
+        status: planned
+        resources: [nextjs-learn]
+      - name: SSR / SSG / 静态导出
+        status: planned
+        resources: [nextjs-learn]
+      - name: 拆解本站：数据从哪里来、页面如何生成
+        status: planned
+    practice: 读懂本站代码，独立给它加一个小功能。
+
+  - title: 质量与进阶
+    goal: 让页面快、稳、安全、人人可用。
+    topics:
+      - name: 测试：Vitest 与 Playwright
+        status: planned
+      - name: 性能与 Core Web Vitals
+        status: planned
+        resources: [web-dev-learn]
+      - name: Web 安全：XSS、CSRF、CSP
+        status: planned
+        resources: [mdn-learn]
+      - name: AI 辅助编码：提示、Agent 与 MCP
+        status: planned
+
+  - title: 系统化补充
+    goal: 用一套完整的项目制课程查漏补缺。
+    topics:
+      - name: The Odin Project 全栈 JavaScript 路线
+        status: planned
+        resources: [odin-project]

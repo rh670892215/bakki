@@ -1,0 +1,148 @@
+# 后端学习路线。status: done（已学，有笔记或实践）| learning（学习中）| planned（计划）
+# posts 引用 content/blog 下的文章 slug；resources 引用 content/shelf.yaml 中的条目 id
+title: 后端
+summary: 在 Go 运行时、MySQL / Redis、消息队列与分布式基础之上，向中级工程师进阶：共识与一致性、可观测性、系统设计、容器与交付。
+basis:
+  - label: roadmap.sh · Backend（2026-11）
+    url: https://roadmap.sh/backend
+  - label: MIT 6.5840 Distributed Systems（2026 春）
+    url: https://pdos.csail.mit.edu/6.824/
+stages:
+  - title: Go 语言与运行时
+    goal: 理解调度、内存与 GC，写出高效、可诊断的并发程序。
+    topics:
+      - name: 指针、unsafe.Pointer 与 uintptr
+        status: done
+        posts: [go-pointers]
+      - name: 调度器 GMP
+        status: done
+        posts: [go-gmp]
+      - name: 垃圾回收原理与源码
+        status: done
+        posts: [go-gc, go-gc-source]
+      - name: 内存分配与逃逸分析
+        status: done
+        posts: [go-memory-allocation, go-escape-analysis]
+      - name: sync.Map 等并发原语
+        status: done
+        posts: [go-sync-map]
+      - name: 并发模式与 context
+        status: planned
+        resources: [effective-go]
+      - name: 性能分析：pprof 与 trace
+        status: planned
+    practice: 用 pprof 定位并优化一个自己项目里的热点，写成复盘文章。
+
+  - title: 存储
+    goal: 从"会用"到"懂原理、会调优、能扩展"。
+    topics:
+      - name: MySQL：行格式、索引、查询优化、事务与锁
+        status: done
+        posts: [how-mysql-works]
+        resources: [mysql-book]
+      - name: Redis：数据结构、持久化、复制与集群
+        status: done
+        posts: [redis-design, go-skiplist]
+        resources: [redis-book]
+      - name: PostgreSQL 与执行计划
+        status: planned
+      - name: 数据库扩展：复制、读写分离、分库分表
+        status: planned
+        resources: [ddia]
+    practice: 给一张百万级数据表设计索引并用 EXPLAIN 验证，对比优化前后的延迟。
+
+  - title: 消息与异步
+    goal: 掌握可靠投递、幂等与顺序，能为业务选型。
+    topics:
+      - name: Kafka 原理
+        status: done
+        posts: [kafka]
+      - name: 主流消息队列对比
+        status: done
+        posts: [message-queue-comparison]
+      - name: 可靠性：重试、幂等、事务消息、死信
+        status: planned
+    practice: 实现一个"至少一次投递 + 消费端幂等"的订单处理链路。
+
+  - title: API 与服务
+    goal: 设计稳定、可演进的接口，理解 RPC 框架的内部机制。
+    topics:
+      - name: 从零实现 Web 框架与 RPC 框架
+        status: done
+        posts: [go-web-framework, go-rpc]
+      - name: 微服务接口设计：降级、限流、超时
+        status: done
+        posts: [microservice-api-design]
+      - name: gRPC 与 Protobuf
+        status: planned
+      - name: 认证与授权：Session、JWT、OAuth 2.0
+        status: planned
+      - name: 实时通信：WebSocket 与 SSE
+        status: planned
+    practice: 为本站后端加一个带鉴权的写接口（例如书架的管理接口）。
+
+  - title: 分布式系统
+    goal: 理解一致性与共识，能推理分布式系统在故障下的行为。
+    topics:
+      - name: 分布式锁
+        status: done
+        posts: [distributed-lock]
+      - name: 分布式事务
+        status: done
+        posts: [distributed-transactions]
+      - name: 分布式缓存：一致性哈希、防击穿
+        status: done
+        posts: [go-distributed-cache]
+      - name: 复制、分区与一致性模型
+        status: learning
+        resources: [ddia]
+      - name: 共识算法 Raft
+        status: planned
+        resources: [mit-6-5840]
+    practice: 完成 MIT 6.5840 的 Raft 与容错 KV 实验（用 Go），把踩过的坑写成文章。
+
+  - title: 交付与可观测性
+    goal: 让服务可部署、可观测、可回滚。
+    topics:
+      - name: Docker 与容器原理（namespace、cgroup）
+        status: planned
+        posts: [linux-kernel]
+      - name: CI / CD
+        status: planned
+      - name: 可观测性：日志、指标、链路追踪（OpenTelemetry）
+        status: planned
+      - name: Kubernetes 基础
+        status: planned
+    practice: 读懂并改造本站的发布流水线，给 Go 服务接入指标与链路追踪。
+
+  - title: 系统设计与规模化
+    goal: 能在约束下做架构取舍，并讲清楚理由。
+    topics:
+      - name: 缓存策略、限流、负载均衡
+        status: planned
+        resources: [system-design-primer]
+      - name: 搜索引擎（Elasticsearch）
+        status: planned
+      - name: 经典系统设计题：短链、Feed、计数、IM
+        status: planned
+        resources: [system-design-primer]
+    practice: 每月完成一道系统设计题，写成"需求 → 估算 → 架构 → 取舍"的文章。
+
+  - title: 操作系统、网络与工程实践
+    goal: 打牢底层与工程素养。
+    topics:
+      - name: Linux 内核：CPU、IO、内存、网络
+        status: done
+        posts: [linux-kernel, linux-commands]
+      - name: 网络编程
+        status: done
+        posts: [network-programming]
+      - name: 重构与整洁代码
+        status: done
+        posts: [refactoring, clean-code]
+        resources: [refactoring-book, clean-code-book]
+      - name: 测试设计
+        status: done
+        posts: [test-case-design]
+      - name: Go 测试实践：表驱动、Mock、集成测试
+        status: planned

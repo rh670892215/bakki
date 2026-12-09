@@ -61,6 +61,11 @@ export function getAllPosts(): PostMeta[] {
     .sort((a, b) => b.date.localeCompare(a.date));
 }
 
+// 文章目录是否存在（含草稿）。用于校验其他模块对文章的引用：写错 slug 应当构建失败。
+export function postExists(slug: string): boolean {
+  return SLUG_RE.test(slug) && fs.existsSync(path.join(CONTENT_DIR, slug, "index.md"));
+}
+
 export async function getPost(slug: string): Promise<Post | null> {
   if (!SLUG_RE.test(slug) || !fs.existsSync(path.join(CONTENT_DIR, slug, "index.md"))) return null;
   const { meta, body } = readPost(slug);

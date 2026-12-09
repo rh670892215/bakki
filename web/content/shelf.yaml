@@ -1,0 +1,198 @@
+# 书架：收藏的书与学习资料。学习路线通过 id 引用这里的条目。
+# kind: book | course | doc | video
+# status: read（读过）| reading（在读）| want（想读）
+# tracks: backend | frontend | ai | general
+# desc 是客观介绍；note 留给自己写一句收获；post 指向对应的读书笔记（博客 slug）
+items:
+  # ---- 读过：有读书笔记 ----
+  - id: mysql-book
+    title: MySQL 是怎样运行的：从根儿上理解 MySQL
+    author: 小孩子4919
+    kind: book
+    status: read
+    tracks: [backend]
+    desc: 从行格式、数据页、B+ 树索引讲到查询优化、redo / undo 日志与锁，InnoDB 原理入门首选。
+    post: how-mysql-works
+  - id: redis-book
+    title: Redis 设计与实现
+    author: 黄健宏
+    kind: book
+    status: read
+    tracks: [backend]
+    desc: 拆解 Redis 的底层数据结构、持久化、事件模型、复制、哨兵与集群。
+    post: redis-design
+  - id: refactoring-book
+    title: 重构：改善既有代码的设计
+    author: Martin Fowler
+    kind: book
+    status: read
+    tracks: [general]
+    desc: 代码坏味道的识别与一套系统的重构手法。
+    post: refactoring
+  - id: clean-code-book
+    title: 代码整洁之道
+    author: Robert C. Martin
+    kind: book
+    status: read
+    tracks: [general]
+    desc: 命名、函数、注释、错误处理等写出整洁代码的实践原则。
+    post: clean-code
+  - id: ddia
+    title: 数据密集型应用系统设计
+    author: Martin Kleppmann
+    kind: book
+    status: reading
+    tracks: [backend]
+    desc: 数据系统的可靠性、可扩展性与可维护性，复制、分区、事务与一致性的系统性论述。
+    url: https://dataintensive.net/
+    post: designing-data-intensive-applications
+
+  # ---- 后端 ----
+  - id: effective-go
+    title: Effective Go
+    author: The Go Authors
+    kind: doc
+    status: want
+    tracks: [backend]
+    desc: Go 官方的惯用写法指南。
+    url: https://go.dev/doc/effective_go
+  - id: mit-6-5840
+    title: MIT 6.5840 Distributed Systems
+    author: MIT
+    kind: course
+    status: want
+    tracks: [backend]
+    desc: 分布式系统经典课程，实验用 Go 依次实现 MapReduce、KV 服务、Raft、容错 KV 与分片 KV。
+    url: https://pdos.csail.mit.edu/6.824/
+  - id: system-design-primer
+    title: The System Design Primer
+    author: Donne Martin
+    kind: doc
+    status: want
+    tracks: [backend]
+    desc: 系统设计知识点与经典题目的开源合集。
+    url: https://github.com/donnemartin/system-design-primer
+
+  # ---- 前端 ----
+  - id: mdn-curriculum
+    title: MDN Curriculum
+    author: MDN
+    kind: doc
+    status: want
+    tracks: [frontend]
+    desc: MDN 为初学者设计的前端学习大纲，规定了核心与进阶模块的学习顺序。
+    url: https://developer.mozilla.org/en-US/curriculum/
+  - id: mdn-learn
+    title: MDN 学习 Web 开发
+    author: MDN
+    kind: course
+    status: want
+    tracks: [frontend]
+    desc: 与课程大纲配套的教程，覆盖 HTML、CSS、JavaScript 与可访问性。
+    url: https://developer.mozilla.org/en-US/docs/Learn_web_development
+  - id: javascript-info
+    title: 现代 JavaScript 教程
+    author: javascript.info
+    kind: doc
+    status: want
+    tracks: [frontend]
+    desc: 系统、深入的 JavaScript 语言与浏览器 API 教程，有中文版。
+    url: https://zh.javascript.info/
+  - id: ts-handbook
+    title: TypeScript Handbook
+    author: Microsoft
+    kind: doc
+    status: want
+    tracks: [frontend]
+    desc: TypeScript 官方手册。
+    url: https://www.typescriptlang.org/docs/handbook/intro.html
+  - id: react-learn
+    title: React 官方教程
+    author: React Team
+    kind: doc
+    status: want
+    tracks: [frontend]
+    desc: react.dev 的交互式教程，从组件思维讲到状态管理与 Effect。
+    url: https://react.dev/learn
+  - id: nextjs-learn
+    title: Next.js Learn
+    author: Vercel
+    kind: course
+    status: want
+    tracks: [frontend]
+    desc: Next.js 官方的项目式入门课程。
+    url: https://nextjs.org/learn
+  - id: web-dev-learn
+    title: web.dev Learn
+    author: Google
+    kind: course
+    status: want
+    tracks: [frontend]
+    desc: 响应式设计、性能、可访问性等专题课程。
+    url: https://web.dev/learn
+  - id: odin-project
+    title: The Odin Project · Full Stack JavaScript
+    author: The Odin Project
+    kind: course
+    status: want
+    tracks: [frontend]
+    desc: 免费、项目驱动的全栈 JavaScript 路线。
+    url: https://www.theodinproject.com/paths/full-stack-javascript
+
+  # ---- AI ----
+  - id: hf-llm-course
+    title: Hugging Face LLM Course
+    author: Hugging Face
+    kind: course
+    status: want
+    tracks: [ai]
+    desc: 大模型与 Transformer 生态的免费课程，从使用到微调。
+    url: https://huggingface.co/learn/llm-course
+  - id: hf-agents-course
+    title: Hugging Face Agents Course
+    author: Hugging Face
+    kind: course
+    status: want
+    tracks: [ai]
+    desc: 从原理到框架的 AI Agent 课程。
+    url: https://huggingface.co/learn/agents-course
+  - id: anthropic-courses
+    title: Anthropic Courses
+    author: Anthropic
+    kind: course
+    status: want
+    tracks: [ai]
+    desc: 提示工程交互式教程与工具调用等课程。
+    url: https://github.com/anthropics/courses
+  - id: mcp-docs
+    title: Model Context Protocol 文档
+    author: MCP
+    kind: doc
+    status: want
+    tracks: [ai]
+    desc: 让模型以标准方式接入工具与数据源的协议规范。
+    url: https://modelcontextprotocol.io/
+  - id: google-mlcc
+    title: Machine Learning Crash Course
+    author: Google
+    kind: course
+    status: want
+    tracks: [ai]
+    desc: 机器学习基础概念的速成课程。
+    url: https://developers.google.com/machine-learning/crash-course
+  - id: karpathy-zero-to-hero
+    title: Neural Networks Zero to Hero
+    author: Andrej Karpathy
+    kind: video
+    status: want
+    tracks: [ai]
+    desc: 从反向传播手写起，一路实现到 GPT 的系列视频。
+    url: https://karpathy.ai/zero-to-hero.html
+  - id: llm-from-scratch
+    title: Build a Large Language Model (From Scratch)
+    author: Sebastian Raschka
+    kind: book
+    status: want
+    tracks: [ai]
+    desc: 从数据处理、注意力机制到预训练与微调，亲手实现一个类 GPT 模型；配套代码开源。
+    url: https://github.com/rasbt/LLMs-from-scratch

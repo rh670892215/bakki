@@ -17,12 +17,7 @@ export default function AboutPage() {
 
   return (
     <div className="mx-auto w-full max-w-[1280px] px-6 pt-10 md:px-10 md:pt-16">
-      <h1 className="max-w-[60rem] text-[2rem] leading-[1.3] tracking-tight md:text-[3.1rem] md:leading-[1.22]">
-        <span className="font-semibold">bank，后端工程师。</span>
-        <span className="font-serif text-ink-2">
-          主要写 Go，关心系统在压力下如何保持正确与稳定，也喜欢把基础设施拆开、再亲手装回去。
-        </span>
-      </h1>
+      <h1 className="text-5xl font-semibold tracking-tight md:text-7xl">关于</h1>
 
       <div className="mt-16 grid gap-16 md:grid-cols-2">
         <section>

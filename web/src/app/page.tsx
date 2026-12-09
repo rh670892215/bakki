@@ -1,4 +1,5 @@
 import { HeroShore } from "@/components/hero-shore";
+import { site } from "@/config/site";
 import { SectionLabel } from "@/components/section-label";
 import { PostGrid } from "@/features/blog/post-grid";
 import { getAllPosts } from "@/features/blog/posts";
@@ -20,16 +21,10 @@ export default function Home() {
 
   return (
     <div className="mx-auto w-full max-w-[1280px] px-6 md:px-10">
-      <section className="pb-10 pt-8 md:pb-14 md:pt-14">
-        <h1 className="max-w-[62rem] text-[2rem] leading-[1.3] tracking-tight md:text-[3.1rem] md:leading-[1.22]">
-          <span className="font-semibold">我是 bank，用 Go 构建后端系统的工程师。</span>
-          <span className="font-serif text-ink-2">
-            这里是我的岸：记录对系统原理的理解、从零实现的项目，以及一路流过的思考。
-          </span>
-        </h1>
-      </section>
-
-      <HeroShore />
+      <h1 className="sr-only">{site.title}</h1>
+      <div className="pt-4 md:pt-8">
+        <HeroShore />
+      </div>
 
       <section className="mt-20 md:mt-24">
         <SectionLabel title="从零实现" href="/projects" linkText="全部项目" />

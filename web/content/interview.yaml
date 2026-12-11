@@ -1,0 +1,360 @@
+# 面试准备：按领域组织高频题，领域与学习路线对应。
+#
+# 题目来源：综合小林coding、JavaGuide、Go 程序员面试笔试宝典、牛客面经、CodeTop、大模型面试笔记等公认来源的高频考点
+# （见书架"题库"类条目），按本人的技术方向（Go 后端 → 全栈 → AI Agent）筛选整理。
+#
+# 字段：
+#   published  false 时不生成 /interview 页面，导航也会隐藏（不想公开求职准备时使用）
+#   sections[].relates    相关的学习路线阶段 id（content/learn/*.yaml），用于互相跳转
+#   sections[].resources  书架条目 id（content/shelf.yaml）
+#   questions[].status    ready（已掌握：能脱稿讲清楚）| reviewing（复习中：有笔记，待重新过一遍）| todo（待准备）
+#   questions[].posts     能回答这道题的博客文章 slug
+# 标记 ready 的标准：不看资料，3 分钟内讲清楚原理、举出例子、说出取舍。
+published: true
+sections:
+  - id: go
+    title: Go 语言
+    relates: [be-go]
+    resources: [go-questions, go-design, interview-go]
+    questions:
+      - q: GMP 调度模型：G、M、P 的职责，调度循环、work stealing 与抢占
+        status: reviewing
+        posts: [go-gmp]
+      - q: GC：三色标记、混合写屏障、STW 发生在哪里；GC 触发条件与调优（GOGC、GOMEMLIMIT）
+        status: reviewing
+        posts: [go-gc, go-gc-source]
+      - q: 内存分配：mcache、mcentral、mheap 与微对象、小对象、大对象的分配路径
+        status: reviewing
+        posts: [go-memory-allocation]
+      - q: 逃逸分析：哪些情况会逃逸，如何查看（-gcflags=-m）
+        status: reviewing
+        posts: [go-escape-analysis]
+      - q: slice 的底层结构与扩容规则；数组与切片的区别
+        status: todo
+      - q: map 的底层实现、扩容与并发不安全；sync.Map 的适用场景
+        status: reviewing
+        posts: [go-sync-map]
+      - q: channel 的底层结构，有缓冲与无缓冲，关闭后读写的行为，select 的原理
+        status: todo
+      - q: interface 的底层（iface / eface）、类型断言与 nil interface 陷阱
+        status: todo
+      - q: defer 的执行顺序及与 return 的关系；panic 与 recover
+        status: todo
+      - q: context 的用途与实现：取消传播、超时控制、传值的注意事项
+        status: todo
+      - q: Mutex 的正常模式与饥饿模式；RWMutex、WaitGroup、Once 与 atomic
+        status: todo
+      - q: goroutine 泄漏的常见原因与 pprof 排查
+        status: todo
+      - q: unsafe.Pointer 与 uintptr 的区别与使用场景
+        status: reviewing
+        posts: [go-pointers]
+
+  - id: network
+    title: 计算机网络
+    relates: [be-foundation, fe-web]
+    resources: [xiaolin, javaguide]
+    questions:
+      - q: TCP 三次握手与四次挥手：为什么是三次和四次；TIME_WAIT 的作用与过多时的处理
+        status: todo
+      - q: TCP 可靠传输：重传、滑动窗口、流量控制与拥塞控制
+        status: todo
+      - q: TCP 粘包与拆包，应用层协议如何设计
+        status: todo
+      - q: HTTP/1.1、HTTP/2、HTTP/3 的区别
+        status: todo
+      - q: HTTPS / TLS 握手过程与证书校验
+        status: todo
+      - q: 从输入网址到页面展示，中间发生了什么
+        status: todo
+      - q: DNS 的解析过程
+        status: todo
+      - q: IO 模型：阻塞与非阻塞，select / poll / epoll，水平触发与边缘触发
+        status: reviewing
+        posts: [network-programming]
+
+  - id: os
+    title: 操作系统
+    relates: [be-foundation]
+    resources: [xiaolin]
+    questions:
+      - q: 进程、线程与协程的区别和切换开销
+        status: reviewing
+        posts: [go-gmp, network-programming]
+      - q: 进程间通信的方式
+        status: todo
+      - q: 虚拟内存、分页、缺页中断与页面置换
+        status: reviewing
+        posts: [linux-kernel]
+      - q: 零拷贝（sendfile、mmap）与 Page Cache
+        status: todo
+      - q: CPU 负载高、内存泄漏、IO 高的排查思路与命令
+        status: reviewing
+        posts: [linux-kernel, linux-commands]
+      - q: 死锁的四个必要条件与预防
+        status: todo
+      - q: 容器原理：namespace 与 cgroup
+        status: reviewing
+        posts: [linux-kernel]
+
+  - id: mysql
+    title: MySQL
+    relates: [be-storage]
+    resources: [xiaolin, javaguide, mysql-book]
+    questions:
+      - q: 为什么用 B+ 树做索引；聚簇索引与二级索引、回表与覆盖索引
+        status: reviewing
+        posts: [how-mysql-works]
+      - q: 最左前缀原则与索引失效的常见场景
+        status: reviewing
+        posts: [how-mysql-works]
+      - q: 事务的 ACID 与四种隔离级别；MVCC 与 ReadView 的原理
+        status: reviewing
+        posts: [how-mysql-works]
+      - q: 行锁、间隙锁与临键锁；幻读是如何解决的
+        status: reviewing
+        posts: [how-mysql-works]
+      - q: redo log、undo log、binlog 的作用与两阶段提交
+        status: reviewing
+        posts: [how-mysql-works]
+      - q: 怎么看 EXPLAIN；慢查询的优化思路
+        status: reviewing
+        posts: [how-mysql-works]
+      - q: Buffer Pool 的结构与刷脏页
+        status: reviewing
+        posts: [how-mysql-works]
+      - q: 主从复制原理、复制延迟与读写分离
+        status: todo
+      - q: 分库分表：拆分策略、分布式 ID、跨库查询与分页
+        status: todo
+
+  - id: redis
+    title: Redis 与缓存
+    relates: [be-storage]
+    resources: [xiaolin, redis-book]
+    questions:
+      - q: 常用数据结构及底层实现：SDS、跳表、listpack、哈希表渐进式 rehash
+        status: reviewing
+        posts: [redis-design, go-skiplist]
+      - q: Redis 为什么快；单线程模型与多线程 IO
+        status: reviewing
+        posts: [redis-design]
+      - q: 持久化：RDB 与 AOF、AOF 重写与混合持久化
+        status: reviewing
+        posts: [redis-design]
+      - q: 过期删除策略与内存淘汰策略
+        status: reviewing
+        posts: [redis-design]
+      - q: 缓存穿透、击穿与雪崩的成因和解决方案
+        status: reviewing
+        posts: [go-distributed-cache]
+      - q: 缓存与数据库的一致性：先更新数据库还是先删缓存，延迟双删
+        status: todo
+      - q: 分布式锁：SET NX 加过期时间、Lua 释放、续期，以及 Redlock 的争议
+        status: reviewing
+        posts: [distributed-lock]
+      - q: 主从复制、哨兵与 Cluster 的原理和区别
+        status: reviewing
+        posts: [redis-design]
+      - q: 热 Key 与大 Key 的发现与处理
+        status: todo
+
+  - id: mq
+    title: 消息队列
+    relates: [be-mq]
+    resources: [javaguide]
+    questions:
+      - q: 为什么使用消息队列，引入后会带来哪些问题
+        status: reviewing
+        posts: [message-queue-comparison]
+      - q: Kafka 为什么吞吐高：顺序写、Page Cache、零拷贝、批量与压缩
+        status: reviewing
+        posts: [kafka]
+      - q: 如何保证消息不丢失：生产者 acks、副本与 ISR、消费者位移提交
+        status: reviewing
+        posts: [kafka]
+      - q: 消息重复与幂等消费
+        status: todo
+      - q: 如何保证消息的顺序性
+        status: reviewing
+        posts: [kafka]
+      - q: 消息积压如何处理
+        status: todo
+      - q: 消费者再均衡（Rebalance）的机制与问题
+        status: reviewing
+        posts: [kafka]
+      - q: Kafka、RocketMQ、RabbitMQ、Pulsar 如何选型
+        status: reviewing
+        posts: [message-queue-comparison]
+
+  - id: distributed
+    title: 分布式与微服务
+    relates: [be-dist, be-service, be-web]
+    resources: [javaguide, ddia, fenix]
+    questions:
+      - q: CAP 与 BASE 理论
+        status: reviewing
+        posts: [distributed-transactions, distributed-lock]
+      - q: 分布式事务方案：2PC、3PC、TCC、本地消息表、事务消息、Saga
+        status: reviewing
+        posts: [distributed-transactions]
+      - q: 分布式锁的实现与对比：数据库、Redis、ZooKeeper
+        status: reviewing
+        posts: [distributed-lock]
+      - q: Raft：领导者选举、日志复制与安全性
+        status: todo
+      - q: 一致性哈希与虚拟节点
+        status: reviewing
+        posts: [go-distributed-cache]
+      - q: 分布式 ID 的生成方案（雪花算法等）
+        status: todo
+      - q: 限流算法：计数器、滑动窗口、漏桶、令牌桶；分布式限流
+        status: reviewing
+        posts: [microservice-api-design]
+      - q: 熔断、降级、超时与重试
+        status: reviewing
+        posts: [microservice-api-design]
+      - q: RPC 框架由哪些部分组成：序列化、注册发现、负载均衡、超时控制
+        status: reviewing
+        posts: [go-rpc]
+      - q: 接口幂等的实现方式
+        status: todo
+      - q: Session、JWT 与 OAuth 2.0 的区别与选型
+        status: todo
+
+  - id: system-design
+    title: 系统设计
+    relates: [be-design]
+    resources: [system-design-primer, javaguide]
+    questions:
+      - q: 答题框架：需求澄清 → 容量估算 → 接口与数据模型 → 架构 → 扩展与取舍
+        status: todo
+      - q: 设计一个短链系统
+        status: todo
+      - q: 设计一个秒杀系统
+        status: todo
+      - q: 设计 Feed 流：推模式、拉模式与推拉结合
+        status: todo
+      - q: 设计一个计数系统（点赞数、阅读数）
+        status: todo
+      - q: 设计即时通讯（IM）系统
+        status: todo
+      - q: 设计一个排行榜
+        status: todo
+
+  - id: frontend
+    title: 前端
+    relates: [fe-js, fe-react, fe-quality]
+    resources: [javascript-questions, javascript-info, es6-tutorial]
+    questions:
+      - q: 闭包、作用域链与 this 的指向
+        status: todo
+      - q: 原型与原型链、继承的实现
+        status: todo
+      - q: 事件循环：宏任务与微任务
+        status: todo
+      - q: Promise 与 async / await；手写 Promise.all
+        status: todo
+      - q: CSS：盒模型、BFC、Flex 与 Grid、常见居中方案
+        status: todo
+      - q: 浏览器渲染流程、重排与重绘
+        status: todo
+      - q: 跨域：同源策略、CORS 与预检请求
+        status: todo
+      - q: HTTP 缓存：强缓存与协商缓存
+        status: todo
+      - q: React：虚拟 DOM、diff 与 Fiber 架构
+        status: todo
+      - q: React Hooks 的原理与常见陷阱：闭包里的旧值、依赖数组
+        status: todo
+      - q: CSR、SSR 与 SSG 的区别与取舍
+        status: todo
+      - q: 前端性能优化：资源加载、代码分割与 Core Web Vitals
+        status: todo
+      - q: XSS 与 CSRF 的原理与防御
+        status: todo
+
+  - id: llm
+    title: 大模型与 RAG
+    relates: [ai-llm, ai-prompt, ai-retrieval]
+    resources: [llm-interview-note, happy-llm, llm-universe]
+    questions:
+      - q: Transformer 的结构与自注意力机制；为什么需要位置编码
+        status: todo
+      - q: token、上下文窗口，温度与 top-p 等采样参数
+        status: todo
+      - q: 大模型为什么会产生幻觉，如何缓解
+        status: todo
+      - q: RAG 的完整流程，以及切分、召回、重排序各环节的优化手段
+        status: todo
+      - q: 向量检索原理：嵌入、相似度与 ANN 索引（如 HNSW）
+        status: todo
+      - q: 常用提示工程技巧；如何保证结构化输出稳定
+        status: todo
+      - q: 提示工程、RAG 与微调如何选型；LoRA 的原理
+        status: todo
+      - q: 如何评估一个大模型应用的效果
+        status: todo
+      - q: 降低成本与延迟：模型路由、提示缓存、流式输出
+        status: todo
+
+  - id: agent
+    title: Agent 开发
+    relates: [ai-agent-core, ai-mcp, ai-agent-advanced, ai-frameworks, ai-eval, ai-production]
+    resources: [ai-agent-book, ai-agent-handbook, hello-agents, llm-interview-note]
+    questions:
+      - q: 什么是 Agent；Workflow 与 Agent 的区别和各自的适用场景
+        status: todo
+      - q: Agent 循环（ReAct）如何运作；如何设置步数上限与终止条件
+        status: todo
+      - q: 函数调用的完整流程；工具描述怎么写；工具报错如何处理
+        status: todo
+      - q: MCP 是什么，Host、Client、Server 的关系，它解决了什么问题
+        status: todo
+      - q: 上下文窗口不够用时怎么办：压缩、摘要、工具结果卸载
+        status: todo
+      - q: Agent 的记忆：短期与长期记忆、情景记忆与语义记忆如何实现
+        status: todo
+      - q: 规划-执行架构与多 Agent 协作（编排者-工作者、交接）的设计与取舍
+        status: todo
+      - q: 人机协作：哪些操作需要人工确认，权限与沙箱如何设计
+        status: todo
+      - q: 如何评测 Agent：评测集构建、LLM-as-Judge、轨迹评测与多轮评测
+        status: todo
+      - q: Agent 的安全：提示注入与"致命三要素"（私有数据 + 不可信内容 + 对外通信）及防护
+        status: todo
+      - q: Agent 上线：成本控制、限流、链路追踪与版本管理
+        status: todo
+      - q: 从零实现 Agent 与使用框架（如 LangGraph、OpenAI Agents SDK）的取舍
+        status: todo
+
+  - id: algorithm
+    title: 算法与编码
+    relates: []
+    resources: [leetcode-hot100, codetop, hello-algo, labuladong]
+    questions:
+      - q: 刷完 LeetCode 热题 100，按题型整理解题模板
+        status: todo
+      - q: 高频题型：双指针、滑动窗口、二分、链表、树的遍历、回溯、动态规划、堆、单调栈
+        status: todo
+      - q: 按目标公司在 CodeTop 刷近半年的高频题
+        status: todo
+      - q: 手写题：LRU 缓存、生产者-消费者、并发安全的单例、限流器
+        status: reviewing
+        posts: [go-distributed-cache]
+      - q: 用 Go 写题：熟悉 container/heap、sort、strings.Builder 等标准库
+        status: todo
+
+  - id: project
+    title: 项目与行为面试
+    relates: []
+    resources: [tech-interview-handbook, nowcoder]
+    questions:
+      - q: 用 STAR 讲清 1–2 个最有代表性的工作项目：背景、难点、方案取舍、量化结果
+        status: todo
+      - q: 讲解个人项目：GBankRPC、GemmaCache 的设计与可改进之处；本站的架构与发布流程
+        status: todo
+      - q: 高频行为题：最有挑战的问题、失败经历、与同事意见不一致时怎么处理
+        status: todo
+      - q: 准备向面试官提问的问题
+        status: todo

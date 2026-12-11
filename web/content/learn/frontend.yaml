@@ -1,24 +1,32 @@
-# 前端学习路线（零基础起步）。主干依据 MDN Curriculum 的 Core → Extensions 顺序，
-# 参照 roadmap.sh Frontend 2026 补充工程化、框架与 AI 辅助编码。每个阶段配一个可上线的阶段作品。
+# 前端学习路线（零基础起步，服务于"全栈工程师"目标）
+#
+# 主干依据 MDN Curriculum 的 Core → Extensions 顺序，参照 roadmap.sh Frontend 2026 补充工程化、框架与 AI 辅助编码；
+# 并补齐做完整 Web 应用必需的环节：表单、路由、数据请求、登录态、样式方案与部署。
+# 每个阶段配一个能上线的阶段作品，作品之间逐级升级，最终与后端"构建 Web 后端"阶段合成一个全栈应用。
+# 字段说明见 backend.yaml 头部。
 title: 前端
-summary: 从 HTML、CSS、JavaScript 起步，经过工程化与 TypeScript，进入 React 与 Next.js；每个阶段做一个能上线的小作品，最终能独立读懂并改造这个网站。
+summary: 从 HTML、CSS、JavaScript 起步，经过工程化与 TypeScript，进入 React 与 Next.js。作品逐级升级：简历页 → 落地页 → 原生 JS 应用 → 对接自己 Go 后端的全栈应用，最终能独立读懂并改造这个网站。
 basis:
   - label: MDN Curriculum（2025-10）
     url: https://developer.mozilla.org/en-US/curriculum/
   - label: roadmap.sh · Frontend（2026-11）
     url: https://roadmap.sh/frontend
+  - label: 可选：The Odin Project（项目制课程）
+    url: https://www.theodinproject.com/paths/full-stack-javascript
 stages:
-  - title: Web 是如何工作的
-    goal: 知道浏览器从输入网址到渲染页面的全过程。
+  - id: fe-web
+    title: Web 是如何工作的
+    goal: 知道浏览器从输入网址到渲染出页面的全过程。HTTP 已有后端基础，重点放在浏览器一侧。
     topics:
       - name: HTTP、DNS 与浏览器渲染流程
         status: planned
         resources: [mdn-curriculum]
-      - name: 开发环境：编辑器、浏览器开发者工具
+      - name: 开发环境：编辑器与浏览器开发者工具
         status: planned
         resources: [mdn-curriculum]
 
-  - title: HTML 与语义化
+  - id: fe-html
+    title: HTML 与语义化
     goal: 用正确的标签表达内容结构。
     topics:
       - name: 语义化标签、表单、表格
@@ -29,7 +37,8 @@ stages:
         resources: [mdn-learn]
     practice: 纯 HTML 写一份个人简历页。
 
-  - title: CSS 与布局
+  - id: fe-css
+    title: CSS 与布局
     goal: 能还原设计稿，并适配手机与桌面。
     topics:
       - name: 盒模型、选择器、层叠与继承
@@ -46,21 +55,26 @@ stages:
         resources: [web-dev-learn]
     practice: 用 HTML + CSS 还原一个响应式落地页。
 
-  - title: JavaScript 基础
-    goal: 掌握语言本身，以及操作页面与网络的能力。
+  - id: fe-js
+    title: JavaScript 基础
+    goal: 掌握语言本身，以及操作页面、调用接口的能力。
     topics:
       - name: 语法、函数、作用域与闭包
         status: planned
-        resources: [javascript-info]
+        resources: [javascript-info, wangdoc-js]
       - name: DOM 与事件
         status: planned
         resources: [javascript-info]
-      - name: 异步：Promise、async / await、fetch
+      - name: 异步：Promise、async / await
+        status: planned
+        resources: [javascript-info, es6-tutorial]
+      - name: 调用后端接口：fetch、JSON 与跨域（CORS）
         status: planned
         resources: [javascript-info]
-    practice: 原生 JavaScript 写一个待办应用（本地存储）。
+    practice: 原生 JavaScript 写一个待办应用（数据先存浏览器本地）。
 
-  - title: 工程化与 TypeScript
+  - id: fe-eng
+    title: 工程化与 TypeScript
     goal: 用现代工具链组织项目，用类型约束代码。
     topics:
       - name: Git 与 GitHub
@@ -72,24 +86,34 @@ stages:
         status: planned
       - name: TypeScript
         status: planned
-        resources: [ts-handbook]
-    practice: 把待办应用迁移到 Vite + TypeScript。
+        resources: [wangdoc-ts, ts-handbook]
+      - name: 样式方案：Tailwind CSS
+        status: planned
+    practice: 把待办应用迁移到 Vite + TypeScript + Tailwind。
 
-  - title: React
-    goal: 用组件与状态构建交互界面，并对接自己的后端。
+  - id: fe-react
+    title: React 与完整应用
+    goal: 用组件与状态构建交互界面，做出能登录、能增删改查、对接真实后端的完整应用。
     topics:
       - name: 组件、Props 与状态
         status: planned
         resources: [react-learn]
-      - name: Effect 与数据获取
+      - name: Effect 与生命周期
         status: planned
         resources: [react-learn]
-      - name: 前后端联调：对接 Go API
+      - name: 路由（React Router）
         status: planned
-    practice: 用 React 重写待办应用，数据存到自己写的 Go 服务里——第一个全栈小项目。
+      - name: 表单与校验
+        status: planned
+      - name: 服务端数据：请求、缓存、加载与错误状态（TanStack Query）
+        status: planned
+      - name: 登录态：Cookie、受保护页面与鉴权失败处理
+        status: planned
+    practice: React 前端 + 自己写的 Go 后端 + PostgreSQL：一个带注册登录的全栈应用，部署到本站的 labs（与后端"构建 Web 后端"阶段配套）。
 
-  - title: Next.js 与渲染模式
-    goal: 理解 SSR、SSG、静态导出的区别与取舍。
+  - id: fe-next
+    title: Next.js、渲染模式与部署
+    goal: 理解 SSR、SSG、静态导出的区别与取舍，能把应用部署上线。
     topics:
       - name: App Router、路由与布局
         status: planned
@@ -97,15 +121,21 @@ stages:
       - name: SSR / SSG / 静态导出
         status: planned
         resources: [nextjs-learn]
+      - name: 部署：静态托管、CDN、环境变量与域名
+        status: planned
       - name: 拆解本站：数据从哪里来、页面如何生成
         status: planned
-    practice: 读懂本站代码，独立给它加一个小功能。
+    practice: 读懂本站代码（从仓库 docs/architecture.md 开始），独立给它加一个小功能并上线。
 
-  - title: 质量与进阶
-    goal: 让页面快、稳、安全、人人可用。
+  - id: fe-quality
+    title: 质量与进阶
+    goal: 让应用快、稳、安全、人人可用。
     topics:
-      - name: 测试：Vitest 与 Playwright
+      - name: 测试：Vitest 单元测试与 Playwright 端到端测试
         status: planned
+      - name: 可访问性进阶
+        status: planned
+        resources: [mdn-learn]
       - name: 性能与 Core Web Vitals
         status: planned
         resources: [web-dev-learn]
@@ -114,10 +144,4 @@ stages:
         resources: [mdn-learn]
       - name: AI 辅助编码：提示、Agent 与 MCP
         status: planned
-
-  - title: 系统化补充
-    goal: 用一套完整的项目制课程查漏补缺。
-    topics:
-      - name: The Odin Project 全栈 JavaScript 路线
-        status: planned
-        resources: [odin-project]
+    practice: 给全栈应用补齐端到端测试，并接入 CI。

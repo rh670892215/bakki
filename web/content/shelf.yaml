@@ -1,10 +1,14 @@
-# 书架：收藏的书与学习资料。学习路线通过 id 引用这里的条目。
-# kind: book | course | doc | video
-# status: read（读过）| reading（在读）| want（想读）
-# tracks: backend | frontend | ai | general
-# desc 是客观介绍；note 留给自己写一句收获；post 指向对应的读书笔记（博客 slug）
+# 书架：收藏的书、课程与资料。学习路线（content/learn/*.yaml）与面试准备（content/interview.yaml）通过 id 引用这里的条目。
+#
+# 收录偏好：开源 / 免费在线阅读、中文为主、成体系、偏工程实践、内容新、社区认可度高。
+# 字段：
+#   id      唯一标识（小写字母、数字、连字符），被其他文件引用，改名需同步引用处
+#   kind    book（书）| course（课程）| doc（文档）| video（视频）| qbank（题库 / 面经）
+#   status  read（读过）| reading（在读）| want（想读）
+#   tracks  backend | frontend | ai | general（可多选）
+#   desc    客观介绍；note 自己写一句收获（选填）；url 阅读地址；post 对应的读书笔记（博客 slug）
 items:
-  # ---- 读过：有读书笔记 ----
+  # ======== 读过 / 在读：有读书笔记 ========
   - id: mysql-book
     title: MySQL 是怎样运行的：从根儿上理解 MySQL
     author: 小孩子4919
@@ -37,17 +41,236 @@ items:
     tracks: [general]
     desc: 命名、函数、注释、错误处理等写出整洁代码的实践原则。
     post: clean-code
+  - id: seven-days-golang
+    title: 7 天用 Go 从零实现系列
+    author: 极客兔兔（geektutu）
+    kind: book
+    status: read
+    tracks: [backend]
+    desc: 用 Go 从零实现 Web 框架、分布式缓存、ORM 与 RPC 框架，每个项目 7 天，开源。本站四个"从零实现"项目即参考此系列。
+    url: https://geektutu.com/post/gee.html
+    post: go-web-framework
   - id: ddia
-    title: 数据密集型应用系统设计
-    author: Martin Kleppmann
+    title: 数据密集型应用系统设计（DDIA）
+    author: Martin Kleppmann（Vonng 等中文翻译）
     kind: book
     status: reading
     tracks: [backend]
-    desc: 数据系统的可靠性、可扩展性与可维护性，复制、分区、事务与一致性的系统性论述。
-    url: https://dataintensive.net/
+    desc: 数据系统的可靠性、可扩展性与可维护性，复制、分区、事务与一致性的系统性论述；中文翻译覆盖第一版与第二版。
+    url: https://ddia.vonng.com
     post: designing-data-intensive-applications
 
-  # ---- 后端 ----
+  # ======== AI 与 Agent ========
+  - id: ai-agent-book
+    title: 深入理解 AI Agent：设计原理与工程实践
+    author: 李博杰
+    kind: book
+    status: want
+    tracks: [ai]
+    desc: 开源 Agent 专著：上下文工程、用户记忆与知识库、工具、Coding Agent、交互、评估、后训练、持续进化与多 Agent 协作。
+    url: https://bojieli.github.io/ai-agent-book/astro/
+  - id: ai-agent-handbook
+    title: AI Agent Handbook
+    author: 阿里云
+    kind: book
+    status: want
+    tracks: [ai]
+    desc: 面向企业级 Agent 的开源白皮书：架构、构建（Harness、任务编排、上下文与动作）、运行（沙箱、网关、多 Agent）、治理（可观测、安全）、调优与实践。
+    url: https://aliyun.github.io/ai-agent-handbook/
+  - id: hello-agents
+    title: 从零开始构建智能体（Hello-Agents）
+    author: Datawhale
+    kind: book
+    status: want
+    tracks: [ai]
+    desc: 从零开始的智能体原理与实践教程。
+    url: https://hello-agents.datawhale.cc
+  - id: llm-universe
+    title: 动手学大模型应用开发（LLM Universe）
+    author: Datawhale
+    kind: book
+    status: want
+    tracks: [ai]
+    desc: 面向小白开发者的大模型应用开发教程，从调用 API 到搭建 RAG 应用。
+    url: https://datawhalechina.github.io/llm-universe/
+  - id: happy-llm
+    title: 从零开始构建大模型（Happy-LLM）
+    author: Datawhale
+    kind: book
+    status: want
+    tracks: [ai]
+    desc: 从 Transformer 原理到亲手搭建、训练一个小型大模型。
+    url: https://datawhalechina.github.io/happy-llm/
+  - id: foundations-of-llms
+    title: 大模型基础
+    author: 浙江大学 ZJU-LLMs
+    kind: book
+    status: want
+    tracks: [ai]
+    desc: 系统介绍大语言模型基础知识的开源教材。
+    url: https://github.com/ZJU-LLMs/Foundations-of-LLMs
+  - id: self-llm
+    title: 开源大模型食用指南（self-llm）
+    author: Datawhale
+    kind: book
+    status: want
+    tracks: [ai]
+    desc: 在 Linux 环境下快速部署、微调（全参数 / LoRA）国内外开源大模型与多模态模型的教程。
+    url: https://github.com/datawhalechina/self-llm
+  - id: d2l-zh
+    title: 动手学深度学习
+    author: 李沐 等
+    kind: book
+    status: want
+    tracks: [ai]
+    desc: 面向中文读者、代码可运行的深度学习教材，被全球数百所大学用于教学。
+    url: https://zh.d2l.ai
+  - id: llm-from-scratch
+    title: Build a Large Language Model (From Scratch)
+    author: Sebastian Raschka
+    kind: book
+    status: want
+    tracks: [ai]
+    desc: 从数据处理、注意力机制到预训练与微调，亲手实现一个类 GPT 模型；配套代码开源。
+    url: https://github.com/rasbt/LLMs-from-scratch
+  - id: prompt-guide
+    title: 提示工程指南
+    author: DAIR.AI
+    kind: doc
+    status: want
+    tracks: [ai]
+    desc: 提示工程、上下文工程、RAG 与 Agent 的指南与论文合集，有中文版。
+    url: https://www.promptingguide.ai/zh
+  - id: building-effective-agents
+    title: Building effective agents
+    author: Anthropic
+    kind: doc
+    status: want
+    tracks: [ai]
+    desc: 讲清 Workflow 与 Agent 的区别，以及提示链、路由、并行、编排者-工作者、评估-优化等常用模式。
+    url: https://www.anthropic.com/engineering/building-effective-agents
+  - id: twelve-factor-agents
+    title: 12-Factor Agents
+    author: HumanLayer
+    kind: doc
+    status: want
+    tracks: [ai]
+    desc: 构建可上线、可靠的 LLM 应用与 Agent 的 12 条工程原则。
+    url: https://github.com/humanlayer/12-factor-agents
+  - id: mcp-docs
+    title: Model Context Protocol 文档
+    author: MCP
+    kind: doc
+    status: want
+    tracks: [ai]
+    desc: 让模型以标准方式接入工具与数据源的协议规范。
+    url: https://modelcontextprotocol.io/
+  - id: mcp-go-sdk
+    title: MCP Go SDK
+    author: Model Context Protocol
+    kind: doc
+    status: want
+    tracks: [ai, backend]
+    desc: 官方 Go SDK，用来编写 MCP Server 与 Client。
+    url: https://github.com/modelcontextprotocol/go-sdk
+  - id: langgraph
+    title: LangGraph
+    author: LangChain
+    kind: doc
+    status: want
+    tracks: [ai]
+    desc: 以图的方式编排有状态、长时运行 Agent 的框架。
+    url: https://langchain-ai.github.io/langgraph/
+  - id: openai-agents-sdk
+    title: OpenAI Agents SDK
+    author: OpenAI
+    kind: doc
+    status: want
+    tracks: [ai]
+    desc: 轻量的多 Agent 框架：Agent、工具、交接与护栏。
+    url: https://openai.github.io/openai-agents-python/
+  - id: vercel-ai-sdk
+    title: Vercel AI SDK
+    author: Vercel
+    kind: doc
+    status: want
+    tracks: [ai, frontend]
+    desc: TypeScript 的 AI 应用工具包，擅长流式界面与工具调用，适合全栈场景。
+    url: https://ai-sdk.dev/docs/introduction
+  - id: langfuse
+    title: Langfuse
+    author: Langfuse
+    kind: doc
+    status: want
+    tracks: [ai]
+    desc: 开源的大模型应用可观测与评测平台：链路追踪、提示管理、评测集。
+    url: https://langfuse.com/docs
+  - id: hf-llm-course
+    title: Hugging Face LLM Course
+    author: Hugging Face
+    kind: course
+    status: want
+    tracks: [ai]
+    desc: 大模型与 Transformer 生态的免费课程，从使用到微调。
+    url: https://huggingface.co/learn/llm-course
+  - id: hf-agents-course
+    title: Hugging Face Agents Course
+    author: Hugging Face
+    kind: course
+    status: want
+    tracks: [ai]
+    desc: 从原理到框架的 AI Agent 课程。
+    url: https://huggingface.co/learn/agents-course
+  - id: anthropic-courses
+    title: Anthropic Courses
+    author: Anthropic
+    kind: course
+    status: want
+    tracks: [ai]
+    desc: 提示工程交互式教程与工具调用等课程。
+    url: https://github.com/anthropics/courses
+  - id: karpathy-zero-to-hero
+    title: Neural Networks Zero to Hero
+    author: Andrej Karpathy
+    kind: video
+    status: want
+    tracks: [ai]
+    desc: 从反向传播手写起，一路实现到 GPT 的系列视频。
+    url: https://karpathy.ai/zero-to-hero.html
+
+  # ======== Go 与后端 ========
+  - id: go-design
+    title: Go 语言设计与实现
+    author: draveness
+    kind: book
+    status: want
+    tracks: [backend]
+    desc: 从编译原理、数据结构、运行时到并发与内存管理，深入 Go 的底层实现，可免费在线阅读。
+    url: https://draveness.me/golang/
+  - id: go-under-the-hood
+    title: Go 语言原本
+    author: golang.design
+    kind: book
+    status: want
+    tracks: [backend]
+    desc: 剖析 Go 运行时与标准库源码的开源书。
+    url: https://golang.design/under-the-hood
+  - id: gopl-zh
+    title: Go 语言圣经（中文版）
+    author: Alan A. A. Donovan、Brian W. Kernighan
+    kind: book
+    status: want
+    tracks: [backend]
+    desc: Go 语言的经典教程，系统讲解语言特性与惯用法。
+    url: https://golang-china.github.io/gopl-zh
+  - id: advanced-go
+    title: Go 语言高级编程
+    author: 柴树杉、曹春晖
+    kind: book
+    status: want
+    tracks: [backend]
+    desc: CGO、Go 汇编、RPC 与 Protobuf、Web 框架、分布式系统等高阶主题。
+    url: https://chai2010.cn/advanced-go-programming-book/
   - id: effective-go
     title: Effective Go
     author: The Go Authors
@@ -56,6 +279,14 @@ items:
     tracks: [backend]
     desc: Go 官方的惯用写法指南。
     url: https://go.dev/doc/effective_go
+  - id: fenix
+    title: 凤凰架构：构建可靠的大型分布式系统
+    author: 周志明
+    kind: book
+    status: want
+    tracks: [backend]
+    desc: 从服务架构演进、访问远程服务、事务处理、透明多级分流到云原生，讨论如何构建可靠的大型分布式系统。
+    url: https://icyfenix.cn
   - id: mit-6-5840
     title: MIT 6.5840 Distributed Systems
     author: MIT
@@ -70,10 +301,18 @@ items:
     kind: doc
     status: want
     tracks: [backend]
-    desc: 系统设计知识点与经典题目的开源合集。
+    desc: 系统设计知识点与经典题目的开源合集，有中文翻译。
     url: https://github.com/donnemartin/system-design-primer
+  - id: cs-self-learning
+    title: CS 自学指南
+    author: PKUFlyingPig
+    kind: doc
+    status: want
+    tracks: [general]
+    desc: 计算机各方向优质公开课与学习资源的索引，适合查漏补缺。
+    url: https://csdiy.wiki
 
-  # ---- 前端 ----
+  # ======== 前端 ========
   - id: mdn-curriculum
     title: MDN Curriculum
     author: MDN
@@ -93,11 +332,35 @@ items:
   - id: javascript-info
     title: 现代 JavaScript 教程
     author: javascript.info
-    kind: doc
+    kind: book
     status: want
     tracks: [frontend]
     desc: 系统、深入的 JavaScript 语言与浏览器 API 教程，有中文版。
     url: https://zh.javascript.info/
+  - id: wangdoc-js
+    title: JavaScript 教程
+    author: 网道（阮一峰 等）
+    kind: book
+    status: want
+    tracks: [frontend]
+    desc: 开源的 JavaScript 语言与浏览器 API 中文教程。
+    url: https://wangdoc.com/javascript
+  - id: es6-tutorial
+    title: ECMAScript 6 入门
+    author: 阮一峰
+    kind: book
+    status: want
+    tracks: [frontend]
+    desc: 全面介绍 ES6 及之后新增语法特性的开源教程。
+    url: https://es6.ruanyifeng.com/
+  - id: wangdoc-ts
+    title: TypeScript 教程
+    author: 阮一峰
+    kind: book
+    status: want
+    tracks: [frontend]
+    desc: 开源的 TypeScript 中文教程，适合入门。
+    url: https://wangdoc.com/typescript
   - id: ts-handbook
     title: TypeScript Handbook
     author: Microsoft
@@ -112,8 +375,8 @@ items:
     kind: doc
     status: want
     tracks: [frontend]
-    desc: react.dev 的交互式教程，从组件思维讲到状态管理与 Effect。
-    url: https://react.dev/learn
+    desc: react.dev 的交互式教程（中文版），从组件思维讲到状态管理与 Effect。
+    url: https://zh-hans.react.dev/learn
   - id: nextjs-learn
     title: Next.js Learn
     author: Vercel
@@ -139,60 +402,102 @@ items:
     desc: 免费、项目驱动的全栈 JavaScript 路线。
     url: https://www.theodinproject.com/paths/full-stack-javascript
 
-  # ---- AI ----
-  - id: hf-llm-course
-    title: Hugging Face LLM Course
-    author: Hugging Face
-    kind: course
-    status: want
-    tracks: [ai]
-    desc: 大模型与 Transformer 生态的免费课程，从使用到微调。
-    url: https://huggingface.co/learn/llm-course
-  - id: hf-agents-course
-    title: Hugging Face Agents Course
-    author: Hugging Face
-    kind: course
-    status: want
-    tracks: [ai]
-    desc: 从原理到框架的 AI Agent 课程。
-    url: https://huggingface.co/learn/agents-course
-  - id: anthropic-courses
-    title: Anthropic Courses
-    author: Anthropic
-    kind: course
-    status: want
-    tracks: [ai]
-    desc: 提示工程交互式教程与工具调用等课程。
-    url: https://github.com/anthropics/courses
-  - id: mcp-docs
-    title: Model Context Protocol 文档
-    author: MCP
-    kind: doc
-    status: want
-    tracks: [ai]
-    desc: 让模型以标准方式接入工具与数据源的协议规范。
-    url: https://modelcontextprotocol.io/
-  - id: google-mlcc
-    title: Machine Learning Crash Course
-    author: Google
-    kind: course
-    status: want
-    tracks: [ai]
-    desc: 机器学习基础概念的速成课程。
-    url: https://developers.google.com/machine-learning/crash-course
-  - id: karpathy-zero-to-hero
-    title: Neural Networks Zero to Hero
-    author: Andrej Karpathy
-    kind: video
-    status: want
-    tracks: [ai]
-    desc: 从反向传播手写起，一路实现到 GPT 的系列视频。
-    url: https://karpathy.ai/zero-to-hero.html
-  - id: llm-from-scratch
-    title: Build a Large Language Model (From Scratch)
-    author: Sebastian Raschka
+  # ======== 算法 ========
+  - id: hello-algo
+    title: Hello 算法
+    author: krahets
     kind: book
     status: want
+    tracks: [general]
+    desc: 动画图解、一键运行的数据结构与算法教程，提供 Go 等多种语言代码。
+    url: https://www.hello-algo.com
+  - id: labuladong
+    title: labuladong 的算法笔记
+    author: labuladong
+    kind: book
+    status: want
+    tracks: [general]
+    desc: 按套路总结 LeetCode 题型，讲清"怎么做"也讲清"为什么"。
+    url: https://labuladong.online/
+
+  # ======== 面试题库 / 面经 ========
+  - id: xiaolin
+    title: 小林coding · 图解计算机基础
+    author: 小林coding
+    kind: qbank
+    status: want
+    tracks: [backend]
+    desc: 图解网络、操作系统、MySQL、Redis 的高频面试题，1000 张图讲透"八股文"。
+    url: https://xiaolincoding.com
+  - id: javaguide
+    title: JavaGuide · 后端通用面试指南
+    author: Guide
+    kind: qbank
+    status: want
+    tracks: [backend]
+    desc: 覆盖计算机基础、数据库、分布式、高并发、系统设计与 AI 应用开发；其中通用部分对 Go 后端同样适用。
+    url: https://javaguide.cn
+  - id: go-questions
+    title: Go 程序员面试笔试宝典
+    author: golang.design
+    kind: qbank
+    status: want
+    tracks: [backend]
+    desc: 从问题切入，串连 Go 语言的核心知识：数据结构、并发、调度、内存与 GC。
+    url: https://golang.design/go-questions
+  - id: interview-go
+    title: interview-go · Go 面试题集合
+    author: lifei6671
+    kind: qbank
+    status: want
+    tracks: [backend]
+    desc: Go 语言常见面试题与代码题的开源合集。
+    url: https://github.com/lifei6671/interview-go
+  - id: nowcoder
+    title: 牛客网 · 面经与面试中心
+    author: 牛客
+    kind: qbank
+    status: want
+    tracks: [general]
+    desc: 国内互联网公司真实面经的主要来源，按公司与岗位检索，也可做模拟面试。
+    url: https://www.nowcoder.com/interview/center
+  - id: codetop
+    title: CodeTop 企业题库
+    author: CodeTop
+    kind: qbank
+    status: want
+    tracks: [general]
+    desc: 按公司与岗位统计的面试真题出现频率，按目标公司刷题。
+    url: https://codetop.cc/
+  - id: leetcode-hot100
+    title: LeetCode 热题 100
+    author: 力扣
+    kind: qbank
+    status: want
+    tracks: [general]
+    desc: 面试最高频的 100 道算法题。
+    url: https://leetcode.cn/studyplan/top-100-liked/
+  - id: llm-interview-note
+    title: 大模型面试笔记（llm_interview_note）
+    author: wdndev
+    kind: qbank
+    status: want
     tracks: [ai]
-    desc: 从数据处理、注意力机制到预训练与微调，亲手实现一个类 GPT 模型；配套代码开源。
-    url: https://github.com/rasbt/LLMs-from-scratch
+    desc: 大语言模型算法与应用工程师相关的知识与面试题整理。
+    url: https://wdndev.github.io/llm_interview_note
+  - id: javascript-questions
+    title: JavaScript 进阶问题列表
+    author: Lydia Hallie
+    kind: qbank
+    status: want
+    tracks: [frontend]
+    desc: 逐题解析的 JavaScript 面试题集，有中文翻译。
+    url: https://github.com/lydiahallie/javascript-questions
+  - id: tech-interview-handbook
+    title: Tech Interview Handbook
+    author: Yangshun Tay
+    kind: qbank
+    status: want
+    tracks: [general]
+    desc: 面试全流程指南：简历、算法刷题策略、系统设计与行为面试。
+    url: https://www.techinterviewhandbook.org/

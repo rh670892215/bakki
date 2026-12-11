@@ -34,7 +34,7 @@ export function Progress({ counts }: { counts: Track["counts"] }) {
 function StageSection({ stage, index }: { stage: Stage; index: number }) {
   const done = stage.topics.filter((t) => t.status === "done").length;
   return (
-    <section className="grid gap-6 border-t border-line-strong pt-8 md:grid-cols-[17rem_1fr] md:gap-10">
+    <section id={stage.id} className="grid scroll-mt-8 gap-6 border-t border-line-strong pt-8 md:grid-cols-[17rem_1fr] md:gap-10">
       <div>
         <p className="font-mono text-sm text-subtle">{String(index + 1).padStart(2, "0")}</p>
         <h2 className="mt-2 text-2xl font-semibold tracking-tight">{stage.title}</h2>

@@ -1,0 +1,42 @@
+# 全栈 + AI Agent 学习计划：把后端 / 前端 / AI 三条路线串成按时间推进的阶段。
+#
+# phases[].stages 引用三份路线文件中 stage 的 id；每个 stage 必须且只能出现在一个阶段里（构建时校验）。
+# 阶段进度由所引用 stage 下各主题的 status 自动汇总，不需要手动维护。
+goal: 成为全栈 + AI Agent 开发工程师：能独立交付完整的 Web 应用（前端、后端、数据、部署），并能设计、实现、评测和上线 AI Agent。
+assumption: 时长按每周 8–10 小时估算，前五个阶段合计约 10–12 个月。每学完一个主题，把它的状态改为"已学"并挂上笔记，进度会自动更新；工作忙的周至少更新一次进度，保持节奏。
+phases:
+  - title: 前端基础
+    weeks: 8–10 周
+    why: 前端是目前最大的短板，先把 HTML、CSS、JavaScript 打牢；HTTP 有后端基础，可以快速带过。
+    stages: [fe-web, fe-html, fe-css, fe-js]
+    milestone: 三个可上线的小作品：个人简历页 → 响应式落地页 → 原生 JavaScript 待办应用。
+
+  - title: 工程化、React 与第一个全栈项目
+    weeks: 8–10 周
+    why: 前后端第一次真正接起来——这是"全栈"的起点，也是作品集里最重要的一项。
+    stages: [fe-eng, fe-react, be-web]
+    milestone: React + Go + PostgreSQL 的全栈应用（含注册登录与接口测试），部署到本站的 labs。
+
+  - title: Next.js、测试与交付
+    weeks: 6–8 周
+    why: 从"能跑"到"能维护、能上线、能回滚"，为后面的 Agent 产品打好工程底座。
+    stages: [fe-next, fe-quality, be-delivery]
+    milestone: 读懂并改造本站；给全栈应用补齐端到端测试、CI 与监控。
+
+  - title: 大模型应用基础
+    weeks: 6–8 周
+    why: 用已有的前后端能力把大模型做成真正的 Web 功能，为 Agent 打基础。
+    stages: [ai-llm, ai-prompt, ai-retrieval]
+    milestone: 流式对话页面；本站博客的语义搜索，再升级为附带原文引用的问答。
+
+  - title: Agent 工程
+    weeks: 10–12 周
+    why: 成为 Agent 开发工程师的核心阶段：从零实现 → 标准协议 → 记忆与协作 → 框架选型 → 评测 → 上线，形成完整闭环。
+    stages: [ai-agent-core, ai-mcp, ai-agent-advanced, ai-frameworks, ai-eval, ai-production]
+    milestone: 一个上线运行的"学习助手" Agent：从零实现的 Agent 循环 + MCP Server + 带人工确认的 Web 界面 + 评测集与链路追踪 + 预算与护栏。
+
+  - title: 持续进阶
+    weeks: 长期
+    why: 向中级工程师纵深发展：分布式、系统设计、AI 原理；保持每月都有产出。
+    stages: [be-go, be-storage, be-mq, be-foundation, be-service, be-dist, be-design, ai-theory]
+    milestone: 完成 MIT 6.5840 的 Raft 实验；每月一道系统设计题；从零训练一个小型 GPT。

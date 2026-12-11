@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ApiStatus } from "@/components/api-status";
+import { navItems } from "@/components/nav";
 import { site } from "@/config/site";
 
 export function SiteFooter() {
@@ -20,7 +21,7 @@ export function SiteFooter() {
               <li>
                 <Link href="/" className="hover:text-clay">首页</Link>
               </li>
-              {site.nav.map((item) => (
+              {navItems().map((item) => (
                 <li key={item.href}>
                   <Link href={item.href} className="hover:text-clay">{item.label}</Link>
                 </li>

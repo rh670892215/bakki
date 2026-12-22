@@ -4,7 +4,7 @@ bank 的个人网站：技术博客、全栈 + AI Agent 学习路线、面试准
 
 > *bakki* 是古诺尔斯语的"岸"，与英语 *bank* 同源。
 
-- **线上地址**：ICP 备案通过后为 `https://bakki.art`；目前通过服务器 IP 以 HTTP 访问（IP 见腾讯云控制台或仓库 Secrets `DEPLOY_HOST`）
+- **线上地址**：<https://bakki.art>
 - **站点定位**：面向技术同行与面试官，展示技术能力与学习习惯的个人名片
 - **维护者须知**：任何人或 AI agent 接手前，请先读 [`AGENTS.md`](AGENTS.md)
 
@@ -12,14 +12,15 @@ bank 的个人网站：技术博客、全栈 + AI Agent 学习路线、面试准
 
 | 页面 | 路由 | 内容来源 |
 |---|---|---|
-| 首页 | `/` | 汇总：项目精选、最新文章、本站技术栈、实时运行状态 |
+| 首页 | `/` | 一页目录：主视觉与实时运行状态、带数字的分区索引、学习计划进度、近期文章、项目、本站技术栈 |
 | 博客 | `/blog`、`/blog/<slug>` | `web/content/blog/<slug>/index.md`（27 篇已发布 + 1 篇草稿） |
-| 技术学习 | `/learn`（全栈计划总览）、`/learn/backend`、`/learn/frontend` | `web/content/learn/*.yaml` |
-| AI 学习 | `/learn/ai` | `web/content/learn/ai.yaml` |
+| 学习 | `/learn`（全栈 + AI Agent 计划）、`/learn/frontend`、`/learn/backend`、`/learn/ai` | `web/content/learn/*.yaml` |
 | 面试准备 | `/interview` | `web/content/interview.yaml` |
 | 书架 | `/shelf` | `web/content/shelf.yaml` |
 | 项目 | `/projects` | `web/src/features/projects/projects.ts` |
-| 关于 | `/about` | 由博客、项目数据在构建时自动统计 |
+| 关于 | `/about` | 由博客、项目数据在构建时自动统计；可选的个人介绍来自 `web/content/about.md` |
+
+另有站内搜索（⌘K）、RSS（`/feed.xml`）与站点地图，都在构建期生成。
 
 ## 技术栈
 

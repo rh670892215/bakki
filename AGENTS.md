@@ -4,7 +4,7 @@
 
 ## 1. 项目是什么
 
-- **bakki.art**：站主 bank 的个人网站，面向技术同行与面试官，**展示技术能力与学习习惯的个人名片**。
+- **bakki.art**：站主 bank 的个人网站（<https://bakki.art>），面向技术同行与面试官，**展示技术能力与学习习惯的个人名片**。
 - 站主背景：互联网开发工程师（Go 后端，初级），前端与 AI 零基础；学习目标是 **全栈 + AI Agent 开发工程师**。网站上的学习路线、面试准备、书架都服务于这个目标。
 - 网站本身就是作品：前端 Next.js 静态导出、Go 后端、PostgreSQL、Caddy、GitHub Actions 增量发布，全部自建，跑在一台腾讯云北京服务器上。
 
@@ -33,12 +33,14 @@
 │   │   ├── learn/{backend,frontend,ai}.yaml   三条学习路线
 │   │   ├── learn/plan.yaml               全栈 + AI Agent 学习计划（串联三条路线）
 │   │   ├── interview.yaml                面试准备（高频题）
-│   │   └── shelf.yaml                    书架（书、课程、题库）
-│   ├── src/app/                          路由（页面）
-│   ├── src/features/<module>/            各模块的数据层与组件：blog、learn、interview、shelf、projects
-│   ├── src/components/                   全站共享组件：页眉、页脚、导航、状态探针、"岸"视觉面板
-│   ├── src/config/site.ts                站点名称、导航
-│   ├── src/app/globals.css               设计变量（颜色、字体）、正文排版
+│   │   ├── shelf.yaml                    书架（书、课程、题库）
+│   │   └── about.md                      （可选）关于页的个人介绍，只能由站主本人撰写
+│   ├── src/app/                          路由（页面），以及 sitemap、robots、RSS、搜索索引、图标与分享卡片
+│   ├── src/features/<module>/            各模块的数据层与组件：blog、learn、interview、shelf、projects、search、about
+│   ├── src/components/                   全站共享组件：页眉、页脚、导航、搜索面板、印章、主视觉、页面眉题、进度图
+│   ├── src/config/site.ts                站点名称、域名、导航、一句话介绍与备案号
+│   ├── src/config/stack.ts               本站技术栈说明（首页与关于页共用）
+│   ├── src/app/globals.css               设计变量（颜色、字体）、排版工具类、动效、正文排版
 │   ├── scripts/                          sync-content-assets、import-hexo-post、check-overflow
 │   ├── Caddyfile                         网关配置（打包进 web 镜像）
 │   └── Dockerfile                        Node 构建 → Caddy 运行镜像
@@ -71,7 +73,7 @@
 - **R1 不提交任何密钥。** `.env`、私钥、令牌一律不进仓库。仓库是公开的。服务器配置在服务器的 `/opt/bakki/.env`，CI 密钥在 GitHub Secrets。
 - **R2 提交身份必须是 GitHub 隐私邮箱。** 本仓库已设置仓库级身份（`bank <58291732+rh670892215@users.noreply.github.com>`）。提交前用 `git config user.email` 确认，**不要使用站主的公司邮箱**。
 - **R3 Next.js 16 与你的训练数据不同。** 写前端代码前，先查 `web/node_modules/next/dist/docs/` 中的对应章节。本站已踩过的坑：`cacheComponents` / `partialPrefetching` 与静态导出不兼容；`params` 是 Promise；有全局类型 `PageProps<"/route">` 和 `LayoutProps<"/">`。
-- **R4 前端是静态导出。** 页面在构建期生成，不能使用 Route Handlers、Server Actions、cookies、生产环境 rewrites、默认图片优化；动态路由必须提供 `generateStaticParams` 并设置 `dynamicParams = false`。运行时动态数据由浏览器调用 Go 的 `/api/*` 获取。
+- **R4 前端是静态导出。** 页面在构建期生成，不能使用 Server Actions、cookies、生产环境 rewrites、默认图片优化，也不能使用读取请求的 Route Handler；动态路由必须提供 `generateStaticParams` 并设置 `dynamicParams = false`。只有"构建期就能算出结果"的 GET 路由可以用，并且必须写 `export const dynamic = "force-static"`（参考 `src/app/feed.xml/route.ts`、`sitemap.ts`）。运行时动态数据由浏览器调用 Go 的 `/api/*` 获取。
 - **R5 客户端组件不能引入使用 `node:fs` 的模块。** 需要在客户端用到的常量与类型，放进不依赖 Node 的独立文件（参考 `src/features/shelf/meta.ts`）。
 - **R6 内容引用在构建期校验，不要绕过。** 路线、计划、面试题、书架之间通过 slug / id 互相引用，写错会让构建失败（这是有意设计的）。新增内容类型时，也要实现同样的校验。
 - **R7 npm 只用公共源。** `web/.npmrc` 固定为 `registry.npmjs.org`。站主本机的全局配置可能指向公司内部源，不得让内部源地址进入 lockfile 或仓库。
@@ -79,10 +81,10 @@
 - **R9 不要手动修改服务器上的 `docker-compose.yml`。** 每次发布都会用仓库里的版本覆盖它。服务器侧的配置只改 `/opt/bakki/.env`。
 - **R10 不要修改已经发布的数据库迁移文件。** 表结构变更只能新增迁移文件。
 - **R11 移动端不得横向溢出。** 改动样式或内容后，运行 `scripts/check-overflow.sh`，360px 与 390px 都必须通过。
-- **R12 不要替站主撰写代表其本人的文案**（自我介绍、个人定位、大标题）。需要时向站主要素材，或留空。导航、说明这类功能性文案可以直接写。
-- **R13 只做浅色主题。** 设计变量集中在 `web/src/app/globals.css`；不要在组件里写死颜色值，用 `bg-paper`、`text-ink`、`border-line` 等变量。
+- **R12 不要替站主撰写代表其本人的文案**（自我介绍、个人定位、大标题）。需要时向站主要素材，或留空。导航、说明这类功能性文案可以直接写。站点为这类文案留了两个空位，都只能由站主填写：首页的一句话介绍（`src/config/site.ts` 的 `tagline`）和关于页的个人介绍（`content/about.md`）；留空时页面不显示对应区块。
+- **R13 只做浅色主题，只有一个强调色。** 设计语言是"纸、墨、朱印"（见 docs/decisions.md D11）：设计变量集中在 `web/src/app/globals.css`；不要在组件里写死颜色值，用 `bg-paper`、`bg-wash`、`text-ink`、`text-muted`、`border-line`、`text-seal` 等变量；不要引入第二个强调色，也不要用卡片、阴影和胶囊按钮——分区靠留白与发丝线。
 - **R14 一次新增的配图控制在 10MB 以内。** CI 跨境传输只有 10–15KB/s，发布任务超时 20 分钟。批量新增大量内容时，按 docs/operations.md 的"大批量内容发布"先从本地填充服务器。
-- **R15 数据要真实。** 学习路线的"已学"只根据已有笔记来标；项目的规模和特性要对照源码核实；外部链接加入前要实际访问确认。
+- **R15 数据要真实。** 学习路线的"已学"只根据已有笔记来标；项目的规模和特性要对照源码核实；外部链接加入前要实际访问确认（批量核对的命令见 docs/development.md 第 5 节）；页面上引用的统计数字要能在原始材料里复核。
 
 ## 6. 常见任务
 
@@ -96,8 +98,9 @@
 在 `web/content/learn/<track>.yaml` 中找到对应主题：`status` 改为 `done`（或 `learning`），在 `posts` 里加上笔记的 slug。阶段、计划、首页的进度会自动重新统计。
 
 ### 新增学习主题或阶段
-- 新主题：直接加到对应阶段的 `topics` 下。
+- 新主题：直接加到对应阶段的 `topics` 下。选修的加 `optional: true`；参考资料成体系的放书架用 `resources` 引用，单篇文章用 `links`（字段见 docs/content.md）。
 - 新阶段：必须设置**全局唯一**的 `id`（例如 `be-xxx`），并**同时**把它加进 `web/content/learn/plan.yaml` 的某个阶段——计划要求每个阶段必须且只能出现一次，否则构建失败。
+- 学习计划的排法有依据（`plan.yaml` 的 `basis`，原始调研材料在本机 `.research/`，不进仓库）。调整阶段先后之前先读 docs/decisions.md D12。
 
 ### 书架加条目、更新面试题
 - 书架：在 `web/content/shelf.yaml` 中新增条目（id 唯一）。字段与收录偏好见文件头部注释。
@@ -109,9 +112,10 @@
 ### 新增一个前端页面或模块
 1. 路由放在 `web/src/app/<module>/page.tsx`；数据层与组件放在 `web/src/features/<module>/`。
 2. 内容型模块的数据放在 `web/content/`，用 YAML 或 Markdown，在数据层里做校验（参考 `src/features/interview/interview.ts`）。
-3. 在 `web/src/config/site.ts` 的 `nav` 中登记。多个导航项都匹配当前路径时，取前缀最长的那个（`match` 字段）。
-4. 页面风格沿用现有页面：大标题 + 衬线导语 + 卡片 / 细线列表（参考 `src/app/shelf/page.tsx`）。
-5. 依次运行 `pnpm lint`、`pnpm build`、`scripts/check-overflow.sh`。
+3. 在 `web/src/config/site.ts` 的 `nav` 中登记（`label` 中文名、`en` 英文小标注、`desc` 首页目录里的一句说明）。首页目录、页眉、页脚、站点地图与搜索都会自动带上它。
+4. 页面风格沿用现有页面：`PageHead`（序号 + 衬线大标题 + 导语）起头，分区用 `SectionHead` 或一条 `border-t border-ink`，内容用发丝线列表（参考 `src/app/shelf/page.tsx`、`src/app/projects/page.tsx`）。
+5. 需要被站内搜索找到的内容，在 `src/features/search/index.ts` 里加进索引。
+6. 依次运行 `pnpm lint`、`pnpm build`、`scripts/check-overflow.sh`。
 
 ### 新增一个后端接口
 1. 在 `api/internal/<module>/` 实现处理器；在 `api/internal/httpapi/httpapi.go` 的 `New` 中挂到 `/api/<module>/...`（使用 Go 1.22+ 的路由写法，如 `mux.HandleFunc("GET /api/xxx/{id}", ...)`）。
@@ -122,8 +126,11 @@
 ### 新增实践作品（labs，尚未实现）
 约定见 docs/backlog.md 的"labs"一节。第一次实现时需要改三处：web 镜像构建（打包静态作品）、compose（后端作品的独立容器）、Caddyfile（转发 `/labs/<slug>/`）。
 
-### 启用域名与 HTTPS（ICP 备案通过后）
-见 docs/operations.md 的"域名与 HTTPS"一节：添加 DNS 解析 → 修改服务器 `.env` 中的 `SITE_ADDRESS` → `bakki-compose up -d`。
+### 填写备案号、一句话介绍
+`web/src/config/site.ts`：`icp`（ICP 备案号，显示在页脚并链接到工信部备案系统）、`police`（公安备案号，可选）、`tagline`（首页的一句话介绍，站主本人写）。
+
+### 域名与 HTTPS
+ICP 备案已通过，域名已解析到服务器。服务器侧的切换步骤见 docs/operations.md 的"域名与 HTTPS"一节：修改服务器 `.env` 中的 `SITE_ADDRESS` → `bakki-compose up -d`。
 
 ## 7. 完成标准
 
@@ -149,9 +156,11 @@
 | CI 部署卡住很久 | 跨境传输慢，一次推送的新增内容过大，见 R14 与 docs/operations.md |
 | 服务器上 `ssh bakki 'bash -s' < 脚本` 执行到一半就停止 | `docker compose exec` 会读走标准输入里剩余的脚本。给 exec 加 `< /dev/null`，或者把脚本先上传成文件再执行 |
 | ubuntu 用户读不到 `/opt/bakki` 下的文件 | 该目录只对 deploy 用户可见。使用 `bakki` 系列别名，或 `sudo -u deploy ...`；通配符要在 `sudo sh -c '...'` 内部展开 |
-| `/learn/ai` 页面上"技术学习"也被高亮 | 导航匹配取前缀最长的项，新增导航项时注意 `match` 字段的写法 |
+| 输入框写了 `outline-none` 仍有朱色焦点框 | 全局焦点样式必须留在 `@layer base` 里，工具类才能覆盖它；不要把它移出这个层 |
+| 页面里 `position: fixed` 的元素在进入动画期间错位 | 页面根节点有上浮淡入动画（`.site-main > *`），动画期间带 transform。动画不设 fill-mode 就是为了结束后不残留；不要给它加 `both` / `forwards` |
+| 首页水面在开发环境不动 | 用 `http://localhost:3000` 访问。用 `127.0.0.1` 会被 Next 的跨源保护拦下开发资源，客户端脚本不加载 |
 | 站主本机 zsh 输出大量 `_encode` / `_decode` 报错 | 站主 shell 插件的问题，与项目无关，可以忽略；需要干净输出时用 `bash -c '...'` |
 
 ## 9. 待办
 
-见 [`docs/backlog.md`](docs/backlog.md)。其中**首页交互改版需要站主先确定方向**，不要擅自大改首页。
+见 [`docs/backlog.md`](docs/backlog.md)。

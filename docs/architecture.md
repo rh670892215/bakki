@@ -27,8 +27,9 @@
 | 文章配图 `/assets/blog/<slug>/fig-*.webp` | 构建前从 `content/blog/<slug>/` 同步到 `public/assets/`，随页面一起托管 |
 | 接口 `/api/*` | Caddy → `api:8080`（容器内网） |
 | 不存在的页面 | Caddy `handle_errors 404` → `/404.html`（由 `src/app/not-found.tsx` 生成） |
+| `/sitemap.xml`、`/robots.txt`、`/feed.xml`、`/search-index.json` | 构建期生成的静态文件，Caddy 直接返回 |
 
-页面在构建期全部生成。浏览器端只有三处会在运行时调用接口：服务状态探针（页脚、首页面板、关于页），它们请求 `/api/readyz`。
+页面在构建期全部生成。浏览器端在运行时只发两类请求：服务状态探针（首页、页脚、关于页）请求 `/api/readyz`；站内搜索面板首次打开时加载 `/search-index.json`（静态文件）。
 
 ## 3. 前端（`web/`）
 
@@ -42,16 +43,22 @@
 
 | 路由 | 文件 | 说明 |
 |---|---|---|
-| `/` | `page.tsx` | 首页：视觉面板、精选项目、最新文章、本站技术栈 |
-| `/blog` | `blog/page.tsx` | 文章列表，客户端按标签筛选（`features/blog/blog-explorer.tsx`） |
-| `/blog/[slug]` | `blog/[slug]/page.tsx` | 文章页；`generateStaticParams` + `dynamicParams = false` |
-| `/learn` | `learn/page.tsx` | 全栈 + AI Agent 学习计划总览 |
-| `/learn/[track]` | `learn/[track]/page.tsx` | backend / frontend / ai 三条路线 |
+| `/` | `page.tsx` | 首页：主视觉（字标、印章、水面、实时状态）、带实时数字的分区目录、学习计划进度、近期文章、项目、本站技术栈 |
+| `/blog` | `blog/page.tsx` | 文章列表，按年份分组；客户端按标签筛选、按关键词过滤（`features/blog/blog-explorer.tsx`） |
+| `/blog/[slug]` | `blog/[slug]/page.tsx` | 文章页；`generateStaticParams` + `dynamicParams = false`。含阅读进度、随滚动高亮的目录、"这篇笔记的位置"（反向引用）、上一篇 / 下一篇 |
+| `/learn` | `learn/page.tsx` | 全栈 + AI Agent 学习计划总览（"学习"的第一个页签） |
+| `/learn/[track]` | `learn/[track]/page.tsx` | frontend / backend / ai 三条路线（其余三个页签） |
 | `/interview` | `interview/page.tsx` | 面试准备；`interview.yaml` 中 `published: false` 时返回 404 内容 |
 | `/shelf` | `shelf/page.tsx` | 书架，客户端按方向和类型筛选 |
 | `/projects` | `projects/page.tsx` | 项目 |
-| `/about` | `about/page.tsx` | 关于：关注方向和数字，从内容自动统计 |
+| `/about` | `about/page.tsx` | 关于：可选的个人介绍（`content/about.md`）、数字、写得最多的方向、联系方式、本站说明 |
 | 404 | `not-found.tsx` | 导出为 `404.html` |
+| `/sitemap.xml`、`/robots.txt` | `sitemap.ts`、`robots.ts` | 站点地图与爬虫规则，绝对地址取自 `site.url` |
+| `/feed.xml` | `feed.xml/route.ts` | RSS 2.0 订阅源 |
+| `/search-index.json` | `search-index.json/route.ts` | 站内搜索索引 |
+| 图标与分享卡片 | `icon.svg`、`favicon.ico`、`apple-icon.png`、`opengraph-image.png` | 都由"岸"字印与首页主视觉生成，是静态文件 |
+
+`sitemap.ts`、`robots.ts` 与两个 `route.ts` 都声明了 `export const dynamic = "force-static"`，在构建期生成静态文件——这是静态导出下唯一可用的路由处理方式。
 
 ### 3.3 模块（`src/features/`）
 
@@ -64,6 +71,10 @@
 | `interview` | `interview.ts`（`getInterview`、`interviewPublished`） | `content/interview.yaml` |
 | `shelf` | `shelf.ts`（`getShelf`、`getShelfItem`）；`meta.ts`（客户端可用的常量与类型） | `content/shelf.yaml` |
 | `projects` | `projects.ts`（TypeScript 常量） | — |
+| `search` | `index.ts`（`buildSearchIndex`：汇总各模块标题）；`types.ts`（客户端可用的类型） | 上面各模块的数据层 |
+| `about` | `about.ts`（`getAboutHtml`） | `content/about.md`（可选） |
+
+另有两个只做"视图转换"的文件：`blog/refs.ts`（某篇文章被哪些学习主题、项目、书架条目引用）与 `learn/view.ts`（学习数据 → 进度组件的输入）。
 
 ### 3.4 内容模型："一份内容，多种视图"
 
@@ -92,13 +103,36 @@ remark-parse → remark-gfm → remark-rehype(allowDangerousHtml) → rehype-raw
 - 宽表格外面会包一层可横向滚动的 `div.table-wrap`，避免撑宽手机页面。
 - 目录取 h2 / h3 两级。
 
-### 3.6 样式
-- Tailwind CSS 4，设计变量定义在 `src/app/globals.css` 的 `@theme`：暖调中性色（`paper`、`card`、`line`、`ink`、`muted`、`subtle`）、强调色 `clay`、深色面 `night`。
-- 字体：Hanken Grotesk（无衬线）、Newsreader（衬线）、JetBrains Mono（等宽），通过 `@fontsource-variable/*` 自托管；中文回落到系统字体（苹方、思源黑体 / 宋体等）。
-- 只做浅色主题。正文排版使用 `@tailwindcss/typography`，并通过 `--tw-prose-*` 变量统一配色。
+### 3.6 设计系统
+设计语言是"岸"——纸、墨、朱印（取舍见 decisions.md D11）。全部定义在 `src/app/globals.css`：
+
+- **颜色**（`@theme`）：纸 `paper`；墨的四级深浅 `ink`、`ink-2`、`muted`、`subtle`；内嵌面 `wash`；线 `line`、`line-strong`；唯一的强调色朱 `seal`；页脚深色面 `night` 系列。只做浅色主题。
+- **字体**：Newsreader（衬线，带光学尺寸轴）、Hanken Grotesk（无衬线）、JetBrains Mono（等宽），通过 `@fontsource-variable/*` 自托管；中文回落到系统字体。
+- **排版工具类**（`@utility`）：`shell`（页面容器）、`display`（衬线大标题）、`eyebrow`（等宽小标注）、`u-link`（正文内的文字链接）。
+- **版式**：`components/section-label.tsx` 提供 `PageHead`（页面眉题）与 `SectionHead`（分区标题）；分区用留白与发丝线，不用卡片、阴影和胶囊按钮；大分区顶部一条 `border-ink`。桌面端按 12 栏对齐。
+- **标识**：`components/seal.tsx` 的"岸"字印。字形是思源宋体 Black 的"岸"，以矢量路径内嵌，不依赖访客字体；`app/icon.svg` 用同一份路径。
+- **动效**：页面进入的上浮淡入（`.site-main > *`）、分区滚动显现（`.reveal`）、文章阅读进度（`.read-progress`），后两者由滚动位置驱动、纯 CSS，不支持的浏览器直接显示内容；全部尊重"减少动态效果"。
+- **正文排版**：`@tailwindcss/typography`，通过 `--tw-prose-*` 变量统一配色。
+
+**首页主视觉**（`components/hero-shore.tsx`）：字标立在贯穿全屏的地平线上，线下是一组水纹线。波形计算在 `shore-math.ts`，服务端渲染的静态 SVG 与客户端 canvas 动画（`shore-canvas.tsx`）共用它，所以脚本加载前后画面一致。动画离开视口时暂停；鼠标经过时附近水面微微隆起。
+
+**进度的画法**（`components/progress.tsx`）：完成 = 墨色，进行中 = 朱色，未开始 = 浅灰，顺序固定；颜色从不单独承担含义（分段条配带数字的图例，列表里的状态标记形状各不相同）。三种形式：细分段条、图例、单位刻度（每个主题一根刻度）。
 
 ### 3.7 客户端组件
-只有需要交互或浏览器能力的组件才是客户端组件：`components/api-status.tsx`（调用 `/api/readyz`）、`components/nav-pills.tsx`（高亮当前页）、`features/blog/blog-explorer.tsx`、`features/shelf/shelf-explorer.tsx`（筛选）。其余全部是构建期渲染的服务端组件。
+只有需要交互或浏览器能力的组件才是客户端组件，其余全部是构建期渲染的服务端组件：
+
+| 组件 | 作用 |
+|---|---|
+| `components/site-nav.tsx` | 高亮当前页的导航项 |
+| `components/command-palette.tsx` | 站内搜索面板（⌘K / Ctrl+K / `/`），原生 `dialog`，索引按需加载 |
+| `components/shore-canvas.tsx` | 首页水面动画 |
+| `components/api-status.tsx` | 调用 `/api/readyz` 的状态探针 |
+| `features/blog/blog-explorer.tsx`、`features/shelf/shelf-explorer.tsx` | 筛选与过滤 |
+| `features/blog/toc.tsx` | 文章目录的滚动高亮 |
+| `features/blog/post-enhancer.tsx` | 给文章正文（静态 HTML）补上代码块"复制"按钮与配图点击放大 |
+
+### 3.8 搜索引擎与分享
+`layout.tsx` 设置 `metadataBase`（取自 `site.url`），各页面声明自己的 canonical 地址；文章页输出 `og:type=article` 与发布日期。全站共用一张分享卡片 `app/opengraph-image.png`。
 
 ## 4. 后端（`api/`）
 

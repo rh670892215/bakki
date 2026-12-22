@@ -5,7 +5,7 @@
 | 资源 | 说明 |
 |---|---|
 | 服务器 | 腾讯云轻量应用服务器，北京，2 核 4G，69G 系统盘，Ubuntu 26.04 LTS。IP 见腾讯云控制台或 GitHub Secrets `DEPLOY_HOST` |
-| 域名 | `bakki.art`（ICP 备案中；备案通过前通过 IP 以 HTTP 访问） |
+| 域名 | `bakki.art`（ICP 备案已通过；`bakki.art` 与 `www.bakki.art` 都已解析到服务器） |
 | 代码仓库 | `github.com/rh670892215/bakki`（公开） |
 | CI Secrets | `DEPLOY_HOST`（服务器 IP）、`DEPLOY_SSH_KEY`（部署私钥）、`DEPLOY_KNOWN_HOSTS`（服务器 SSH 主机公钥） |
 | 防火墙 | 腾讯云控制台 → 实例 → 防火墙：放行 TCP 22、TCP 80、TCP 443、UDP 443（HTTP/3） |
@@ -206,13 +206,14 @@ gh secret set DEPLOY_KNOWN_HOSTS < /tmp/kh && gh secret set DEPLOY_HOST --body "
 | 磁盘占满 | `docker system df`；`docker builder prune -f`；检查 `backups/` 目录 |
 | 用 `ssh bakki 'bash -s' < 脚本` 执行到一半就停止 | `docker compose exec` 读走了标准输入中剩余的脚本。给 exec 加 `< /dev/null`，或者把脚本上传成文件后再执行 |
 
-## 10. 域名与 HTTPS（ICP 备案通过后）
+## 10. 域名与 HTTPS
 
-1. DNS 添加两条 A 记录：`bakki.art` 和 `www.bakki.art`，都指向服务器 IP。
+1. DNS 添加两条 A 记录：`bakki.art` 和 `www.bakki.art`，都指向服务器 IP。（2026-12 已完成）
 2. 修改服务器配置：`ssh bakki`，然后 `sudo -u deploy vi /opt/bakki/.env`，设置 `SITE_ADDRESS=bakki.art, www.bakki.art`。
 3. `bakki-compose up -d`：web 容器以新配置重建，Caddy 自动申请并续期证书（证书保存在 `caddy_data` 卷中）。
 4. 验证：`curl -I https://bakki.art`。HTTP 会自动跳转到 HTTPS。
-5. 后续：更新 README 中的线上地址；把 7 个项目仓库 README 里的旧博客链接（`rh670892215.github.io`）改为新地址；考虑让旧博客跳转到新站。
+5. 回退：把 `SITE_ADDRESS` 改回 `:80` 再执行一次 `bakki-compose up -d`。切换后通过 IP 访问会失效（Caddy 只响应配置的域名），这是预期行为。
+6. 后续：在 `web/src/config/site.ts` 填写备案号；把 7 个项目仓库 README 里的旧博客链接（`rh670892215.github.io`）改为新地址；考虑让旧博客跳转到新站。
 
 ## 11. 安全基线
 

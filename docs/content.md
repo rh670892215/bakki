@@ -55,18 +55,26 @@ basis:                         # 路线依据，显示为链接
 stages:
   - id: be-go                  # 全局唯一（三个文件之间也不能重复）；也是页面锚点 /learn/backend#be-go
     title: Go 语言与运行时
+    weeks: 3 周                # 选填：估时，按每周 8–10 小时、只算必修主题
     goal: 这个阶段要达到的能力
     topics:
       - name: 调度器 GMP
         status: done           # done 已学（有笔记或实践）| learning 学习中 | planned 计划
+        optional: true         # 选填：选修，页面上会标出，不计入估时
         posts: [go-gmp]        # 选填：博客文章 slug，可多个
-        resources: [go-design] # 选填：书架条目 id，可多个
+        resources: [go-design] # 选填：书架条目 id，可多个（成体系的书、课程、文档）
+        links:                 # 选填：不进书架的单篇参考资料（文章、规范、某一页官方文档）
+          - label: Go Blog · The Green Tea Garbage Collector
+            url: https://go.dev/blog/greenteagc
     practice: 阶段作品建议（选填）
 ```
 
-- **学完一个主题**：把 `status` 改为 `done`，在 `posts` 里挂上笔记。阶段、计划、关于页的进度都会自动重新计算。
+- **学完一个主题**：把 `status` 改为 `done`，在 `posts` 里挂上笔记。阶段、计划、首页的进度都会自动重新计算。
 - **新增阶段**：设置全局唯一的 `id`，并**必须**把它加进 `plan.yaml` 的某个阶段（见下一节）。
+- **`resources` 还是 `links`**：值得"读完"的成体系资料放书架，用 `resources` 引用；只为某个主题引用一次的文章或文档页，直接写 `links`，不要往书架里塞。
+- **链接必须实际访问确认**（AGENTS.md R15）。批量核对的做法见 development.md 第 5 节。
 - 原则：`done` 只根据已有的笔记或实践来标。
+- 全程只做一个主项目"学习助手"，各阶段的 `practice` 描述的是这一步给它加什么。想换主项目时，要把三个文件里的 `practice` 一起改。
 
 ## 3. 学习计划（`content/learn/plan.yaml`）
 
@@ -74,16 +82,25 @@ stages:
 
 ```yaml
 goal: 计划目标（页面导语）
-assumption: 时长估算的前提（显示在进度卡片上）
+assumption: 时长估算的前提（显示在总进度旁）
+basis:                         # 为什么这样排：每条一段话
+  - 这是工程岗，不是算法岗……
+habits:                        # 贯穿全程的做法
+  - 每学完一个主题写一篇笔记……
+checkpoints:                   # 关键节点
+  - when: 阶段 1 结束（约第 3 个月）
+    what: 到这一步具备了什么
 phases:
-  - title: 前端基础
-    weeks: 8–10 周
+  - title: 前端地基
+    weeks: 10–11 周
     why: 为什么排在这里
-    stages: [fe-web, fe-html, fe-css, fe-js]   # 引用路线文件中的阶段 id
+    stages: [fe-web, fe-html, fe-css, fe-design, fe-js]   # 引用路线文件中的阶段 id
     milestone: 这个阶段的里程碑作品
 ```
 
 校验规则：每个阶段 id 必须存在；每个阶段**必须且只能**出现在一个 phase 中，否则构建失败。
+
+`basis` 里的数字来自 2026-12 对公开招聘描述与面经的整理，原始材料在本机的 `.research/` 目录（不进仓库）。修改这些数字前先看原始材料；重新调研后要连同 `checkpoints` 与各阶段的 `weeks` 一起更新。
 
 ## 4. 面试准备（`content/interview.yaml`）
 
@@ -133,10 +150,24 @@ items:
 
 ## 7. 站点配置（`web/src/config/site.ts`）
 
-站点名称、描述、GitHub 地址、导航。导航项的 `match` 字段决定哪些路径算作该项；多个导航项同时匹配时，取前缀最长的那个。
+| 字段 | 说明 |
+|---|---|
+| `name`、`title`、`description`、`author`、`github` | 站点名称、描述、作者与 GitHub 地址 |
+| `url` | 正式域名，用于 canonical、站点地图、RSS 与分享卡片里的绝对地址 |
+| `tagline` | 首页主视觉里的一句话介绍。**只能由站主本人填写**；留空则不显示 |
+| `icp`、`police` | ICP 备案号与公安备案号。填写后显示在页脚并链接到对应的备案系统；留空则不显示 |
+| `nav` | 导航。每项有 `href`、`label`（中文名）、`en`（英文小标注）、`desc`（首页目录里的一句功能性说明） |
 
-## 8. 自动生成的内容
+本站技术栈的文字说明在 `web/src/config/stack.ts`，首页与关于页共用。
 
-- **首页**：最新 6 篇文章、`featured` 项目。
-- **关于页**：关注方向（按博客标签统计）、文章数、项目数、开始写作的年份。
-- **进度**：学习路线、学习计划、面试准备的进度条，都根据 `status` 字段自动统计。
+## 8. 关于页的个人介绍（`content/about.md`，可选）
+
+想在关于页放一段自我介绍时，新建 `web/content/about.md`，直接写 Markdown 正文（写法与博客相同，不需要 front matter）。文件不存在或为空时，关于页不显示这一节。这段文字代表站主本人，**只能由站主撰写**。
+
+## 9. 自动生成的内容
+
+- **首页**：分区目录里的数字（文章数、已学主题数、面试题数、书架条目数、项目数）、学习计划各阶段的进度刻度、"正在学"（`status: learning` 的主题）、最新 6 篇文章、`featured` 项目。
+- **文章页**："这篇笔记的位置"——引用了这篇文章的学习主题、项目与书架条目；估算的阅读时长；上一篇 / 下一篇。
+- **关于页**：写得最多的方向（按博客标签统计）、文章数、项目数、开始写作的年份。
+- **进度**：学习路线、学习计划、面试准备的进度，都根据 `status` 字段自动统计。
+- **站内搜索、站点地图、RSS**：每次构建时根据内容重新生成。

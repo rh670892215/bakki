@@ -5,7 +5,7 @@ name: bakki
 services:
   web:
     image: bakki-web:${TAG:?TAG is required}
-    pull_policy: never # 镜像由 CI 直接送达服务器，不从任何仓库拉取
+    pull_policy: never # 镜像由 deploy.sh 在服务器本地构建，不从任何仓库拉取
     restart: unless-stopped
     ports:
       - "80:80"

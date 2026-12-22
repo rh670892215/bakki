@@ -4,3 +4,6 @@
 !.env.example
 *.local
 /api/server
+
+# 调研原始材料（学习计划的依据等），只留在本机，不进仓库
+/.research/

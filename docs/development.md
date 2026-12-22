@@ -25,10 +25,10 @@ cd web && pnpm install          # web/.npmrc 固定使用公共 npm 源
 **只改前端或内容**（最常见）：
 
 ```bash
-cd web && pnpm dev     # http://localhost:3000
+cd web && pnpm dev     # http://localhost:3000（请用 localhost，不要用 127.0.0.1，否则开发资源会被跨源保护拦下）
 ```
 
-页脚的服务状态会显示"服务不可用"，这是正常的，因为本地没有启动后端。
+页脚与首页的服务状态会显示"服务不可用 / 异常"，这是正常的，因为本地没有启动后端。
 
 **前后端一起**：
 
@@ -55,8 +55,12 @@ cd web && pnpm build && python3 -m http.server 4173 --directory out
 - TypeScript 严格模式；ESLint 使用 `eslint-config-next`（`pnpm lint`）。
 - 文件组织：路由放在 `src/app/`，模块的数据层与组件放在 `src/features/<module>/`，全站共享组件放在 `src/components/`。
 - 默认写服务端组件；只有需要交互的部分才加 `"use client"`。客户端组件不能引入使用 `node:fs` 的模块（见 AGENTS.md R5）。
-- 颜色和字体只使用 `globals.css` 中定义的设计变量（`bg-paper`、`bg-card`、`text-ink`、`text-muted`、`border-line`、`text-clay` 等）。
-- 布局沿用现有模式：容器 `mx-auto w-full max-w-[1280px] px-6 md:px-10`；页面标题 `text-5xl md:text-7xl font-semibold`；导语用 `font-serif`；分区用细线（`border-line-strong`）；卡片用 `rounded-2xl bg-card`。
+- 颜色和字体只使用 `globals.css` 中定义的设计变量（`bg-paper`、`bg-wash`、`text-ink`、`text-muted`、`text-subtle`、`border-line`、`text-seal` 等）。朱色 `seal` 是唯一的强调色，只用于印章、序号、当前状态、悬停与"进行中"，不要大面积使用。
+- 布局沿用现有模式：容器 `shell`；页面用 `PageHead` 起头；分区用 `SectionHead`，或一条 `border-t border-ink` 加 `eyebrow` 小标注；内容用发丝线列表（`border-b border-line`），桌面端按 `lg:grid-cols-12` 对齐（常用 4 + 7、5 + 6 的分栏）。不用卡片、阴影、胶囊按钮和大圆角。
+- 字体分工：标题用 `display`（衬线）；正文与界面用默认无衬线；日期、编号、计数用等宽（`eyebrow` 或 `font-mono`）。数据里的大数字用无衬线，不用衬线。
+- 进度一律用 `components/progress.tsx` 里的组件，不要另写进度条；编码约定见该文件头部注释。
+- 文字链接：正文内用 `u-link`；整行可点的列表项用 `group` + 标题悬停下划线（`decoration-seal`）+ 箭头位移。
+- 页面元数据一律用 `src/config/meta.ts` 的 `pageMeta()` 生成（标题、描述、canonical、分享卡片），不要手写 `openGraph`：Next 的 metadata 是浅合并，页面一旦声明 `openGraph` 就会把布局里的站点名与分享图整体覆盖掉。
 - JSX 文字中的引号使用中文引号（“”），英文直引号会被 ESLint 拦截（`react/no-unescaped-entities`）。
 
 ### 后端
@@ -81,6 +85,8 @@ cd web && pnpm build && python3 -m http.server 4173 --directory out
 | 移动端 | `cd web && bash scripts/check-overflow.sh [宽度...]` | 默认检查 360px 与 390px；退出码 0 表示通过 |
 | 视觉 | Chrome 无头截图（见下文） | 改动页面后亲眼看一遍 |
 
+交互（搜索面板、目录高亮、图片放大、筛选）改动后，请在浏览器里实际操作一遍。
+
 截图示例（先启动 `python3 -m http.server 4173 --directory out`）：
 
 ```bash
@@ -89,6 +95,16 @@ cd web && pnpm build && python3 -m http.server 4173 --directory out
 ```
 
 注意：无头 Chrome 的最小窗口宽度约 500px，**不要用截图来判断手机端效果**，请用 `check-overflow.sh`。
+
+**核对外部链接**（新增或批量修改 `resources`、`links`、书架条目之后）：
+
+```bash
+cd web/content
+grep -h -o -E "url: +https?://[^ ]+" learn/*.yaml shelf.yaml | sed -E "s/^url: +//" | sort -u \
+  | xargs -P 16 -I{} curl -sS -L -m 25 -o /dev/null -A "Mozilla/5.0" -w "%{http_code} {}\n" {}
+```
+
+非 200 的逐个在浏览器里确认：有些站点对脚本返回 403 / 429（例如 w3.org、hello-algo.com），浏览器能正常打开；超时的重试一次。跳转到新地址的，把 YAML 里的地址换成最终地址。
 
 ## 6. Git 约定
 
@@ -104,4 +120,5 @@ cd web && pnpm build && python3 -m http.server 4173 --directory out
 | `go` 命令提示正在下载 go1.27 | 正常现象：`GOTOOLCHAIN=auto` 在按 `go.mod` 自动下载工具链 |
 | 构建报 `unknown post "xxx"` | 某个 YAML 文件引用了不存在的文章 slug，按报错里的文件和位置修改 |
 | 新增的配图在 dev 中不显示 | 配图在 `pnpm dev` / `pnpm build` 启动时同步一次，重启 dev 即可 |
+| 改了 YAML 或 Markdown，dev 页面没变化 | 刷新页面即可（开发环境不缓存内容文件）。如果报 `unknown shelf item` 之类的错，是引用写错了，按报错修改 |
 | dev 中 `/api/*` 返回 500 | 本地后端没有启动，或 `API_ORIGIN` 设置不对 |

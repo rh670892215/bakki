@@ -153,6 +153,7 @@ ICP 备案已通过，域名已解析到服务器。服务器侧的切换步骤�
 | Markdown 图片显示成 `![](./fig.webp)` 这串文字 | 该行以 HTML 标签开头，整行被当作 HTML 块输出。改用 `<img src="./fig.webp" alt="">` |
 | 文章内嵌的 HTML 被过滤 | 渲染器按 GitHub 白名单过滤 HTML（去掉 script、事件属性、内联样式）。需要新标签时，在 `src/features/blog/markdown.ts` 的 `sanitizeSchema` 中放行 |
 | 无头 Chrome 按 390px 截图，右侧被截断 | 无头模式的最小窗口约 500px，截图不可信。手机宽度请用 `scripts/check-overflow.sh` 测量 |
+| 发布成功了，浏览器里还是旧页面 | 浏览器缓存。强制刷新（Cmd+Shift+R）。网关已对页面发送 `Cache-Control: no-cache`（见 `web/Caddyfile`），正常情况下不会再出现；改 Caddyfile 时不要去掉这一条 |
 | CI 部署卡住很久 | 跨境传输慢，一次推送的新增内容过大，见 R14 与 docs/operations.md |
 | 服务器上 `ssh bakki 'bash -s' < 脚本` 执行到一半就停止 | `docker compose exec` 会读走标准输入里剩余的脚本。给 exec 加 `< /dev/null`，或者把脚本先上传成文件再执行 |
 | ubuntu 用户读不到 `/opt/bakki` 下的文件 | 该目录只对 deploy 用户可见。使用 `bakki` 系列别名，或 `sudo -u deploy ...`；通配符要在 `sudo sh -c '...'` 内部展开 |

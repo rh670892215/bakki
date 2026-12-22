@@ -24,6 +24,7 @@
 |---|---|
 | 页面（如 `/blog/kafka`） | Caddy `try_files {path} {path}.html {path}/index.html` → 返回 `blog/kafka.html` |
 | 静态资源 `/_next/static/*` | Caddy 直接返回，设置 `Cache-Control: immutable`（文件名带内容哈希） |
+| 其余所有文件（页面、导航数据、RSS、搜索索引） | Caddy 设置 `Cache-Control: no-cache`：浏览器每次都向服务器确认，没变就返回 304。这样发布后不会继续显示旧页面 |
 | 文章配图 `/assets/blog/<slug>/fig-*.webp` | 构建前从 `content/blog/<slug>/` 同步到 `public/assets/`，随页面一起托管 |
 | 接口 `/api/*` | Caddy → `api:8080`（容器内网） |
 | 不存在的页面 | Caddy `handle_errors 404` → `/404.html`（由 `src/app/not-found.tsx` 生成） |

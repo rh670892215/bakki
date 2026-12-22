@@ -12,7 +12,7 @@ bank 的个人网站：技术博客、全栈 + AI Agent 学习路线、面试准
 
 | 页面 | 路由 | 内容来源 |
 |---|---|---|
-| 首页 | `/` | 一页目录：主视觉与实时运行状态、带数字的分区索引、学习计划进度、近期文章、项目、本站技术栈 |
+| 首页 | `/` | 头像与一句介绍、实时运行状态、带数字的四格入口、学习计划进度、最近文章、项目、本站技术栈 |
 | 博客 | `/blog`、`/blog/<slug>` | `web/content/blog/<slug>/index.md`（27 篇已发布 + 1 篇草稿） |
 | 学习 | `/learn`（全栈 + AI Agent 计划）、`/learn/frontend`、`/learn/backend`、`/learn/ai` | `web/content/learn/*.yaml` |
 | 面试准备 | `/interview` | `web/content/interview.yaml` |
@@ -20,7 +20,7 @@ bank 的个人网站：技术博客、全栈 + AI Agent 学习路线、面试准
 | 项目 | `/projects` | `web/src/features/projects/projects.ts` |
 | 关于 | `/about` | 由博客、项目数据在构建时自动统计；可选的个人介绍来自 `web/content/about.md` |
 
-另有站内搜索（⌘K）、RSS（`/feed.xml`）与站点地图，都在构建期生成。
+另有站内搜索（⌘K）、RSS（`/feed.xml`）与站点地图，都在构建期生成。界面有明暗两套主题，默认跟随系统。
 
 ## 技术栈
 

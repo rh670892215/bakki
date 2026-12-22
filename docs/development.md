@@ -55,11 +55,13 @@ cd web && pnpm build && python3 -m http.server 4173 --directory out
 - TypeScript 严格模式；ESLint 使用 `eslint-config-next`（`pnpm lint`）。
 - 文件组织：路由放在 `src/app/`，模块的数据层与组件放在 `src/features/<module>/`，全站共享组件放在 `src/components/`。
 - 默认写服务端组件；只有需要交互的部分才加 `"use client"`。客户端组件不能引入使用 `node:fs` 的模块（见 AGENTS.md R5）。
-- 颜色和字体只使用 `globals.css` 中定义的设计变量（`bg-paper`、`bg-wash`、`text-ink`、`text-muted`、`text-subtle`、`border-line`、`text-seal` 等）。朱色 `seal` 是唯一的强调色，只用于印章、序号、当前状态、悬停与"进行中"，不要大面积使用。
-- 布局沿用现有模式：容器 `shell`；页面用 `PageHead` 起头；分区用 `SectionHead`，或一条 `border-t border-ink` 加 `eyebrow` 小标注；内容用发丝线列表（`border-b border-line`），桌面端按 `lg:grid-cols-12` 对齐（常用 4 + 7、5 + 6 的分栏）。不用卡片、阴影、胶囊按钮和大圆角。
-- 字体分工：标题用 `display`（衬线）；正文与界面用默认无衬线；日期、编号、计数用等宽（`eyebrow` 或 `font-mono`）。数据里的大数字用无衬线，不用衬线。
+- 颜色只使用 `globals.css` 中定义的语义变量（`bg-base`、`bg-surface`、`bg-surface-2`、`text-fg`、`text-fg-2`、`text-muted`、`text-subtle`、`border-line`、`text-accent-text`、`bg-accent` 等），不写死颜色值——写死的颜色在暗色主题下会出错。强调色只用于当前项、链接悬停、进度"已学"、焦点环这类小面积的地方。
+- **改完样式亮暗两套都要看**（页眉右侧的按钮可以切换）。
+- 布局沿用现有模式：页面由若干 `band border-t border-line` 横条组成；页面用 `PageHead` 起头，分区用 `SectionHead`；列表用"标题行"（标题、`leader` 点线、右侧日期或数字，整行可点、悬停有底色）；成块的内容用 `card`。主栏是窄的（约 750px），不要做并排的多列布局。
+- 字体分工：正文与界面用默认无衬线；纯数字、日期、编号用等宽（`meta` 或 `font-mono`）。中文混排的小字用无衬线，不要用等宽——字距会松。
 - 进度一律用 `components/progress.tsx` 里的组件，不要另写进度条；编码约定见该文件头部注释。
-- 文字链接：正文内用 `u-link`；整行可点的列表项用 `group` + 标题悬停下划线（`decoration-seal`）+ 箭头位移。
+- 文字链接：正文内用 `u-link`；整行可点的列表项用 `group`，悬停时整行出现底色、标题变为强调色。
+- 图标在 `components/icons.tsx`，路径取自 Lucide；不要引入图标库。
 - 页面元数据一律用 `src/config/meta.ts` 的 `pageMeta()` 生成（标题、描述、canonical、分享卡片），不要手写 `openGraph`：Next 的 metadata 是浅合并，页面一旦声明 `openGraph` 就会把布局里的站点名与分享图整体覆盖掉。
 - JSX 文字中的引号使用中文引号（“”），英文直引号会被 ESLint 拦截（`react/no-unescaped-entities`）。
 

@@ -37,10 +37,11 @@
 │   │   └── about.md                      （可选）关于页的个人介绍，只能由站主本人撰写
 │   ├── src/app/                          路由（页面），以及 sitemap、robots、RSS、搜索索引、图标与分享卡片
 │   ├── src/features/<module>/            各模块的数据层与组件：blog、learn、interview、shelf、projects、search、about
-│   ├── src/components/                   全站共享组件：页眉、页脚、导航、搜索面板、印章、主视觉、页面眉题、进度图
-│   ├── src/config/site.ts                站点名称、域名、导航、一句话介绍与备案号
+│   ├── src/components/                   全站共享组件：页眉（胶囊导航）、页脚、搜索面板、主题切换、页面眉题、进度图、图标
+│   ├── src/config/site.ts                站点名称、域名、导航、头像、一句话介绍与备案号
 │   ├── src/config/stack.ts               本站技术栈说明（首页与关于页共用）
-│   ├── src/app/globals.css               设计变量（颜色、字体）、排版工具类、动效、正文排版
+│   ├── src/app/globals.css               设计变量（亮暗两套颜色、字体）、布局工具类、动效、正文排版
+│   ├── public/avatar.jpg                 站主头像（取自 GitHub 账号），首页、导航、图标与分享卡片都用它
 │   ├── scripts/                          sync-content-assets、import-hexo-post、check-overflow
 │   ├── Caddyfile                         网关配置（打包进 web 镜像）
 │   └── Dockerfile                        Node 构建 → Caddy 运行镜像
@@ -81,8 +82,8 @@
 - **R9 不要手动修改服务器上的 `docker-compose.yml`。** 每次发布都会用仓库里的版本覆盖它。服务器侧的配置只改 `/opt/bakki/.env`。
 - **R10 不要修改已经发布的数据库迁移文件。** 表结构变更只能新增迁移文件。
 - **R11 移动端不得横向溢出。** 改动样式或内容后，运行 `scripts/check-overflow.sh`，360px 与 390px 都必须通过。
-- **R12 不要替站主撰写代表其本人的文案**（自我介绍、个人定位、大标题）。需要时向站主要素材，或留空。导航、说明这类功能性文案可以直接写。站点为这类文案留了两个空位，都只能由站主填写：首页的一句话介绍（`src/config/site.ts` 的 `tagline`）和关于页的个人介绍（`content/about.md`）；留空时页面不显示对应区块。
-- **R13 只做浅色主题，只有一个强调色。** 设计语言是"纸、墨、朱印"（见 docs/decisions.md D11）：设计变量集中在 `web/src/app/globals.css`；不要在组件里写死颜色值，用 `bg-paper`、`bg-wash`、`text-ink`、`text-muted`、`border-line`、`text-seal` 等变量；不要引入第二个强调色，也不要用卡片、阴影和胶囊按钮——分区靠留白与发丝线。
+- **R12 不要替站主撰写代表其本人的文案**（自我介绍、个人定位、大标题）。需要时向站主要素材，或给出只陈述事实的备选让站主确认。导航、说明这类功能性文案可以直接写。这类文案有两处：首页的一句话介绍（`src/config/site.ts` 的 `tagline`，现有内容是站主确认过的事实陈述，修改前要再问）和关于页的个人介绍（`content/about.md`，目前没有）；留空时页面不显示对应区块。头像同理：用的是站主 GitHub 账号的头像，换图要站主同意。
+- **R13 设计方向是站主选定的，不要自行改风格。** 现在的风格是"精致极简，明暗双主题"，参考 innei.in、cali.so、antfu.me（见 docs/decisions.md D11，里面记着两版被否决的设计和原因）。动视觉之前先看参考站，方向有疑问时给站主看具体的参考再定，不要凭抽象概念设计。颜色全部走 `web/src/app/globals.css` 里的变量，亮色在 `:root`、暗色在 `.dark`；组件里只用语义类名（`bg-base`、`bg-surface`、`text-fg`、`text-muted`、`border-line`、`text-accent-text` 等），不写死颜色值——否则暗色主题会坏。改完样式要亮暗两套都看。
 - **R14 一次新增的配图控制在 10MB 以内。** CI 跨境传输只有 10–15KB/s，发布任务超时 20 分钟。批量新增大量内容时，按 docs/operations.md 的"大批量内容发布"先从本地填充服务器。
 - **R15 数据要真实。** 学习路线的"已学"只根据已有笔记来标；项目的规模和特性要对照源码核实；外部链接加入前要实际访问确认（批量核对的命令见 docs/development.md 第 5 节）；页面上引用的统计数字要能在原始材料里复核。
 
@@ -113,7 +114,7 @@
 1. 路由放在 `web/src/app/<module>/page.tsx`；数据层与组件放在 `web/src/features/<module>/`。
 2. 内容型模块的数据放在 `web/content/`，用 YAML 或 Markdown，在数据层里做校验（参考 `src/features/interview/interview.ts`）。
 3. 在 `web/src/config/site.ts` 的 `nav` 中登记（`label` 中文名、`en` 英文小标注、`desc` 首页目录里的一句说明）。首页目录、页眉、页脚、站点地图与搜索都会自动带上它。
-4. 页面风格沿用现有页面：`PageHead`（序号 + 衬线大标题 + 导语）起头，分区用 `SectionHead` 或一条 `border-t border-ink`，内容用发丝线列表（参考 `src/app/shelf/page.tsx`、`src/app/projects/page.tsx`）。
+4. 页面风格沿用现有页面：`PageHead`（编号 + 标题 + 导语）起头；每个分区是一个 `band border-t border-line` 的横条，用 `SectionHead` 起头；内容用标题行（标题、点线、右侧日期或数字）或 `card` 卡片（参考 `src/app/shelf/page.tsx`、`src/app/projects/page.tsx`）。
 5. 需要被站内搜索找到的内容，在 `src/features/search/index.ts` 里加进索引。
 6. 依次运行 `pnpm lint`、`pnpm build`、`scripts/check-overflow.sh`。
 
@@ -126,8 +127,8 @@
 ### 新增实践作品（labs，尚未实现）
 约定见 docs/backlog.md 的"labs"一节。第一次实现时需要改三处：web 镜像构建（打包静态作品）、compose（后端作品的独立容器）、Caddyfile（转发 `/labs/<slug>/`）。
 
-### 填写备案号、一句话介绍
-`web/src/config/site.ts`：`icp`（ICP 备案号，显示在页脚并链接到工信部备案系统）、`police`（公安备案号，可选）、`tagline`（首页的一句话介绍，站主本人写）。
+### 填写备案号、修改介绍与头像
+`web/src/config/site.ts`：`icp`（ICP 备案号，显示在页脚并链接到工信部备案系统）、`police`（公安备案号，可选）、`tagline`（首页的一句话介绍）、`avatar`（头像路径，文件在 `web/public/`）。换头像后要重新生成图标与分享卡片（`src/app/` 下的 `favicon.ico`、`icon.png`、`apple-icon.png`、`opengraph-image.png`）。
 
 ### 域名与 HTTPS
 已启用：`https://bakki.art` 与 `https://www.bakki.art`，证书由 Caddy 自动申请与续期。换服务器或换域名时的步骤见 docs/operations.md 的"域名与 HTTPS"一节。发布脚本的健康检查会随 `SITE_ADDRESS` 自动改走 HTTPS。
@@ -158,8 +159,10 @@
 | 服务器上 `ssh bakki 'bash -s' < 脚本` 执行到一半就停止 | `docker compose exec` 会读走标准输入里剩余的脚本。给 exec 加 `< /dev/null`，或者把脚本先上传成文件再执行 |
 | ubuntu 用户读不到 `/opt/bakki` 下的文件 | 该目录只对 deploy 用户可见。使用 `bakki` 系列别名，或 `sudo -u deploy ...`；通配符要在 `sudo sh -c '...'` 内部展开 |
 | 输入框写了 `outline-none` 仍有朱色焦点框 | 全局焦点样式必须留在 `@layer base` 里，工具类才能覆盖它；不要把它移出这个层 |
-| 页面里 `position: fixed` 的元素在进入动画期间错位 | 页面根节点有上浮淡入动画（`.site-main > *`），动画期间带 transform。动画不设 fill-mode 就是为了结束后不残留；不要给它加 `both` / `forwards` |
-| 首页水面在开发环境不动 | 用 `http://localhost:3000` 访问。用 `127.0.0.1` 会被 Next 的跨源保护拦下开发资源，客户端脚本不加载 |
+| 暗色主题下某块颜色不对 | 组件里写死了颜色值，或用了不随主题变化的类名。改用 `globals.css` 里的语义变量 |
+| 刷新时页面先亮后暗闪一下 | `layout.tsx` 的 `<head>` 里那段内联脚本（`THEME_SCRIPT`）被移走或改坏了。它必须在首次绘制前执行；它所在的 `theme-script.ts` 不能加 `"use client"`，否则服务端拿不到字符串 |
+| 图标上的 `hidden` / `dark:hidden` 不生效 | 图标组件自带 `inline-block`，会和 `hidden` 抢 `display`。把显示与隐藏的类写在外面包一层的元素上（参考 `theme-toggle.tsx`） |
+| 开发环境里交互不工作（主题切换、搜索） | 用 `http://localhost:3000` 访问。用 `127.0.0.1` 会被 Next 的跨源保护拦下开发资源，客户端脚本不加载 |
 | 站主本机 zsh 输出大量 `_encode` / `_decode` 报错 | 站主 shell 插件的问题，与项目无关，可以忽略；需要干净输出时用 `bash -c '...'` |
 
 ## 9. 待办

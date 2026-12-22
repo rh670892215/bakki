@@ -57,8 +57,9 @@ cd web && pnpm build && python3 -m http.server 4173 --directory out
 - 默认写服务端组件；只有需要交互的部分才加 `"use client"`。客户端组件不能引入使用 `node:fs` 的模块（见 AGENTS.md R5）。
 - 颜色只使用 `globals.css` 中定义的语义变量（`bg-base`、`bg-surface`、`bg-surface-2`、`text-fg`、`text-fg-2`、`text-muted`、`text-subtle`、`border-line`、`text-accent-text`、`bg-accent` 等），不写死颜色值——写死的颜色在暗色主题下会出错。强调色只用于当前项、链接悬停、进度"已学"、焦点环这类小面积的地方。
 - **改完样式亮暗两套都要看**（页眉右侧的按钮可以切换）。
-- 布局沿用现有模式：页面由若干 `band border-t border-line` 横条组成；页面用 `PageHead` 起头，分区用 `SectionHead`；列表用"标题行"（标题、`leader` 点线、右侧日期或数字，整行可点、悬停有底色）；成块的内容用 `card`。主栏是窄的（约 750px），不要做并排的多列布局。
-- 字体分工：正文与界面用默认无衬线；纯数字、日期、编号用等宽（`meta` 或 `font-mono`）。中文混排的小字用无衬线，不要用等宽——字距会松。
+- 布局沿用现有模式：页面最外层是 `shell` 套 `wrap`；用 `PageHead` 起头，每个分区是一个 `sect`、用 `SectionHead`（带编号）起头；列表用行（`row`，整行可点、悬停垫底色），成块的内容用悬停上浮的卡片（`tile`），需要并排时用多列网格（手机上收成单列）。要滚动到才浮现的块加 `data-reveal`，这类元素自己不要写 `transition`。各个类的说明在 `globals.css` 里对应的注释和 docs/architecture.md 3.6 节。
+- 两个容易踩的类名：`text-base` 在本站是"文字用底色"（16px 字号写 `text-[1rem]`）；`overline` 是 Tailwind 自带的文字装饰，等宽强调色小标用 `eyebrow`。
+- 字体分工：正文与标题用默认无衬线；编号、日期、计数、导航、按钮与强调色小标用等宽（`meta`、`eyebrow` 或 `font-mono`）。成段的中文不要用等宽——字距会松。
 - 进度一律用 `components/progress.tsx` 里的组件，不要另写进度条；编码约定见该文件头部注释。
 - 文字链接：正文内用 `u-link`；整行可点的列表项用 `group`，悬停时整行出现底色、标题变为强调色。
 - 图标在 `components/icons.tsx`，路径取自 Lucide；不要引入图标库。

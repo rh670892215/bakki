@@ -105,15 +105,18 @@ remark-parse → remark-gfm → remark-rehype(allowDangerousHtml) → rehype-raw
 - 目录取 h2 / h3 两级。
 
 ### 3.6 设计系统
-风格是"精致极简，明暗双主题"（取舍与来历见 decisions.md D11）。全部定义在 `src/app/globals.css`：
+形式与交互借鉴自站主选定的两个开源个人站：v4.brittanychiang.com 与 hamishw.com（取舍与来历见 decisions.md D11，许可证声明见 `web/NOTICE.md`）。全部定义在 `src/app/globals.css`：
 
-- **颜色**：语义变量，亮色定义在 `:root`，暗色定义在 `.dark`，再通过 `@theme inline` 映射成工具类——底色 `base`、卡片 `surface`、内嵌面 `surface-2`、线 `line` / `line-strong`、文字四级 `fg` / `fg-2` / `muted` / `subtle`、强调色 `accent`（图形用）与 `accent-text`（文字用，对比度更高）、表示"进行中"的 `warm`。
-- **明暗主题**：`<html>` 上有 `dark` 类即为暗色（`@custom-variant dark`）。默认跟随系统；`components/theme-toggle.tsx` 负责手动切换并记到 `localStorage`，选择与系统一致时清掉记录、回到跟随系统。`layout.tsx` 的 `<head>` 里有一段内联脚本（`components/theme-script.ts`）在首次绘制前设置这个类，避免闪烁。代码高亮由 Shiki 同时输出两套颜色，CSS 按主题切换。
-- **字体**：Geist（无衬线）与 Geist Mono（等宽），通过 `@fontsource-variable/*` 自托管；中文回落到系统字体。等宽只用于纯数字、日期与编号。
-- **布局工具类**（`@utility`）：`frame`（居中主栏，宽屏时左右各一条发丝线）、`band`（主栏里的一个横向分区，统一左右内边距）、`card`（圆角卡片）、`leader`（标题与日期之间的点线）、`outline-year`（文章列表背后的大号镂空年份）、`meta`（等宽小标注）、`u-link`（正文内的文字链接）。
-- **版式**：`components/section-label.tsx` 提供 `PageHead`（页面眉题）与 `SectionHead`（分区标题，带编号小标）。页面由若干 `band border-t border-line` 横条堆成。
-- **导航**：`components/site-header.tsx` 是固定在顶部的悬浮胶囊——头像（回首页）、导航、搜索、主题切换；`site-nav.tsx` 在当前项下面画一块滑动的底色，位置直接写到 DOM 样式上。
-- **动效**：`.rise`（进入时上浮淡入，用 `--i` 错开）、主题切换的圆形揭开（View Transitions）、文章阅读进度（`.read-progress`，由滚动位置驱动的纯 CSS）。全部尊重"减少动态效果"。
+- **颜色**：语义变量，亮色定义在 `:root`，暗色定义在 `.dark`，再通过 `@theme inline` 映射成工具类——底色 `base`、卡片 `surface`、内嵌面 `surface-2`、线 `line` / `line-strong`、文字四级 `fg` / `fg-2` / `muted` / `subtle`、强调色 `accent`（图形用）与 `accent-text`（文字用，对比度更高）、强调色淡底 `accent-tint`、表示"进行中"的 `warm`。
+- **明暗主题**：`<html>` 上有 `dark` 类即为暗色（`@custom-variant dark`）。默认跟随系统；`components/theme-toggle.tsx` 负责手动切换并记到 `localStorage`，选择与系统一致时清掉记录、回到跟随系统。`layout.tsx` 的 `<head>` 里有一段内联脚本（`components/theme-script.ts`）在首次绘制前设置这个类，避免闪烁；同一段脚本还给 `<html>` 加上 `js` 类（见下面的"动效"）。代码高亮由 Shiki 同时输出两套颜色，CSS 按主题切换。
+- **字体**：Geist（无衬线）与 Geist Mono（等宽），通过 `@fontsource-variable/*` 自托管；中文回落到系统字体。等宽用于编号、日期、计数、导航、按钮与各种强调色小标。
+- **布局**（`@utility`）：`shell`（页面两侧的留白，宽屏上给固定竖栏让位：150 / 100 / 48 / 24px）、`wrap`（内容栏，最宽 1040px）、`sect`（分区的上下留白）、`page-top`（内页顶部让开固定页眉）。页面可以用多列：文章页是"正文 + 右侧目录"，学习路线与面试页是"左侧页内导航 + 右侧内容"，卡片网格最多三列。
+- **文字**：`big-heading` / `medium-heading`（首屏与页面大标题）、`eyebrow`（等宽强调色小标）、`meta`（等宽小标注）、`link`（悬停时下划线从左长出来的文字链接）、`.num-heading`（"01. 标题 ——"，横线在浮现时画出来）、`.fancy-list`（带小三角的列表）。
+- **部件**：`.btn`（描边按钮，悬停时向左上抬起、露出错位的实心阴影）、`.btn-solid`（切角的实心按钮，箭头会滑动）、`.tile`（悬停上浮的卡片）、`row`（悬停垫底色的行）、`.chip`（筛选开关）、`.tabs`（竖排标签面板）、`.featured` 与 `.plate`（图文交错的精选项目）、`.portrait`（头像相框）、`.spy-link`（页内导航）。
+- **版式组件**：`components/section-label.tsx` 提供 `PageHead`（页面眉题）与 `SectionHead`（带编号的分区标题）。
+- **页眉与竖栏**：`components/site-header.tsx`（服务端，算出导航项）+ `site-nav.tsx` 里的 `HeaderShell`（客户端）。导航项带编号；离开页面顶部后页眉变矮并垫上半透明底色，向下滚动时收起、向上滚动时出现（滚动状态直接写到 DOM 属性 `data-scrolled` / `data-dir` 上）。窄屏上导航收进右侧的抽屉菜单，打开时 `#content` 变模糊。`components/side-rails.tsx` 是宽屏上固定在两侧的竖栏：左边图标链接，右边竖排的实时运行状态。
+- **首屏**（`features/home/`）：`sphere.tsx` 用 WebGL2 直接画一团起伏的球体（着色器在 `sphere-shaders.ts`，不引入三维库；没有硬件加速时不画），`rotating-word.tsx` 是带色块揭开效果的轮换词，`scroll-hint.tsx` 是底部的滚动提示。
+- **动效**：载入时的错落进场（`.fade-up` / `.fade-down` / `.fade-in`，用 `--i` 与 `--t` 排次序）；滚动浮现（元素写 `data-reveal`，全站唯一的观察器 `components/reveal.tsx` 在它进入视口时加上 `data-shown`）；解码文字（`components/decoder-text.tsx`）；主题切换的圆形揭开（View Transitions）；文章阅读进度（`.read-progress`，由滚动位置驱动的纯 CSS）。这些进入动效只在 `<html>` 有 `js` 类时生效：内联脚本加上它，5 秒内页面脚本没有接管就撤掉，保证内容一定可见。打印与"减少动态效果"时全部关闭。
 - **正文排版**：`@tailwindcss/typography`，通过 `--tw-prose-*` 变量统一配色。暗色下文章配图垫白底并略微压暗。
 
 **进度的画法**（`components/progress.tsx`）：完成 = 强调色，进行中 = 暖色，未开始 = 浅灰，顺序固定；两个颜色在亮暗两种底色上都跑过配色校验；颜色从不单独承担含义（分段条配带数字的图例，列表里的状态标记形状各不相同）。三种形式：细分段条、图例、单位刻度（每个主题一根刻度）。
@@ -123,12 +126,16 @@ remark-parse → remark-gfm → remark-rehype(allowDangerousHtml) → rehype-raw
 
 | 组件 | 作用 |
 |---|---|
-| `components/site-nav.tsx` | 高亮当前页的导航项，并移动滑块 |
+| `components/site-nav.tsx`（`HeaderShell`） | 页眉的滚动收起、当前页高亮、手机抽屉菜单 |
+| `components/reveal.tsx` | 全站唯一的滚动浮现观察器，挂在根布局里 |
+| `components/decoder-text.tsx` | 标题的逐字解码效果 |
+| `components/tabs.tsx` | 竖排标签面板（首页的学习计划阶段），支持方向键 |
+| `components/scroll-spy.tsx` | 页内导航的滚动高亮：文章目录、学习路线的阶段、面试题的分区 |
 | `components/theme-toggle.tsx` | 明暗主题切换 |
 | `components/command-palette.tsx` | 站内搜索面板（⌘K / Ctrl+K / `/`），原生 `dialog`，索引按需加载 |
-| `components/api-status.tsx` | 调用 `/api/readyz` 的状态探针 |
+| `components/api-status.tsx` | 调用 `/api/readyz` 的状态探针（单行、竖排、分项三种形式） |
+| `features/home/sphere.tsx`、`rotating-word.tsx`、`scroll-hint.tsx` | 首屏的球体、轮换词、滚动提示 |
 | `features/blog/blog-explorer.tsx`、`features/shelf/shelf-explorer.tsx` | 筛选与过滤 |
-| `features/blog/toc.tsx` | 文章目录的滚动高亮 |
 | `features/blog/post-enhancer.tsx` | 给文章正文（静态 HTML）补上代码块"复制"按钮与配图点击放大 |
 
 ### 3.8 搜索引擎与分享

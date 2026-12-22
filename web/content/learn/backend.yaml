@@ -1,13 +1,24 @@
-# 后端学习路线（初级工程师 → 中级，服务于"全栈工程师"目标）
+# 后端学习路线（初级工程师 → 中级，服务于"全栈 + AI Agent 开发工程师"目标）
 #
-# 结构：stages（阶段）→ topics（主题）。阶段 id 供 plan.yaml 引用，修改 id 需同步 plan.yaml。
-# status: done（已学：有笔记或实践）| learning（学习中）| planned（计划）
-# posts 引用 content/blog/<slug>；resources 引用 content/shelf.yaml 的条目 id。引用错误会导致构建失败。
-# "已学"只按已有笔记标注，不凭推断。
+# 结构：stages（阶段）→ topics（主题）。阶段 id 供 plan.yaml 与 interview.yaml 引用，修改 id 需同步这两处。
+#
+# 字段：
+#   stages[].id        全局唯一（三个路线文件之间也不能重复）；也是页面锚点
+#   stages[].weeks     估时，按每周 8–10 小时、只算必修主题（选填）
+#   topics[].status    done（已学：有笔记或实践）| learning（学习中）| planned（计划）
+#   topics[].optional  true 表示选修，不计入估时（选填）
+#   topics[].posts     博客文章 slug，引用 content/blog/<slug>
+#   topics[].resources 书架条目 id，引用 content/shelf.yaml（成体系的书、课程、文档）
+#   topics[].links     不进书架的单篇参考资料：{ label, url }。加入前要实际访问确认
+#   stages[].practice  阶段作品（选填）
+# 引用错误会导致构建失败。"已学"只按已有笔记标注，不凭推断。
+#
+# 依据：roadmap.sh Backend（2026-12-09 更新，已把流式、结构化输出、函数调用、向量检索收进主干）。
+# 这条线要支撑两件事：独立为 Web 应用和 Agent 产品写出可上线的 Go 后端；向中级工程师进阶。
 title: 后端
-summary: 已有 Go 运行时、MySQL / Redis、消息队列与分布式的基础。面向全栈，先补齐"构建完整 Web 后端"的能力——接口设计、鉴权、数据建模与迁移；再向中级进阶：交付与可观测性、共识与一致性、系统设计。
+summary: 已有 Go 运行时、MySQL / Redis、消息队列与分布式的基础。接下来分三步走：把写 Go 的习惯升级到现代版本，补齐"独立上线一个 Web 后端"的能力；再学 Agent 产品特有的后端工程——流式响应、长任务、幂等、限流与配额；最后向中级进阶——共识与一致性、系统设计。
 basis:
-  - label: roadmap.sh · Backend（2026-11）
+  - label: roadmap.sh · Backend（2026-12）
     url: https://roadmap.sh/backend
   - label: MIT 6.5840 Distributed Systems（2026 春）
     url: https://pdos.csail.mit.edu/6.824/
@@ -35,12 +46,21 @@ stages:
       - name: sync.Map 等并发原语
         status: done
         posts: [go-sync-map]
-      - name: 并发模式与 context
+      - name: 新版运行时的变化：Green Tea GC（1.26）、按尺寸特化的分配（1.27）
         status: planned
-        resources: [effective-go, gopl-zh]
-      - name: 性能分析：pprof 与 trace
+        resources: [go-under-the-hood]
+        links:
+          - label: Go Blog · The Green Tea Garbage Collector
+            url: https://go.dev/blog/greenteagc
+      - name: 性能分析：pprof、trace、flight recorder、goroutine 泄漏 profile、PGO
         status: planned
-    practice: 用 pprof 定位并优化一个自己项目里的热点，写成复盘文章。
+        resources: [go-high-performance]
+        links:
+          - label: Go 官方诊断文档
+            url: https://go.dev/doc/diagnostics
+          - label: Go Blog · Goroutine Leak Profiles
+            url: https://go.dev/blog/goroutine-leak-profiles
+    practice: 用 pprof 定位并优化一个自己项目里的热点，写成复盘文章；顺手给 GC 笔记补上 Green Tea GC 这一节。
 
   - id: be-storage
     title: 存储
@@ -57,12 +77,14 @@ stages:
       - name: 缓存模式：旁路缓存，穿透、击穿与雪崩
         status: planned
         resources: [xiaolin]
-      - name: PostgreSQL 与执行计划
-        status: planned
       - name: 数据库扩展：复制、读写分离、分库分表
         status: planned
         resources: [ddia]
-    practice: 给一张百万级数据表设计索引并用 EXPLAIN 验证，对比优化前后的延迟。
+      - name: PostgreSQL 内部原理：MVCC、VACUUM、WAL
+        status: planned
+        optional: true
+        resources: [pg-internals]
+    practice: 把 MySQL 笔记里的结论拿到 PostgreSQL 上逐条对照：哪些一样、哪些不一样，写成文章。
 
   - id: be-mq
     title: 消息与异步
@@ -75,6 +97,8 @@ stages:
         status: done
         posts: [message-queue-comparison]
       - name: 可靠性：重试、幂等、事务消息、死信
+        status: planned
+      - name: 事务性发件箱（Outbox）
         status: planned
     practice: 实现一个"至少一次投递 + 消费端幂等"的订单处理链路。
 
@@ -97,49 +121,242 @@ stages:
       - name: 测试设计
         status: done
         posts: [test-case-design]
-      - name: Go 测试实践：表驱动、Mock、集成测试
-        status: planned
 
-  # ---------- 全栈优先补齐 ----------
+  # ---------- 上线一个 Web 后端 ----------
+  - id: be-go-eng
+    title: 现代 Go 工程实践
+    weeks: 1–2 周
+    goal: 已有笔记都在运行时层面，写业务服务用的是另一套东西。这一段是把日常写 Go 的习惯升级到最新版本，不是从头学。
+    topics:
+      - name: 并发模式与 context：取消传播、errgroup、超时
+        status: planned
+        resources: [gopl-zh, go-100-mistakes]
+      - name: 错误处理：包装、errors.Is / As / AsType
+        status: planned
+        resources: [go-100-mistakes]
+      - name: 泛型与迭代器；泛型方法（1.27）
+        status: planned
+        links:
+          - label: Go Blog · Generic Methods
+            url: https://go.dev/blog/generic-methods
+      - name: 标准库的新面貌：log/slog、encoding/json/v2、uuid
+        status: planned
+        links:
+          - label: Go Blog · encoding/json/v2
+            url: https://go.dev/blog/jsonv2
+      - name: Go 测试实践：表驱动、httptest、testcontainers 集成测试、synctest、fuzz
+        status: planned
+        resources: [learn-go-with-tests]
+        links:
+          - label: Go Blog · Testing Time
+            url: https://go.dev/blog/testing-time
+          - label: Testcontainers for Go
+            url: https://golang.testcontainers.org/quickstart/
+      - name: 代码规范与工具：评审清单、go vet、go fix、golangci-lint、govulncheck
+        status: planned
+        resources: [google-go-style, effective-go]
+        links:
+          - label: Go Wiki · Code Review Comments
+            url: https://go.dev/wiki/CodeReviewComments
+    practice: 挑一个自己的旧项目（比如从零实现的 Web 框架），升到最新的 Go，跑 go fix 与 golangci-lint，把测试改成表驱动并加一个 testcontainers 集成测试，写一篇"旧代码升级到现代 Go 改了什么"。
+
   - id: be-web
     title: 构建 Web 后端
-    goal: 能为一个 Web 应用独立设计并实现后端——接口、鉴权、数据模型、校验与测试。这是走向全栈最优先补齐的一环。
+    weeks: 4–5 周
+    goal: 能为一个 Web 应用独立设计并实现后端：接口、鉴权、校验、安全与测试。
     topics:
-      - name: REST 接口设计：资源建模、状态码、分页、幂等、版本
+      - name: 用标准库写生产级 HTTP 服务：路由、中间件、超时、优雅退出、配置、项目结构
         status: planned
-        resources: [fenix]
+        links:
+          - label: Mat Ryer · How I write HTTP services in Go after 13 years
+            url: https://grafana.com/blog/how-i-write-http-services-in-go-after-13-years/
+          - label: Go Blog · Routing Enhancements for Go 1.22
+            url: https://go.dev/blog/routing-enhancements
+          - label: VictoriaMetrics · Graceful Shutdown in Go
+            url: https://victoriametrics.com/blog/go-graceful-shutdown/
+      - name: REST 接口设计：资源建模、状态码、游标分页、过滤、版本
+        status: planned
+        resources: [ms-api-design, fenix]
+      - name: 输入校验、错误处理与统一错误格式（RFC 9457）
+        status: planned
+        links:
+          - label: RFC 9457 · Problem Details for HTTP APIs
+            url: https://www.rfc-editor.org/rfc/rfc9457.html
+      - name: 认证：Session 与 Cookie、密码存储（Argon2id）、CSRF、CORS
+        status: planned
+        resources: [owasp-cheatsheets]
+      - name: 授权：角色与对象级权限检查
+        status: planned
+        resources: [owasp-cheatsheets]
+      - name: 服务端安全：对照 OWASP Top 10 与 API Security Top 10 过一遍自己的服务
+        status: planned
+        links:
+          - label: OWASP Top 10:2025
+            url: https://top10.owasp.org/2025/
+          - label: OWASP API Security Top 10 2023
+            url: https://api-security.owasp.org/editions/2023/en/0x11-t10/
       - name: 接口契约与文档：OpenAPI
         status: planned
-      - name: 认证与授权：Session / Cookie、JWT、OAuth 2.0
+        optional: true
+        links:
+          - label: OpenAPI 官方教程
+            url: https://learn.openapis.org/
+      - name: JWT 的适用边界、OIDC 第三方登录、passkey
         status: planned
-      - name: 数据建模与数据库迁移
+        optional: true
+        links:
+          - label: RFC 9700 · OAuth 2.0 安全最佳实践
+            url: https://www.rfc-editor.org/rfc/rfc9700.html
+          - label: passkeys.dev
+            url: https://passkeys.dev/
+      - name: 文件上传与对象存储：预签名 URL
         status: planned
-      - name: 输入校验、错误处理与统一错误码
+        optional: true
+    practice: 学习助手 Web 外壳的 Go 后端：标准库路由，注册登录（服务端 Session），会话与历史记录的增删改查，RFC 9457 错误响应，接口测试（与前端"React 应用工程"阶段配套）。
+
+  - id: be-data
+    title: 数据层：PostgreSQL 与数据访问
+    weeks: 2–3 周
+    goal: 已有扎实的 MySQL 笔记，PostgreSQL 用"对比迁移"的方式学最快；同时把 Go 里访问数据库这件事做规范。
+    topics:
+      - name: PostgreSQL 入门：与 MySQL 的差异（MVCC 实现、索引类型、JSONB、事务隔离）
         status: planned
-      - name: 文件上传与对象存储
+        resources: [postgres-cn-docs]
+        links:
+          - label: 冯若航 · PostgreSQL 专栏
+            url: https://vonng.com/pg/
+      - name: 执行计划：EXPLAIN (ANALYZE, BUFFERS) 与索引设计
         status: planned
-      - name: 后台任务与定时任务
+        resources: [use-the-index-luke, postgres-cn-docs]
+      - name: Go 数据访问：database/sql、pgx、sqlc；事务与连接池
         status: planned
-      - name: 服务端安全：SQL 注入、越权、限流
+        links:
+          - label: Go 官方 · 访问关系数据库
+            url: https://go.dev/doc/database/
+          - label: sqlc · PostgreSQL 入门
+            url: https://docs.sqlc.dev/en/latest/tutorials/getting-started-postgresql.html
+      - name: 数据建模与迁移；零停机迁移（先扩后缩）
         status: planned
-    practice: 为全栈应用写 Go 后端：注册登录、资源增删改查、数据库迁移与接口测试（与前端 React 阶段的作品配套）。
+        links:
+          - label: Stripe · Online migrations at scale
+            url: https://stripe.com/blog/online-migrations
+      - name: 全文检索入门
+        status: planned
+        optional: true
+    practice: 给一张百万级数据表设计索引，用 EXPLAIN ANALYZE 对比优化前后；配一套迁移脚本和 testcontainers 集成测试。
 
   - id: be-delivery
     title: 交付与可观测性
+    weeks: 3 周
     goal: 让服务可部署、可观测、可回滚。
     topics:
-      - name: Docker 与容器原理（namespace、cgroup）
+      - name: Docker 与容器原理（namespace、cgroup）；多阶段构建与 Compose
         status: planned
         posts: [linux-kernel]
-      - name: CI / CD
+        resources: [docker-practice]
+      - name: 反向代理与 HTTPS：Caddy
         status: planned
-      - name: 可观测性：日志、指标、链路追踪（OpenTelemetry）
+      - name: CI / CD：测试、构建镜像、发布、回滚
+        status: planned
+        links:
+          - label: GitHub Actions 中文文档
+            url: https://docs.github.com/zh/actions
+      - name: 配置与密钥管理
+        status: planned
+        links:
+          - label: 十二要素应用
+            url: https://12factor.net/zh_cn/
+      - name: 可观测性：slog 结构化日志、Prometheus 指标、OpenTelemetry 链路追踪
+        status: planned
+        resources: [otel-docs, thebyte]
+        links:
+          - label: Prometheus · 给 Go 应用加指标
+            url: https://prometheus.io/docs/guides/go-application/
+      - name: 健康检查、备份与恢复演练、告警入门
         status: planned
       - name: Kubernetes 基础
         status: planned
-    practice: 读懂并改造本站的发布流水线（见仓库 docs/operations.md），给 Go 服务接入指标与链路追踪。
+        optional: true
+        links:
+          - label: Kubernetes 官方中文教程
+            url: https://kubernetes.io/zh-cn/docs/tutorials/kubernetes-basics/
+    practice: 读懂并改造本站的发布流水线（见仓库 docs/operations.md）；本地起一套可观测性栈，看到自己服务的日志、指标与追踪；做一次 PostgreSQL 备份恢复演练并写成操作手册。
 
-  # ---------- 中级进阶 ----------
+  # ---------- 支撑 Agent 产品 ----------
+  - id: be-stream
+    title: 流式响应
+    weeks: 2 周
+    goal: 把模型的流稳定地送到浏览器：能取消、能重连，中间每一层都不缓冲。
+    topics:
+      - name: SSE 与流式响应：ResponseController、心跳、断线重连、客户端断开时的取消传播
+        status: planned
+        links:
+          - label: MDN · 使用服务器发送事件
+            url: https://developer.mozilla.org/zh-CN/docs/Web/API/Server-sent_events/Using_server-sent_events
+          - label: Go 文档 · http.ResponseController
+            url: https://pkg.go.dev/net/http#ResponseController
+      - name: 反向代理与流：Caddy 何时缓冲、何时立即刷新
+        status: planned
+        links:
+          - label: Caddy 文档 · reverse_proxy
+            url: https://caddyserver.com/docs/caddyfile/directives/reverse_proxy
+      - name: 调用模型接口的后端模式：超时、重试与退避、流式转发
+        status: planned
+        links:
+          - label: AWS Builders' Library · Making retries safe with idempotent APIs
+            url: https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/
+      - name: WebSocket：与 SSE 的取舍
+        status: planned
+        optional: true
+    practice: 学习助手的流式对话接口：Go 转发模型的流，经 Caddy 到浏览器，支持中途取消与断线重连。
+
+  - id: be-agent
+    title: Agent 产品的后端工程
+    weeks: 3–4 周
+    goal: Agent 的一次运行是长任务：要能排队、能重试、不重复执行、有预算、可审计。
+    topics:
+      - name: 长任务与任务队列：为什么不能用进程内 goroutine；事务性入队；重试与超时
+        status: planned
+        links:
+          - label: River 文档（PostgreSQL 上的 Go 任务队列）
+            url: https://riverqueue.com/docs
+          - label: Brandur Leach · River 的设计
+            url: https://brandur.org/river
+      - name: 幂等：Idempotency-Key、去重表、重试安全
+        status: planned
+        links:
+          - label: Stripe · Designing robust and predictable APIs with idempotency
+            url: https://stripe.com/blog/idempotency
+          - label: Brandur Leach · Idempotency Keys in Postgres
+            url: https://brandur.org/idempotency-keys
+      - name: 限流与配额：令牌桶、按用户的 token 预算、429 与 Retry-After
+        status: planned
+        resources: [javaguide]
+        links:
+          - label: Stripe · Scaling your API with rate limiters
+            url: https://stripe.com/blog/rate-limiters
+      - name: Agent 运行状态的持久化：会话、消息、工具调用、等待人工确认
+        status: planned
+      - name: 长任务接口的形态：返回 202 加状态端点；取消
+        status: planned
+        links:
+          - label: Microsoft · 异步请求-响应模式
+            url: https://learn.microsoft.com/zh-cn/azure/architecture/patterns/asynchronous-request-reply
+      - name: Agent 与 MCP 的安全清单
+        status: planned
+        resources: [owasp-cheatsheets]
+      - name: 多租户：tenant_id 与行级安全
+        status: planned
+        optional: true
+        links:
+          - label: Microsoft · 多租户解决方案的体系结构
+            url: https://learn.microsoft.com/zh-cn/azure/architecture/guide/multitenant/overview
+      - name: 用量计量与成本归集
+        status: planned
+        optional: true
+    practice: 学习助手的运行时后端：Agent 运行跑在任务队列里，进度通过 SSE 推给前端；创建运行的接口支持幂等键；每个用户有 token 预算和限流；所有工具调用落库可审计；服务重启后能恢复没跑完的任务。
+
+  # ---------- 向中级进阶 ----------
   - id: be-service
     title: 服务通信
     goal: 设计稳定、可演进的服务间接口，理解 RPC 框架的内部机制。
@@ -154,9 +371,10 @@ stages:
       - name: gRPC 与 Protobuf
         status: planned
         resources: [advanced-go]
-      - name: 实时通信：WebSocket 与 SSE
-        status: planned
-    practice: 给全栈应用加一个实时功能（例如在线状态或消息通知）。
+        links:
+          - label: gRPC · Go 基础教程
+            url: https://grpc.io/docs/languages/go/basics/
+    practice: 用 Protobuf 定义一组接口，分别用 gRPC 与自己写的 GBankRPC 实现，对比两者在编解码、超时与服务发现上的差别。
 
   - id: be-dist
     title: 分布式系统
@@ -176,8 +394,13 @@ stages:
         resources: [ddia]
       - name: 共识算法 Raft
         status: planned
-        resources: [mit-6-5840]
-    practice: 完成 MIT 6.5840 的 Raft 与容错 KV 实验（用 Go），把踩过的坑写成文章。
+        resources: [mit-6-5840, thebyte]
+        links:
+          - label: Raft 官网：论文与可视化
+            url: https://raft.github.io/
+          - label: Jon Gjengset · Students' Guide to Raft
+            url: https://thesquareplanet.com/blog/students-guide-to-raft/
+    practice: 完成 MIT 6.5840 的 Raft 与容错 KV 实验（用 Go），把踩过的坑写成文章——课程要求不公开实验代码，文章只讲思路。整门课约需 200 小时，按现在的节奏要三四个月。
 
   - id: be-design
     title: 系统设计与规模化
@@ -186,9 +409,17 @@ stages:
       - name: 限流、负载均衡与高可用
         status: planned
         resources: [system-design-primer, fenix]
-      - name: 搜索引擎（Elasticsearch）
+      - name: 可靠性模式：超时、重试、熔断、背压、降级
+        status: planned
+        resources: [thebyte]
+      - name: 容量估算
+        status: planned
+        resources: [system-design-primer]
+      - name: 搜索：PostgreSQL 全文检索，了解 Elasticsearch
         status: planned
       - name: 经典系统设计题：短链、Feed、计数、IM
         status: planned
-        resources: [system-design-primer]
+        resources: [system-design-primer, javaguide]
+      - name: Agent 场景的设计题：多步操作的回滚、通用运行时、上百个工具的选择
+        status: planned
     practice: 每月完成一道系统设计题，写成"需求 → 估算 → 架构 → 取舍"的文章。

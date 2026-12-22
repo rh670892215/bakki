@@ -2,6 +2,7 @@
 #
 # 题目来源：综合小林coding、JavaGuide、Go 程序员面试笔试宝典、牛客面经、CodeTop、大模型面试笔记等公认来源的高频考点
 # （见书架"题库"类条目），按本人的技术方向（Go 后端 → 全栈 → AI Agent）筛选整理。
+# 大模型、Agent 与 Python 三个分区按 2026-12 整理的 242 篇牛客面经里的高频题与追问重写（措辞是归纳后的，不是原题照抄）。
 #
 # 字段：
 #   published  false 时不生成 /interview 页面，导航也会隐藏（不想公开求职准备时使用）
@@ -241,10 +242,18 @@ sections:
         status: todo
       - q: 设计一个排行榜
         status: todo
+      - q: 设计一个行程规划 Agent：工具编排、用户确认、多轮澄清；票没订到但酒店已订，怎么回滚
+        status: todo
+      - q: 设计一个通用 Agent 运行时：兼容多家模型，某家挂了用户无感切换
+        status: todo
+      - q: 有两百多个工具时，Agent 怎么准确选中要用的那个
+        status: todo
+      - q: 容量估算：每天十万次任务，每个任务五次工具调用加一次推理，需要多少并发资源
+        status: todo
 
   - id: frontend
     title: 前端
-    relates: [fe-js, fe-react, fe-quality]
+    relates: [fe-js, fe-react, fe-ai-chat, fe-quality]
     resources: [javascript-questions, javascript-info, es6-tutorial]
     questions:
       - q: 闭包、作用域链与 this 的指向
@@ -273,65 +282,129 @@ sections:
         status: todo
       - q: XSS 与 CSRF 的原理与防御
         status: todo
+      - q: 防抖与节流；后发的请求先返回时，怎么避免旧结果覆盖新结果
+        status: todo
+      - q: 实现一个带联想词的搜索框：用户快速连续输入时怎么处理频繁请求
+        status: todo
+      - q: SSE 与 WebSocket 的区别；流式输出推到一半客户端断开了怎么处理
+        status: todo
 
   - id: llm
     title: 大模型与 RAG
-    relates: [ai-llm, ai-prompt, ai-retrieval]
-    resources: [llm-interview-note, happy-llm, llm-universe]
+    relates: [ai-llm, ai-prompt, ai-retrieval, ai-theory]
+    resources: [javaguide, all-in-rag, llm-interview-note]
     questions:
-      - q: Transformer 的结构与自注意力机制；为什么需要位置编码
+      - q: token、上下文窗口是什么；为什么长上下文又慢又贵
         status: todo
-      - q: token、上下文窗口，温度与 top-p 等采样参数
+      - q: 温度、top-k、top-p 分别是什么；温度设为 0 为什么输出仍可能不同
         status: todo
-      - q: 大模型为什么会产生幻觉，如何缓解
+      - q: 怎么理解幻觉，有哪些办法降低
         status: todo
-      - q: RAG 的完整流程，以及切分、召回、重排序各环节的优化手段
+      - q: 结构化输出怎么保证稳定；要求九个字段只返回八个怎么办；不同模型支持程度不一样怎么兼容
         status: todo
-      - q: 向量检索原理：嵌入、相似度与 ANN 索引（如 HNSW）
+      - q: 提示缓存如何影响成本；多轮对话要不要固定提示前缀
         status: todo
-      - q: 常用提示工程技巧；如何保证结构化输出稳定
+      - q: RAG 的完整流程：离线入库与在线问答两条链路各有哪些步骤
         status: todo
-      - q: 提示工程、RAG 与微调如何选型；LoRA 的原理
+      - q: 文档怎么解析和切分，依据是什么
         status: todo
-      - q: 如何评估一个大模型应用的效果
+      - q: 混合检索为什么是关键词加向量再融合；权重和参数怎么定
         status: todo
-      - q: 降低成本与延迟：模型路由、提示缓存、流式输出
+      - q: 向量检索原理：嵌入、相似度与 HNSW 的优缺点
+        status: todo
+      - q: 怎么评估 RAG 的效果；加了重排和查询改写之后，怎么单独量化每一步的贡献
+        status: todo
+      - q: 查询改写怎么解决历史对话带来的上下文污染
+        status: todo
+      - q: 微调、RAG、改提示词如何选型；LoRA 是什么
+        status: todo
+      - q: 注意力机制的直觉；Transformer 的大致结构
         status: todo
 
   - id: agent
     title: Agent 开发
-    relates: [ai-agent-core, ai-mcp, ai-agent-advanced, ai-frameworks, ai-eval, ai-production]
-    resources: [ai-agent-book, ai-agent-handbook, hello-agents, llm-interview-note]
+    relates: [ai-agent-core, ai-eval, ai-agent-advanced, ai-mcp, ai-frameworks, ai-production]
+    resources: [ai-agent-book, javaguide, learn-claude-code, hello-agents]
     questions:
-      - q: 什么是 Agent；Workflow 与 Agent 的区别和各自的适用场景
+      - q: Agent 与 Workflow 的区别；什么时候该用哪个，什么问题根本不需要 Agent
         status: todo
-      - q: Agent 循环（ReAct）如何运作；如何设置步数上限与终止条件
+      - q: ReAct 的思考、行动、观察在代码里各对应什么；Plan-and-Execute、Reflection 各适合什么场景
         status: todo
-      - q: 函数调用的完整流程；工具描述怎么写；工具报错如何处理
+      - q: 模型调用外部工具的底层机制：模型怎么看到工具列表、怎么决定调哪个；不用 tools 参数怎么实现工具调用
         status: todo
-      - q: MCP 是什么，Host、Client、Server 的关系，它解决了什么问题
+      - q: 怎么理解 Harness；模型已经很强了，为什么还要做 Harness
         status: todo
-      - q: 上下文窗口不够用时怎么办：压缩、摘要、工具结果卸载
+      - q: 手写一个最小的 Agent 循环：要维护哪些状态，怎么判断继续还是结束
         status: todo
-      - q: Agent 的记忆：短期与长期记忆、情景记忆与语义记忆如何实现
+      - q: MCP 是什么、解决什么问题；Tool、Skill、MCP 的区别；Skill 的渐进式披露怎么实现
         status: todo
-      - q: 规划-执行架构与多 Agent 协作（编排者-工作者、交接）的设计与取舍
+      - q: 上下文为什么要压缩、具体怎么压；压缩丢了关键信息怎么办
         status: todo
-      - q: 人机协作：哪些操作需要人工确认，权限与沙箱如何设计
+      - q: 短期记忆与长期记忆怎么区分、各怎么实现；什么信息该进长期记忆，怎么更新和淘汰
         status: todo
-      - q: 如何评测 Agent：评测集构建、LLM-as-Judge、轨迹评测与多轮评测
+      - q: 单 Agent 与多 Agent 怎么选；为什么不用"单 Agent 加一堆工具"
         status: todo
-      - q: Agent 的安全：提示注入与"致命三要素"（私有数据 + 不可信内容 + 对外通信）及防护
+      - q: 评测体系怎么搭：评测集多少条、覆盖哪些场景；用模型当裁判，评分标准怎么设计、怎么验证它可靠
         status: todo
-      - q: Agent 上线：成本控制、限流、链路追踪与版本管理
+      - q: 提示注入与"致命三要素"；工具权限怎么硬性管控
         status: todo
-      - q: 从零实现 Agent 与使用框架（如 LangGraph、OpenAI Agents SDK）的取舍
+      - q: 为什么不用现成的框架；不用框架实现过吗，两者差别在哪
+        status: todo
+      - q: 平时怎么用 AI 编程工具；怎么保证 AI 生成代码的质量
+        status: todo
+
+  - id: agent-project
+    title: Agent 项目深挖
+    relates: [ai-agent-core, ai-eval, ai-agent-advanced, be-agent, be-stream]
+    resources: [ai-agent-book, evals-faq]
+    questions:
+      - q: 讲清业务背景、完整链路与最终效果；业务目标是什么，怎么量化
+        status: todo
+      - q: 是不是真的在用：有哪些使用者，调用量、延迟、单次请求的成本各是多少
+        status: todo
+      - q: 这个功能难在哪——不能只说"对接了大模型"；哪部分是自己写的
+        status: todo
+      - q: 工具调用失败或超时怎么处理；重试三次都失败之后呢
+        status: todo
+      - q: 模型返回的工具调用格式不合法、参数类型不对怎么办；出现过选错工具吗
+        status: todo
+      - q: 怎么防止 Agent 无限循环，停止条件是什么
+        status: todo
+      - q: 某一步工具返回的数据太大、上下文直接爆了怎么处理——要具体的工程实现，不是"做摘要"
+        status: todo
+      - q: 线上出了一个错误案例，从发现到修复的完整链路；运行记录里记了哪些信息
+        status: todo
+      - q: token 消耗涨得太快怎么定位和优化；要求响应压到三秒以内，砍什么
+        status: todo
+      - q: 长任务执行中用户点了停止，取消信号怎么传；哪些操作已经生效撤不回来
+        status: todo
+      - q: 服务重启后怎么恢复没跑完的任务；怎么保证已执行的工具不重复执行
+        status: todo
+      - q: 流式输出推到一半客户端断开了，已经生成的半截结果怎么处理
+        status: todo
+      - q: 一个没做过 Agent 的人用编码 Agent 聊几天也能做出带记忆和 RAG 的演示，你的项目强在哪里
+        status: todo
+      - q: 读过哪个开源 Harness 的源码；它的上下文是怎么压缩的
+        status: todo
+
+  - id: python
+    title: Python
+    relates: [ai-python]
+    resources: [javaguide]
+    questions:
+      - q: GIL 是什么，对并发有什么影响
+        status: todo
+      - q: 装饰器、生成器、上下文管理器各是什么，怎么实现
+        status: todo
+      - q: asyncio 适合什么场景；协程与线程的区别，和 Go 的并发模型有什么不同
+        status: todo
+      - q: 为什么主项目用 Go 而不是 Python 生态；两者做大模型应用有什么区别
         status: todo
 
   - id: algorithm
     title: 算法与编码
     relates: []
-    resources: [leetcode-hot100, codetop, hello-algo, labuladong]
+    resources: [leetcode-hot100, codetop, hello-algo, labuladong, programmercarl]
     questions:
       - q: 刷完 LeetCode 热题 100，按题型整理解题模板
         status: todo
@@ -353,6 +426,8 @@ sections:
       - q: 用 STAR 讲清 1–2 个最有代表性的工作项目：背景、难点、方案取舍、量化结果
         status: todo
       - q: 讲解个人项目：GBankRPC、GemmaCache 的设计与可改进之处；本站的架构与发布流程
+        status: todo
+      - q: 共享屏幕，把自己项目的核心代码从头讲一遍
         status: todo
       - q: 高频行为题：最有挑战的问题、失败经历、与同事意见不一致时怎么处理
         status: todo

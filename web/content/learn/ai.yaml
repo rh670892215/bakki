@@ -1,195 +1,474 @@
 # AI 与 Agent 学习路线（零基础起步，目标：全栈 + AI Agent 开发工程师）
 #
-# 主干依据 roadmap.sh 的 AI Engineer（2026-11）与 AI Agents（2026-12）两条路线；
-# 顺序：大模型应用基础（3 个阶段）→ Agent 工程（6 个阶段，核心）→ 原理（深入）。
-# 先用已有的前后端能力把 AI 做成真正的 Web 功能，再系统学习 Agent 的设计、实现、评测与上线。
-# 注：国内服务器只能调用国内大模型服务；面向公众的生成式功能需关注合规要求（先做语义搜索，问答先限邀请码）。
+# 依据：roadmap.sh 的 AI Agents（2026-12-15 更新）与 AI Engineer（2026-12-09 更新）两条路线，
+# 以及 2026-12 对公开招聘要求与面试题的整理（结论见 plan.yaml 的 basis）。
+# 顺序：先用 Go 把一个 Agent 从零写出来、测起来 → 检索、记忆、长时任务与工具生态 → 做成对外的 Web 产品 → 原理。
+# 全程只做一个主项目"学习助手"，每个阶段给它加部件；阶段作品（practice）描述的就是这一步加什么。
+#
+# 约束：国内服务器只能调用国内大模型服务。面向公众开放生成式功能前，先确认登记与公示要求（见 ai-production）。
+#
 # 字段说明见 backend.yaml 头部。
 title: AI 与 Agent
-summary: 目标是成为能设计、实现、评测并上线 AI Agent 的工程师。先打好大模型应用基础——流式交互、提示与上下文工程、向量检索与 RAG；再系统学习 Agent 工程——循环与工具、MCP、记忆与规划、多 Agent、评测与可观测性、生产上线；最后回到原理，从神经网络实现一个小型 GPT。
+summary: 目标是能设计、实现、评测并上线 AI Agent。先用 Go 把一个 Agent 从零写出来、测起来；再补检索、记忆、长时任务与工具生态；然后把它做成对外开放的 Web 产品。原理只学到能支撑工程判断的程度，深入部分列为选修。
 basis:
   - label: roadmap.sh · AI Agents（2026-12）
     url: https://roadmap.sh/ai-agents
-  - label: roadmap.sh · AI Engineer（2026-11）
+  - label: roadmap.sh · AI Engineer（2026-12）
     url: https://roadmap.sh/ai-engineer
+  - label: Datawhale · Agent Learning Hub
+    url: https://datawhalechina.github.io/Agent-Learning-Hub/
 stages:
-  # ---------- 大模型应用基础 ----------
-  - id: ai-llm
-    title: 大模型基础
-    goal: 知道大模型能做什么、不能做什么，如何选型，以及如何把它接进一个 Web 应用。
+  # ---------- 起步：从 API 到一个带评测的命令行 Agent ----------
+  - id: ai-coding
+    title: 用好 AI 编程工具
+    weeks: 1 周起步，之后贯穿全程
+    goal: 把编码 Agent 用成日常工具，同时守住"自己真的学会了"这条线；顺带把它当成研究对象，积累对 Agent 能力边界的亲身体感。
     topics:
-      - name: LLM 如何工作：token、上下文窗口、采样参数、计费
+      - name: 学习时怎么用：导师、结对、执行者三档，每个阶段结束做一次"无 AI 检查点"
         status: planned
-        resources: [llm-universe, hf-llm-course]
-      - name: 模型类型：对话、推理、嵌入、多模态；开源与闭源
+        links:
+          - label: Anthropic · AI 辅助如何影响编码技能的形成
+            url: https://www.anthropic.com/research/AI-assistance-coding-skills
+          - label: MDN · 研究与学习
+            url: https://developer.mozilla.org/zh-CN/docs/Learn_web_development/Getting_started/Soft_skills/Research_and_learning
+      - name: 日常工作流：先写清任务与验收标准，再计划、实现、用测试验证
         status: planned
-        resources: [llm-universe]
-      - name: 调用大模型 API：成本、延迟、重试与错误处理
+        resources: [agentic-engineering-patterns]
+      - name: 给 Agent 的项目说明：AGENTS.md、规则文件与上下文准备
         status: planned
-      - name: 流式输出到前端：SSE 与逐字渲染
+        links:
+          - label: Next.js · 如何支持 AI 编码 Agent
+            url: https://nextjs.org/docs/app/guides/ai-agents
+      - name: 审查 AI 产出：逐行能解释才合并；Web 开发里 AI 最常出错的十类问题
         status: planned
-    practice: Go 写一个流式对话服务（SSE），配一个前端页面逐字展示回答——AI 与全栈的第一次结合。
+        links:
+          - label: Chrome 团队 · AI 在 Web 开发中容易出错的 10 大问题
+            url: https://developer.chrome.google.cn/blog/top-10-things-ai-gets-wrong-in-web-dev?hl=zh-cn
+      - name: 记录能力边界与失败模式：什么任务能放手，什么任务必须盯着
+        status: planned
+    practice: 读懂本站仓库的 AGENTS.md，用编码 Agent 完成一次小改动并写复盘：任务怎么描述、哪里出了错、怎么验证的。之后每个阶段结束补一条"这个阶段它帮了什么、坑了什么"。
+
+  - id: ai-llm
+    title: 大模型基础与 API 工程
+    weeks: 2–3 周
+    goal: 知道大模型能做什么、不能做什么；能在国内模型里做出选型；能用 Go 写出稳定的流式调用。
+    topics:
+      - name: 大模型如何工作（直觉版）：token、上下文窗口、采样参数、为什么会编造
+        status: planned
+        resources: [javaguide]
+        links:
+          - label: 3Blue1Brown · 神经网络专题
+            url: https://www.3blue1brown.com/?topic=neural-networks
+      - name: 模型类型与国内模型选型：对话、思考、嵌入、多模态；价格、上下文长度与缓存
+        status: planned
+        links:
+          - label: DeepSeek API 文档
+            url: https://api-docs.deepseek.com/zh-cn/
+          - label: 阿里云百炼文档
+            url: https://help.aliyun.com/zh/model-studio/
+          - label: 火山方舟文档
+            url: https://docs.volcengine.com/docs/82379/1330626
+          - label: 智谱开放平台文档
+            url: https://docs.bigmodel.cn/
+      - name: OpenAI 兼容接口：Chat Completions 与 Responses 两种形态
+        status: planned
+        links:
+          - label: openai-go（官方 Go SDK）
+            url: https://github.com/openai/openai-go
+      - name: 调用工程：超时、重试与退避、限流、错误分类、用量记录
+        status: planned
+        resources: [javaguide]
+      - name: 流式输出：SSE、增量处理、中途取消
+        status: planned
+        links:
+          - label: MDN · 使用服务器发送事件
+            url: https://developer.mozilla.org/zh-CN/docs/Web/API/Server-sent_events/Using_server-sent_events
+      - name: 思考模式：何时开、何时关，思考内容在工具循环里怎么处理
+        status: planned
+      - name: 成本：计费方式、提示缓存与稳定的提示前缀
+        status: planned
+    practice: Go 写一个流式对话命令行：封一层 Provider 接口，至少接两家国内模型，支持取消与重试，把每次调用的 token 用量、耗时与缓存命中记进日志。
+
+  - id: ai-python
+    title: Python 够用
+    weeks: 2 周
+    goal: 能读懂教程与框架源码，能写一个带测试的小服务。主项目仍用 Go；Python 是为了读资料、跑评测工具，以及应对点名要 Python 的岗位。
+    topics:
+      - name: 语法速通（对照 Go 学）：类型、函数、类、异常、模块
+        status: planned
+        links:
+          - label: Python 官方教程（中文）
+            url: https://docs.python.org/zh-cn/3/tutorial/
+      - name: 环境与依赖：uv、虚拟环境、pyproject
+        status: planned
+        links:
+          - label: uv 文档
+            url: https://docs.astral.sh/uv/
+      - name: 类型标注与数据校验（Pydantic）
+        status: planned
+        links:
+          - label: Pydantic 文档
+            url: https://pydantic.dev/docs/validation/latest/get-started/
+      - name: 异步：asyncio 与 Go 并发模型的差异
+        status: planned
+        links:
+          - label: Python 文档 · asyncio
+            url: https://docs.python.org/zh-cn/3/library/asyncio.html
+      - name: 写一个小服务：FastAPI 加 pytest
+        status: planned
+        links:
+          - label: FastAPI 文档（中文）
+            url: https://fastapi.tiangolo.com/zh/
+      - name: 面试常问的几个点：GIL、装饰器、生成器、上下文管理器
+        status: planned
+    practice: 跟着教程用 Python 写一个最小的 Agent 循环（不到 200 行）并跑通。留着它——下一步用 Go 重写，并写下两种语言各自顺手和别扭的地方。
 
   - id: ai-prompt
-    title: 提示与上下文工程
-    goal: 让模型稳定地按要求输出，并能在有限的上下文里放进最有用的信息。
+    title: 提示、结构化输出与上下文入门
+    weeks: 2 周
+    goal: 让模型稳定按要求输出；开始用数据而不是感觉判断效果。
     topics:
-      - name: 系统提示与提示词技巧：角色、示例、思维链
+      - name: 系统提示怎么写：讲清目的与判断依据，而不是堆规则
         status: planned
-        resources: [prompt-guide, anthropic-courses]
-      - name: 结构化输出（JSON）与校验
+        links:
+          - label: Anthropic · Effective context engineering for AI agents
+            url: https://www.anthropic.com/research/effective-context-engineering-for-ai-agents
+      - name: 结构化输出：JSON Schema 严格模式、校验与重试
         status: planned
-      - name: 上下文工程：信息的选择、压缩、提示缓存与"上下文腐化"
+        resources: [javaguide]
+      - name: 函数调用的最小闭环：模型只是按约定格式输出"想调什么"
+        status: planned
+      - name: 上下文工程入门：放什么、放哪里、上下文腐化
         status: planned
         resources: [ai-agent-book]
-    practice: 用结构化输出给博客文章自动生成摘要与标签建议。
+        links:
+          - label: Chroma · Context Rot
+            url: https://www.trychroma.com/research/context-rot
+      - name: 第一份评测集：20 条用例，通过 / 不通过的二元判定
+        status: planned
+        resources: [evals-faq]
+    practice: 博客摘要与标签生成器：结构化输出 + Schema 校验 + 失败重试；配 20 条用例的命令行评测脚本，改提示词后一键跑分。
 
-  - id: ai-retrieval
-    title: 向量检索与 RAG
-    goal: 理解语义相似度，能搭建检索系统，并让模型基于自己的资料回答问题。
-    topics:
-      - name: 嵌入（Embedding）与相似度
-        status: planned
-        resources: [llm-universe]
-      - name: 向量数据库：pgvector 与 ANN 索引
-        status: planned
-      - name: 文本切分与索引策略
-        status: planned
-      - name: RAG 流程：召回、重排序、混合检索
-        status: planned
-        resources: [llm-universe]
-      - name: 引用与可追溯；如何缓解幻觉
-        status: planned
-    practice: 用 pgvector 给本站博客做语义搜索，再升级为附带原文引用的问答（先限邀请码访问）。
-
-  # ---------- Agent 工程（核心） ----------
   - id: ai-agent-core
-    title: Agent 核心：循环与工具
-    goal: 理解 Agent 的本质，能不依赖框架、从零实现一个可靠的 Agent 循环。
+    title: Agent 核心：循环、工具与 Harness
+    weeks: 3 周
+    goal: 理解 Agent = 模型 + Harness；不依赖框架，用 Go 从零写出一个可靠的 Agent。
     topics:
-      - name: Workflow 与 Agent：提示链、路由、并行、评估-优化
+      - name: Workflow 与 Agent：提示链、路由、并行、编排者-工作者、评估-优化；什么时候不需要 Agent
         status: planned
         resources: [building-effective-agents]
-      - name: Agent 循环：思考、行动、观察（ReAct）
+      - name: Agent 循环：推理、行动、观察；终止条件
         status: planned
         resources: [hello-agents]
-      - name: 工具定义与函数调用；工具结果与错误处理
+        links:
+          - label: Thorsten Ball · How to Build an Agent（用 Go 写）
+            url: https://ampcode.com/notes/how-to-build-an-agent
+      - name: Harness 是什么：系统提示、工具、文件系统、沙箱、反馈回路、权限
         status: planned
-        resources: [hello-agents]
-      - name: 内置能力：代码执行、文件系统、联网搜索
+        resources: [learn-claude-code, harness-engineering-zh]
+        links:
+          - label: Pi 团队 · What is a Harness?
+            url: https://earendil.com/posts/what-is-a-harness/
+      - name: 工具设计：命名、描述、入参出参，错误信息怎么写给模型看
         status: planned
-      - name: 循环控制：步数上限、终止条件、失败恢复
+        links:
+          - label: Anthropic · Writing effective tools for agents
+            url: https://www.anthropic.com/research/writing-tools-for-agents
+      - name: 工具结果与错误处理：格式不合法、参数不对、选错工具；并行工具调用
         status: planned
         resources: [twelve-factor-agents]
-    practice: 用 Go 从零写一个命令行 Agent：能调用读文件、搜索博客、执行受限命令等工具，带步数上限与错误恢复。
-
-  - id: ai-mcp
-    title: MCP 与工具生态
-    goal: 用标准协议接入与提供工具，管理大量工具带来的复杂度与安全风险。
-    topics:
-      - name: MCP 架构：Host、Client、Server 与三类原语
+      - name: 循环控制：步数上限、重试、失败恢复、打断
         status: planned
-        resources: [mcp-docs]
-      - name: 编写 MCP Server：传输方式、资源与工具
+        resources: [twelve-factor-agents]
+      - name: 权限与人工确认（最小版）：写操作必须可控
         status: planned
-        resources: [mcp-go-sdk]
-      - name: MCP 安全与授权（OAuth）
+        resources: [learn-claude-code]
+      - name: 会话即事件日志：只追加、可回放
         status: planned
-      - name: 工具过载管理与 Skills（渐进式披露）
+        links:
+          - label: Anthropic · Scaling Managed Agents
+            url: https://www.anthropic.com/research/managed-agents
+      - name: 读一个开源 Harness 的源码：循环、工具、上下文压缩各是怎么写的
         status: planned
-        resources: [ai-agent-book]
-    practice: 用 MCP Go SDK 写一个 MCP Server，暴露本站的博客搜索与学习路线查询，并接入一个 Agent 客户端使用。
-
-  - id: ai-agent-advanced
-    title: 记忆、规划与多 Agent
-    goal: 让 Agent 记得住、想得清、能协作、可托付长时任务。
-    topics:
-      - name: 记忆：短期与长期、情景与语义、基于文件的记忆、遗忘策略
-        status: planned
-        resources: [ai-agent-book]
-      - name: 规划-执行架构与自我反思
-        status: planned
-        resources: [hello-agents]
-      - name: 多 Agent 协作：编排者-工作者、交接（Handoff）
-        status: planned
-        resources: [ai-agent-book, ai-agent-handbook]
-      - name: 长时任务：任务清单、检查点与断点续跑
-        status: planned
-        resources: [ai-agent-handbook]
-      - name: 人机协作：权限、审批与沙箱
-        status: planned
-        resources: [ai-agent-handbook]
-      - name: Agent 交互界面：流式展示、工具调用过程可视化、人工确认
-        status: planned
-    practice: 做一个"学习助手"Web 应用：Agent 读取学习路线与笔记、规划下周学习内容、起草进度更新，写入前需要人工确认（前端 + Go 后端 + Agent）。
-
-  - id: ai-frameworks
-    title: Agent 框架与 Harness
-    goal: 理解框架帮你做了什么，能根据场景做选型。
-    topics:
-      - name: Harness 工程：Agent 的运行环境、上下文与反馈回路
-        status: planned
-        resources: [ai-agent-handbook]
-      - name: 主流框架：LangGraph、OpenAI Agents SDK、Vercel AI SDK 等
-        status: planned
-        resources: [langgraph, openai-agents-sdk, vercel-ai-sdk]
-      - name: 从零实现与使用框架的取舍
-        status: planned
-    practice: 用一个框架重写学习助手，与从零实现的版本对比代码量、可控性与可观测性，写成文章。
+        resources: [learn-claude-code]
+    practice: 用 Go 从零写命令行 Agent（学习助手 v0，核心循环 500 行以内）：读学习路线与笔记、搜索博客、起草下周的学习计划；带步数上限、错误恢复、写操作确认；会话以事件日志落盘，可回放。这是整条路线最重要的一个作品，之后的每个阶段都在给它加部件。
 
   - id: ai-eval
     title: 评测与可观测性
-    goal: 用数据而不是感觉判断 Agent 的效果。
+    weeks: 2 周
+    goal: 每次改动都能回答"变好了还是变差了"，每次失败都能查到是哪一步出的问题。
     topics:
-      - name: 日志与链路追踪（OpenTelemetry、Langfuse）
+      - name: 链路追踪：trace 与 span、OpenTelemetry 的 GenAI 语义约定
         status: planned
         resources: [langfuse]
-      - name: 评测集构建与错误分析
+        links:
+          - label: OpenTelemetry · GenAI 语义约定
+            url: https://github.com/open-telemetry/semantic-conventions-genai
+          - label: Arize Phoenix（可自建的追踪与评测）
+            url: https://arize.com/docs/phoenix
+      - name: 错误分析：读轨迹、给失败归类
+        status: planned
+        resources: [evals-faq]
+        links:
+          - label: Anthropic · Demystifying evals for AI agents
+            url: https://www.anthropic.com/research/demystifying-evals-for-ai-agents
+      - name: 评测集构建：从真实失败里来，而不是先设计通用指标
         status: planned
         resources: [ai-agent-book]
-      - name: LLM-as-Judge、轨迹评测与多轮评测
+      - name: 评分方式：代码判定、模型当裁判、人工；裁判要用人工标注校验
         status: planned
-        resources: [ai-agent-book]
-      - name: 回归测试：每次改动自动跑评测
+      - name: 轨迹评测与结果评测；多轮对话与模拟用户
         status: planned
-    practice: 为学习助手建立评测集与链路追踪，每次改动在 CI 里自动跑分。
+      - name: 噪声：同一任务多跑几次再下结论
+        status: planned
+      - name: 回归：每次改动在 CI 里自动跑分
+        status: planned
+        links:
+          - label: promptfoo（配置式评测，适合进 CI）
+            url: https://github.com/promptfoo/promptfoo
+      - name: 成本与延迟的度量：单次任务花多少钱、慢在哪一步
+        status: planned
+    practice: 给学习助手加追踪与评测：Go 端按 OpenTelemetry 埋点，导出到自建的追踪后端；建 30–50 条任务的评测集（代码判定为主）；GitHub Actions 每次提交自动跑分并对比基线。从这时起，每周使用中遇到的失败都记进评测集。
 
+  # ---------- 纵深：检索、记忆、长时任务与工具生态 ----------
+  - id: ai-retrieval
+    title: 向量检索与 RAG
+    weeks: 3 周
+    goal: 理解语义相似度，能搭检索系统并让模型基于自己的资料回答；说得清每一步为什么这么做、带来多少提升。
+    topics:
+      - name: 嵌入与相似度；嵌入模型选型
+        status: planned
+      - name: pgvector 与近似最近邻索引（HNSW、IVFFlat）
+        status: planned
+        links:
+          - label: pgvector
+            url: https://github.com/pgvector/pgvector
+      - name: 文档解析与切分：依据是什么
+        status: planned
+        resources: [all-in-rag]
+      - name: 混合检索与重排序：关键词 + 向量 + RRF
+        status: planned
+        resources: [all-in-rag]
+      - name: 上下文化检索：给每个切片补上下文再嵌入
+        status: planned
+        links:
+          - label: Anthropic · Contextual retrieval
+            url: https://www.anthropic.com/research/contextual-retrieval
+      - name: 引用、可追溯与拒答
+        status: planned
+        resources: [ai-agent-book]
+      - name: 检索评测：Recall@k、MRR；检索与生成分开评；做一次消融
+        status: planned
+        resources: [evals-faq, javaguide]
+      - name: Agentic 检索：让模型自己决定搜什么、搜几次
+        status: planned
+        resources: [all-in-rag]
+    practice: 把学习助手的"搜索博客"工具升级为语义检索（PostgreSQL + pgvector），再做带原文引用的问答；配 30 条问题的检索评测集，记录切分、混合检索、重排各自带来多少提升。
+
+  - id: ai-agent-advanced
+    title: 上下文管理、记忆与长时任务
+    weeks: 3 周
+    goal: 让 Agent 在长任务里不迷路、记得住、可中断、可续跑。
+    topics:
+      - name: 上下文管理：压缩、工具输出外置、对提示缓存友好的上下文布局
+        status: planned
+        links:
+          - label: Manus · Context Engineering for AI Agents
+            url: https://manus.im/blog/Context-Engineering-for-AI-Agents-Lessons-from-Building-Manus
+      - name: 任务清单与进度文件；检查点与断点续跑
+        status: planned
+        links:
+          - label: Anthropic · Effective harnesses for long-running agents
+            url: https://www.anthropic.com/research/effective-harnesses-for-long-running-agents
+      - name: 生成与评估分离：用单独的评估者把关
+        status: planned
+        links:
+          - label: Anthropic · Harness design for long-running application development
+            url: https://www.anthropic.com/research/harness-design-long-running-apps
+      - name: 记忆的组成：会话记录、记忆笔记、注入上下文的部分；离线整理
+        status: planned
+        resources: [ai-agent-book]
+        links:
+          - label: Anthropic · The components of agent memory
+            url: https://www.anthropic.com/research/components-of-agent-memory
+      - name: 记忆的实现取舍：文件、数据库、向量检索；更新与遗忘
+        status: planned
+        resources: [how-agentic]
+      - name: 人机协作：权限、审批、打断与转向
+        status: planned
+        resources: [learn-claude-code]
+      - name: Hooks：把"必须做的事"从提示词挪到代码里
+        status: planned
+        resources: [learn-claude-code]
+      - name: 后台运行、定时与事件触发
+        status: planned
+        resources: [learn-claude-code]
+    practice: 学习助手 v1：每周定时跑一次"排下周计划"的长任务；任务清单落盘、可断点续跑；上下文超限自动压缩；用一个文件式记忆目录记录学习偏好与历史；写入学习进度前需要确认。
+
+  - id: ai-mcp
+    title: MCP、Skills 与工具生态
+    weeks: 2–3 周
+    goal: 用标准协议提供与接入工具；管住工具数量带来的复杂度与风险。
+    topics:
+      - name: MCP 架构：Host、Client、Server；工具、资源、提示三类原语
+        status: planned
+        resources: [mcp-docs]
+      - name: 2026-07-28 规范：无状态、server/discover、多轮往返请求，以及哪些特性已弃用
+        status: planned
+        links:
+          - label: MCP · 2026-07-28 规范的主要变化
+            url: https://modelcontextprotocol.io/specification/2026-07-28/changelog
+          - label: Simon Willison · Stateless MCP
+            url: https://simonwillison.net/2026/Jul/31/stateless-mcp/
+      - name: 用 Go 写 MCP Server：stdio 与 Streamable HTTP
+        status: planned
+        resources: [mcp-go-sdk]
+      - name: 远程 Server 的授权：OAuth 与 Client ID Metadata Documents
+        status: planned
+        resources: [mcp-docs]
+      - name: Agent Skills：SKILL.md 与渐进式披露；Tool、Skill、MCP 各自适合什么
+        status: planned
+        resources: [agent-skills-spec]
+        links:
+          - label: Anthropic · Equipping agents for the real world with Agent Skills
+            url: https://www.anthropic.com/research/equipping-agents-for-the-real-world-with-agent-skills
+      - name: 工具过载：工具搜索、延迟加载、用代码执行代替逐个调用
+        status: planned
+        links:
+          - label: Anthropic · Introducing advanced tool use
+            url: https://www.anthropic.com/research/advanced-tool-use
+          - label: Anthropic · Code execution with MCP
+            url: https://www.anthropic.com/research/code-execution-with-mcp
+      - name: 供应链风险：恶意 Server 与恶意 Skill
+        status: planned
+        resources: [mcp-docs]
+      - name: A2A：与 MCP 的分工
+        status: planned
+        optional: true
+        links:
+          - label: Agent2Agent（A2A）Protocol
+            url: https://a2a-protocol.org/latest/
+    practice: 用官方 Go SDK 给本站写一个 MCP Server（Streamable HTTP），暴露博客搜索与学习路线查询，部署到自己的服务器；学习助手加上 MCP 客户端，并支持从目录加载 Skill（启动时只读名称与描述，命中再读正文）。
+
+  - id: ai-frameworks
+    title: 多 Agent 与框架选型
+    weeks: 2–3 周
+    goal: 知道什么时候需要多 Agent、什么时候不需要；理解框架替你做了什么，能按场景选型并讲清理由。
+    topics:
+      - name: 多 Agent 的动机：隔离上下文、并行、专业化
+        status: planned
+        resources: [ai-agent-book]
+        links:
+          - label: Anthropic · How we built our multi-agent research system
+            url: https://www.anthropic.com/research/multi-agent-research-system
+      - name: 模式：编排者-工作者、交接、子 Agent
+        status: planned
+      - name: 何时不该用：协调成本、上下文割裂、相关性失败
+        status: planned
+        links:
+          - label: Cognition · Don't Build Multi-Agents
+            url: https://cognition.com/blog/dont-build-multi-agents
+          - label: Anthropic · Patterns and problems in emerging multiagent systems
+            url: https://www.anthropic.com/research/multiagent-systems
+      - name: Go 框架 Eino：组件、编排、ADK、中间件、中断恢复
+        status: planned
+        resources: [eino-docs]
+      - name: 图编排一派：LangGraph，读懂即可
+        status: planned
+        resources: [langgraph]
+      - name: 从零实现与用框架的取舍：框架替你做了什么，拿走了什么
+        status: planned
+      - name: 各家 Agent SDK 的设计：读文档看取舍
+        status: planned
+        optional: true
+        resources: [openai-agents-sdk]
+        links:
+          - label: Claude Agent SDK
+            url: https://code.claude.com/docs/en/agent-sdk/overview
+          - label: Google Agent Development Kit
+            url: https://adk.dev/
+    practice: 用 Eino 重写学习助手的 Agent 核心，与从零版本对比代码量、可控性、可观测性与中断恢复的实现成本，写成文章。"为什么不用框架"是面试常见的追问，这篇文章就是回答。
+
+  # ---------- 上线 ----------
   - id: ai-production
-    title: Agent 上线与安全
-    goal: 让 Agent 在生产环境中安全、可控、成本可接受。
+    title: 安全、合规与上线
+    weeks: 2 周
+    goal: 让 Agent 在公网上安全、可控、成本可接受，并符合国内对生成式 AI 服务的要求。
     topics:
-      - name: 输入输出护栏；提示注入与"致命三要素"
+      - name: 提示注入与"致命三要素"：私有数据、不可信内容、对外通信
+        status: planned
+        links:
+          - label: Simon Willison · The lethal trifecta for AI agents
+            url: https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/
+      - name: 先围住再引导：沙箱、出网控制、凭据不进沙箱
+        status: planned
+        links:
+          - label: Anthropic · How we contain Claude across products
+            url: https://www.anthropic.com/research/how-we-contain-claude
+      - name: 输入输出护栏与敏感信息脱敏
+        status: planned
+        resources: [owasp-cheatsheets]
+        links:
+          - label: OWASP Top 10 for Agentic Applications 2026
+            url: https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/
+      - name: 成本与延迟：预算上限、按用户限流、模型路由、缓存
+        status: planned
+      - name: 身份与授权：Agent 用谁的权限做事
         status: planned
         resources: [ai-agent-handbook]
-      - name: 数据隐私与敏感信息脱敏
+      - name: 合规：登记与公示、生成内容标识、个人信息
         status: planned
-      - name: 成本与延迟：模型路由、提示缓存、限流
-        status: planned
-      - name: Agent 身份、委托授权与版本管理
+        links:
+          - label: 生成式人工智能服务管理暂行办法
+            url: https://www.cac.gov.cn/2023-07/13/c_1690898327029107.htm
+          - label: 人工智能生成合成内容标识办法
+            url: https://www.cac.gov.cn/2025-03/14/c_1743654684782215.htm
+      - name: 部署与告警：后台任务、定时触发、超支与异常告警
         status: planned
         resources: [ai-agent-handbook]
-      - name: 部署方式：后台运行、定时与事件触发
+      - name: LLM 网关
         status: planned
-    practice: 把学习助手部署到自己的服务器：预算上限、限流、护栏与告警齐全。
+        optional: true
+        links:
+          - label: LiteLLM
+            url: https://github.com/BerriAI/litellm
+    practice: 学习助手对外开放前的清单：预算上限、按用户限流、输入输出护栏、一份提示注入测试集（纳入评测）、页面公示所用模型及其备案信息、生成内容带 AI 标识、超支与异常告警。登记要求以属地网信办的答复为准，确认之前只对受邀用户开放。
 
-  # ---------- 原理（深入） ----------
+  # ---------- 原理 ----------
   - id: ai-theory
-    title: 原理：从神经网络到 GPT
-    goal: 真正理解模型内部在做什么。
+    title: 原理：够用的直觉，选修的深入
+    weeks: 必修约 2 周，选修长期
+    goal: 能把工程里天天打交道的现象讲清楚：上下文为什么越长越贵、输出为什么不确定、缓存为什么要求前缀稳定。想真正弄懂模型内部，再做后面的选修。
     topics:
-      - name: 机器学习与深度学习基础
+      - name: 注意力机制的直觉：每个 token 按相关性去看其他 token
         status: planned
-        resources: [d2l-zh]
-      - name: 神经网络与反向传播
+        links:
+          - label: 3Blue1Brown · 神经网络专题
+            url: https://www.3blue1brown.com/?topic=neural-networks
+      - name: 从 token 到输出：分词、嵌入、采样；温度设为 0 为什么仍可能不同
         status: planned
-        resources: [karpathy-zero-to-hero, d2l-zh]
-      - name: Transformer 与注意力机制
+        resources: [javaguide]
+      - name: 前缀缓存与 KV 缓存如何影响成本与延迟
         status: planned
-        resources: [happy-llm, foundations-of-llms]
-      - name: 从零实现并训练一个小型 GPT
-        status: planned
-        resources: [happy-llm, llm-from-scratch]
-      - name: 微调（LoRA）与开源模型部署
+      - name: 微调、RAG、改提示词各解决什么问题；LoRA 是什么
         status: planned
         resources: [self-llm]
-    practice: 跟着 Happy-LLM 从零训练一个小模型，记录每一步的理解。
+      - name: 反向传播，手写一遍
+        status: planned
+        optional: true
+        resources: [karpathy-zero-to-hero]
+      - name: 从零实现并训练一个小型 GPT
+        status: planned
+        optional: true
+        resources: [happy-llm, llm-from-scratch]
+        links:
+          - label: Andrej Karpathy · microgpt
+            url: https://karpathy.github.io/2026/02/12/microgpt/
+      - name: 系统性深入：深度学习基础与大模型教材
+        status: planned
+        optional: true
+        resources: [d2l-zh, foundations-of-llms, hf-llm-course]
+        links:
+          - label: Stanford CS336 · Language Modeling from Scratch
+            url: https://cs336.stanford.edu/
+    practice: 写一篇"给后端工程师的大模型原理"：用自己的话把四个必修问题讲清楚。选修：跟着 Karpathy 手写 micrograd 与 GPT，再用 Happy-LLM 训练一个小模型。

@@ -2,41 +2,78 @@
 #
 # phases[].stages 引用三份路线文件中 stage 的 id；每个 stage 必须且只能出现在一个阶段里（构建时校验）。
 # 阶段进度由所引用 stage 下各主题的 status 自动汇总，不需要手动维护。
+#
+# 这份计划的排法依据见 basis：2026-12 对公开招聘要求与面试题的整理。原始材料与统计口径不在仓库里
+# （本机 .research/ 目录，已被 git 忽略）；数字用关键词匹配得到，只用来排先后，不当精确结论。
 goal: 成为全栈 + AI Agent 开发工程师：能独立交付完整的 Web 应用（前端、后端、数据、部署），并能设计、实现、评测和上线 AI Agent。
-assumption: 时长按每周 8–10 小时估算，前五个阶段合计约 10–12 个月。每学完一个主题，把它的状态改为"已学"并挂上笔记，进度会自动更新；工作忙的周至少更新一次进度，保持节奏。
+assumption: 时长按每周 8–10 小时估算，只算必修主题，标了"选修"的不计入。前两个阶段约 6–7 个月，到第六阶段约 14–16 个月。实际快慢取决于每周能投入多少时间，所以看阶段的先后，不看日历。
+basis:
+  - 2026 年 12 月整理了 291 条公开的招聘描述（8 家大厂的招聘官网与 V2EX 招聘区）和 242 篇牛客面经，按关键词做了统计。样本偏大厂，面经偏校招，数字只用来决定先学什么。
+  - 这是工程岗，不是算法岗。招聘描述里工具调用（约 55%）、RAG（约一半）、评测（约一半）、上下文管理（约 38%）出现得远多于具体框架（LangChain 约 12%）和微调（约 15%，多为并列举例）。所以先学 Agent 的运行机制与评测，原理只学到够用。
+  - 面试里最高频的是项目深挖（接近一半的面经），追问集中在是否真实在用、怎么评测、失败怎么处理、花多少钱。所以全程只做一个主项目并把它做深，而不是每个主题做一个演示。
+  - Python 出现在约 56% 的招聘描述里，Go 约 33%；一半以上的岗位点名 Go 或不限语言。所以 Python 学到能读源码、能写小服务，主项目仍用 Go。
+  - 前端在创业公司与全栈岗位是门槛，在大厂的 Agent 开发岗多为加分项。所以前端排在 Agent 核心之后，并直接为主项目做界面。
+  - 后端基本功仍然在考：MySQL、Redis、并发、消息队列、Go 调度。已有的笔记不能丢，放在最后一个阶段长期维护。
+habits:
+  - 只做一个主项目"学习助手"：它读这个网站的学习路线与笔记，帮自己排下周的学习计划、起草进度更新。每个阶段给它加一批部件，自己每周都用。
+  - 每周用它排一次计划，把遇到的失败记进评测集。有真实使用、有评测数字、有失败记录，是这个项目区别于演示的地方。
+  - 每学完一个主题写一篇笔记，把状态改为"已学"并挂上笔记，进度自动更新。
+  - 每个阶段结束做一次"无 AI 检查点"：关掉 AI 工具，一小时内重做阶段作品里的一个小功能，或写一篇笔记把关键机制讲清楚。做不到就回头补。
+  - 每周 2–3 道算法题，保持手感。
+checkpoints:
+  - when: 阶段 1 结束（约第 3 个月）
+    what: 有一个每周在用、带评测集与运行记录的命令行 Agent，核心循环是自己用 Go 写的。
+  - when: 阶段 2 结束（约第 6–7 个月）
+    what: Agent 具备语义检索、记忆、长时任务、MCP 与 Skills，并和一个框架做过对比。到这里已覆盖 Agent 后端开发的核心要求。
+  - when: 阶段 6 结束（约第 14–16 个月）
+    what: Agent 成为一个带流式界面、工具过程展示与人工确认的 Web 产品，前后端都是自己写的。到这里覆盖全栈方向的要求。
+  - when: 阶段 7 结束
+    what: 对外开放所需的安全、合规、测试与可观测性工作完成；能读懂并改造这个网站。
 phases:
-  - title: 前端基础
-    weeks: 8–10 周
-    why: 前端是目前最大的短板，先把 HTML、CSS、JavaScript 打牢；HTTP 有后端基础，可以快速带过。
-    stages: [fe-web, fe-html, fe-css, fe-js]
-    milestone: 三个可上线的小作品：个人简历页 → 响应式落地页 → 原生 JavaScript 待办应用。
+  - title: Agent 起步：一个带评测的命令行 Agent
+    weeks: 13–15 周
+    why: 最先学岗位最看重、也最能发挥后端底子的部分。不需要前端，一个终端就够；学完就有一个自己每周在用的东西。
+    stages: [ai-coding, ai-llm, ai-python, ai-prompt, be-go-eng, ai-agent-core, ai-eval]
+    milestone: 学习助手 v0——Go 写的命令行 Agent：读学习路线与笔记、搜索博客、起草下周计划；带步数上限、错误恢复、写操作确认；会话落盘可回放；有 30–50 条任务的评测集，每次改动自动跑分。
 
-  - title: 工程化、React 与第一个全栈项目
-    weeks: 8–10 周
-    why: 前后端第一次真正接起来——这是"全栈"的起点，也是作品集里最重要的一项。
-    stages: [fe-eng, fe-react, be-web]
-    milestone: React + Go + PostgreSQL 的全栈应用（含注册登录与接口测试），部署到本站的 labs。
+  - title: Agent 纵深：检索、记忆与工具生态
+    weeks: 12–15 周
+    why: 上下文管理、记忆、RAG 是面试里仅次于项目深挖的主题，也是让 Agent 从"能跑"到"能托付"的部分。仍然不需要前端。
+    stages: [be-data, ai-retrieval, ai-agent-advanced, ai-mcp, ai-frameworks]
+    milestone: 学习助手 v1——博客语义检索（PostgreSQL 与 pgvector，带检索评测）；每周定时跑的长任务，可续跑、会压缩上下文、有记忆；本站的 MCP Server；一篇"从零实现与用框架"的对比文章。
 
-  - title: Next.js、测试与交付
-    weeks: 6–8 周
-    why: 从"能跑"到"能维护、能上线、能回滚"，为后面的 Agent 产品打好工程底座。
-    stages: [fe-next, fe-quality, be-delivery]
-    milestone: 读懂并改造本站；给全栈应用补齐端到端测试、CI 与监控。
+  - title: 前端地基
+    weeks: 10–11 周
+    why: 前端是最大的短板。JavaScript 对照 Go 学可以快，CSS 与设计是全新领域，时间留足。这段时间学习助手照常每周使用。
+    stages: [fe-web, fe-html, fe-css, fe-design, fe-js]
+    milestone: 三个可上线的小作品：简历页 → 手写 CSS 的响应式落地页（做过一次设计重构）→ 原生 JavaScript 应用。
 
-  - title: 大模型应用基础
-    weeks: 6–8 周
-    why: 用已有的前后端能力把大模型做成真正的 Web 功能，为 Agent 打基础。
-    stages: [ai-llm, ai-prompt, ai-retrieval]
-    milestone: 流式对话页面；本站博客的语义搜索，再升级为附带原文引用的问答。
+  - title: TypeScript、React 与第一次前后端打通
+    weeks: 7–8 周
+    why: 静态类型是回到熟悉的地面；尽早接上自己写的 Go 接口，是后端工程师学前端最强的正反馈。
+    stages: [fe-eng, fe-react]
+    milestone: Vite、TypeScript 与 React 写的应用，对接自己写的最小 Go API，带单元测试与组件测试。
 
-  - title: Agent 工程
-    weeks: 10–12 周
-    why: 成为 Agent 开发工程师的核心阶段：从零实现 → 标准协议 → 记忆与协作 → 框架选型 → 评测 → 上线，形成完整闭环。
-    stages: [ai-agent-core, ai-mcp, ai-agent-advanced, ai-frameworks, ai-eval, ai-production]
-    milestone: 一个上线运行的"学习助手" Agent：从零实现的 Agent 循环 + MCP Server + 带人工确认的 Web 界面 + 评测集与链路追踪 + 预算与护栏。
+  - title: 全栈应用：给学习助手一个 Web 外壳
+    weeks: 9–11 周
+    why: 前后端第一次完整地接起来：登录、路由、数据请求、表单，以及一个可上线的 Go 后端。
+    stages: [fe-app, be-web]
+    milestone: 学习助手的 Web 外壳——注册登录、会话列表与历史记录、设置页；React、Go 与 PostgreSQL，部署到本站的 labs。
+
+  - title: Agent 产品：流式对话、工具过程与人工确认
+    weeks: 9–11 周
+    why: 把前两个阶段做出的 Agent 接进 Web 外壳。这是 AI 产品特有的前后端工程，也是全栈方向最能拉开差距的部分。
+    stages: [be-stream, fe-ai-chat, be-agent, fe-agent-ui]
+    milestone: 学习助手 v2——流式对话、工具调用时间线、写入前人工确认；运行跑在任务队列里，可取消、可续跑；按用户限流与预算。先对受邀用户开放。
+
+  - title: 上线、质量与读懂本站
+    weeks: 11–13 周
+    why: 从"能用"到"敢对外开放、能长期维护"：安全与合规、交付与可观测性、测试与性能；最后拆解这个网站本身。
+    stages: [ai-production, be-delivery, fe-quality, fe-next]
+    milestone: 学习助手完成对外开放前的清单（护栏、预算、合规项、端到端测试、告警）；读懂本站并独立给它加一个功能上线。
 
   - title: 持续进阶
     weeks: 长期
-    why: 向中级工程师纵深发展：分布式、系统设计、AI 原理；保持每月都有产出。
+    why: 向中级工程师纵深发展，同时维护好已有的后端笔记。这个阶段与前面并行，每月都有产出。
     stages: [be-go, be-storage, be-mq, be-foundation, be-service, be-dist, be-design, ai-theory]
-    milestone: 完成 MIT 6.5840 的 Raft 实验；每月一道系统设计题；从零训练一个小型 GPT。
+    milestone: 完成 MIT 6.5840 的 Raft 实验；每月一道系统设计题；写一篇"给后端工程师的大模型原理"。

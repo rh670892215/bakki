@@ -52,11 +52,11 @@ items:
     post: go-web-framework
   - id: ddia
     title: 数据密集型应用系统设计（DDIA）
-    author: Martin Kleppmann（Vonng 等中文翻译）
+    author: Martin Kleppmann、Chris Riccomini（冯若航等中文翻译）
     kind: book
     status: reading
     tracks: [backend]
-    desc: 数据系统的可靠性、可扩展性与可维护性，复制、分区、事务与一致性的系统性论述；中文翻译覆盖第一版与第二版。
+    desc: 数据系统的可靠性、可扩展性与可维护性，复制、分片、事务与一致性的系统性论述。第二版 2026 年 3 月出版，中文翻译站默认是第二版（14 章，章节号比第一版后移一位），第一版保留在 /v1/。
     url: https://ddia.vonng.com
     post: designing-data-intensive-applications
 
@@ -67,7 +67,7 @@ items:
     kind: book
     status: want
     tracks: [ai]
-    desc: 开源 Agent 专著：上下文工程、用户记忆与知识库、工具、Coding Agent、交互、评估、后训练、持续进化与多 Agent 协作。
+    desc: 开源 Agent 专著：上下文工程、用户记忆与知识库、工具、Coding Agent、交互、评估、后训练、持续进化与多 Agent 协作。3.0 版几乎逐节重写，配套代码为 Python。
     url: https://bojieli.github.io/ai-agent-book/astro/
   - id: ai-agent-handbook
     title: AI Agent Handbook
@@ -75,7 +75,7 @@ items:
     kind: book
     status: want
     tracks: [ai]
-    desc: 面向企业级 Agent 的开源白皮书：架构、构建（Harness、任务编排、上下文与动作）、运行（沙箱、网关、多 Agent）、治理（可观测、安全）、调优与实践。
+    desc: 面向企业级 Agent 的开源白皮书，按架构、构建、运行、治理、调优、实践组织，共 30 章；运行与治理两篇是生产视角，别处少见。
     url: https://aliyun.github.io/ai-agent-handbook/
   - id: hello-agents
     title: 从零开始构建智能体（Hello-Agents）
@@ -83,15 +83,79 @@ items:
     kind: book
     status: want
     tracks: [ai]
-    desc: 从零开始的智能体原理与实践教程。
+    desc: 入门最友好的智能体教程，16 章，从经典范式讲到上下文工程、通信协议、评估与综合案例。续作《从零开始设计智能体》见下一条。
     url: https://hello-agents.datawhale.cc
+  - id: how-agentic
+    title: 从零开始设计智能体（How-Agentic）
+    author: Datawhale
+    kind: book
+    status: want
+    tracks: [ai]
+    desc: Hello-Agents 的续作，2026 年 12 月开源：工具与执行、上下文、记忆、多 Agent、Agent 基础设施。很新，质量有待时间检验。
+    url: https://datawhalechina.github.io/how-agentic/zh/
+  - id: learn-claude-code
+    title: learn-claude-code：从 0 到 1 构建 Agent Harness
+    author: shareAI-lab
+    kind: course
+    status: want
+    tracks: [ai]
+    desc: 17 节，每节给 Harness 加一个部件：循环、工具、权限、Hook、子 Agent、Skill、压缩、记忆、任务、后台、定时、MCP。有中文说明，代码是 Python，适合对照着用 Go 重写。
+    url: https://github.com/shareAI-lab/learn-claude-code
+  - id: all-in-rag
+    title: All-in-RAG：RAG 技术全栈指南
+    author: Datawhale
+    kind: book
+    status: want
+    tracks: [ai]
+    desc: 比 LLM Universe 新、讲得更全的 RAG 教程：解析与切分、索引、混合检索、重排、评估与 Agentic 检索。
+    url: https://datawhalechina.github.io/all-in-rag/
+  - id: harness-engineering-zh
+    title: Harness Engineering 中文学习档案
+    author: deusyu
+    kind: doc
+    status: want
+    tracks: [ai]
+    desc: 四十多篇一手文章的中文翻译，来自 Anthropic、OpenAI、Thoughtworks、LangChain 等。英文原文读着吃力时用它。
+    url: https://harness.dyu.sh/
+  - id: eino-docs
+    title: Eino 用户手册
+    author: CloudWeGo
+    kind: doc
+    status: want
+    tracks: [ai, backend]
+    desc: Go 语言的大模型应用开发框架，中文文档：组件、编排、ADK、中间件与中断恢复，直接支持国内主流模型。
+    url: https://www.cloudwego.io/zh/docs/eino/
+  - id: evals-faq
+    title: "AI Evals: Everything You Need to Know"
+    author: Hamel Husain、Shreya Shankar
+    kind: doc
+    status: want
+    tracks: [ai]
+    desc: 评测实务最全的一篇问答：先做错误分析、用二元判定、每种失败配一个裁判。
+    url: https://hamel.dev/blog/posts/evals-faq/
+  - id: agent-skills-spec
+    title: Agent Skills 规范
+    author: agentskills.io
+    kind: doc
+    status: want
+    tracks: [ai]
+    desc: Skill 的开放格式：一个带 SKILL.md 的目录，按"发现、激活、执行"三步渐进披露。
+    url: https://agentskills.io
+  - id: agentic-engineering-patterns
+    title: Agentic Engineering Patterns
+    author: Simon Willison
+    kind: doc
+    status: want
+    tracks: [ai, general]
+    desc: 用编码 Agent 做工程的方法连载：先跑测试、红绿 TDD、让 Agent 讲解代码。
+    url: https://simonwillison.net/guides/agentic-engineering-patterns/
   - id: llm-universe
     title: 动手学大模型应用开发（LLM Universe）
     author: Datawhale
     kind: book
     status: want
     tracks: [ai]
-    desc: 面向小白开发者的大模型应用开发教程，从调用 API 到搭建 RAG 应用。
+    desc: 面向小白开发者的大模型应用开发教程，从调用 API 到搭建 RAG 应用。正式版停在 2024 年，内容偏旧，作选读。
     url: https://datawhalechina.github.io/llm-universe/
   - id: happy-llm
     title: 从零开始构建大模型（Happy-LLM）
@@ -123,7 +187,7 @@ items:
     kind: book
     status: want
     tracks: [ai]
-    desc: 面向中文读者、代码可运行的深度学习教材，被全球数百所大学用于教学。
+    desc: 面向中文读者、代码可运行的深度学习教材，被全球数百所大学用于教学。2023 年后未更新，不含大模型内容，作深度学习基础查阅。
     url: https://zh.d2l.ai
   - id: llm-from-scratch
     title: Build a Large Language Model (From Scratch)
@@ -148,7 +212,7 @@ items:
     status: want
     tracks: [ai]
     desc: 讲清 Workflow 与 Agent 的区别，以及提示链、路由、并行、编排者-工作者、评估-优化等常用模式。
-    url: https://www.anthropic.com/engineering/building-effective-agents
+    url: https://www.anthropic.com/research/building-effective-agents
   - id: twelve-factor-agents
     title: 12-Factor Agents
     author: HumanLayer
@@ -163,7 +227,7 @@ items:
     kind: doc
     status: want
     tracks: [ai]
-    desc: 让模型以标准方式接入工具与数据源的协议规范。
+    desc: 让模型以标准方式接入工具与数据源的协议规范。现行版本是 2026-07-28，协议已改为无状态。
     url: https://modelcontextprotocol.io/
   - id: mcp-go-sdk
     title: MCP Go SDK
@@ -180,22 +244,22 @@ items:
     status: want
     tracks: [ai]
     desc: 以图的方式编排有状态、长时运行 Agent 的框架。
-    url: https://langchain-ai.github.io/langgraph/
+    url: https://docs.langchain.com/oss/python/langgraph/overview
   - id: openai-agents-sdk
     title: OpenAI Agents SDK
     author: OpenAI
     kind: doc
     status: want
     tracks: [ai]
-    desc: 轻量的多 Agent 框架：Agent、工具、交接与护栏。
-    url: https://openai.github.io/openai-agents-python/
+    desc: 轻量的多 Agent 框架：Agent、工具、交接、护栏、会话与追踪。有简体中文文档。
+    url: https://openai.github.io/openai-agents-python/zh/
   - id: vercel-ai-sdk
-    title: Vercel AI SDK
+    title: AI SDK（Vercel）
     author: Vercel
     kind: doc
     status: want
     tracks: [ai, frontend]
-    desc: TypeScript 的 AI 应用工具包，擅长流式界面与工具调用，适合全栈场景。
+    desc: TypeScript 的 AI 应用工具包，擅长流式界面与工具调用。界面部分的流协议是公开的，可以对接任意语言的后端。
     url: https://ai-sdk.dev/docs/introduction
   - id: langfuse
     title: Langfuse
@@ -203,7 +267,7 @@ items:
     kind: doc
     status: want
     tracks: [ai]
-    desc: 开源的大模型应用可观测与评测平台：链路追踪、提示管理、评测集。
+    desc: 开源、可自建的大模型应用可观测与评测平台：链路追踪、提示管理、评测集。
     url: https://langfuse.com/docs
   - id: hf-llm-course
     title: Hugging Face LLM Course
@@ -221,14 +285,14 @@ items:
     tracks: [ai]
     desc: 从原理到框架的 AI Agent 课程。
     url: https://huggingface.co/learn/agents-course
-  - id: anthropic-courses
-    title: Anthropic Courses
+  - id: anthropic-academy
+    title: Anthropic Academy
     author: Anthropic
     kind: course
     status: want
     tracks: [ai]
-    desc: 提示工程交互式教程与工具调用等课程。
-    url: https://github.com/anthropics/courses
+    desc: Anthropic 的官方课程：模型 API、MCP 入门与进阶、Agent Skills、子 Agent 等。需要注册。
+    url: https://anthropic.skilljar.com/
   - id: karpathy-zero-to-hero
     title: Neural Networks Zero to Hero
     author: Andrej Karpathy
@@ -245,15 +309,15 @@ items:
     kind: book
     status: want
     tracks: [backend]
-    desc: 从编译原理、数据结构、运行时到并发与内存管理，深入 Go 的底层实现，可免费在线阅读。
-    url: https://draveness.me/golang/
+    desc: 从编译原理、数据结构、运行时到并发与内存管理，深入 Go 的底层实现，可免费在线阅读。成书较早，新版本运行时的变化不在其中。
+    url: https://draven.co/golang/
   - id: go-under-the-hood
     title: Go 语言原本
     author: golang.design
     kind: book
     status: want
     tracks: [backend]
-    desc: 剖析 Go 运行时与标准库源码的开源书。
+    desc: 剖析 Go 运行时与标准库源码的开源书，已按 Go 1.26 系统重写。
     url: https://golang.design/under-the-hood
   - id: gopl-zh
     title: Go 语言圣经（中文版）
@@ -262,7 +326,7 @@ items:
     status: want
     tracks: [backend]
     desc: Go 语言的经典教程，系统讲解语言特性与惯用法。
-    url: https://golang-china.github.io/gopl-zh
+    url: https://gopl-zh.github.io/
   - id: advanced-go
     title: Go 语言高级编程
     author: 柴树杉、曹春晖
@@ -277,8 +341,40 @@ items:
     kind: doc
     status: want
     tracks: [backend]
-    desc: Go 官方的惯用写法指南。
+    desc: Go 官方的惯用写法指南。年代较早，配合 Google Go Style Guide 阅读。
     url: https://go.dev/doc/effective_go
+  - id: google-go-style
+    title: Google Go Style Guide
+    author: Google
+    kind: doc
+    status: want
+    tracks: [backend]
+    desc: 比 Effective Go 新得多的规范，分风格指南、决策与最佳实践三部分。
+    url: https://google.github.io/styleguide/go/
+  - id: go-100-mistakes
+    title: 100 个 Go 常见错误
+    author: Teiva Harsanyi
+    kind: doc
+    status: want
+    tracks: [backend]
+    desc: 100 条常见错误全部有中文摘要，覆盖并发、错误处理、测试与标准库；详解为英文。
+    url: https://100go.co/zh/
+  - id: learn-go-with-tests
+    title: Learn Go with Tests
+    author: Chris James
+    kind: book
+    status: want
+    tracks: [backend]
+    desc: 用测试驱动的方式讲 Go，含一整套"构建一个应用"的 HTTP 服务章节，持续更新。
+    url: https://quii.gitbook.io/learn-go-with-tests
+  - id: go-high-performance
+    title: Go 语言高性能编程
+    author: 极客兔兔（geektutu）
+    kind: book
+    status: want
+    tracks: [backend]
+    desc: 中文、成体系、偏实战的性能优化教程，与 7 天系列同一作者。写于 2020 年，基准数据可能已变。
+    url: https://geektutu.com/post/high-performance-go.html
   - id: fenix
     title: 凤凰架构：构建可靠的大型分布式系统
     author: 周志明
@@ -287,6 +383,70 @@ items:
     tracks: [backend]
     desc: 从服务架构演进、访问远程服务、事务处理、透明多级分流到云原生，讨论如何构建可靠的大型分布式系统。
     url: https://icyfenix.cn
+  - id: thebyte
+    title: 深入高可用系统原理与设计
+    author: isno
+    kind: book
+    status: want
+    tracks: [backend]
+    desc: 中文开源书，已出纸质版：网络、负载均衡、一致性与共识、容器编排、可观测性与应用交付。
+    url: https://www.thebyte.com.cn/
+  - id: ms-api-design
+    title: Web API 设计最佳做法
+    author: Microsoft
+    kind: doc
+    status: want
+    tracks: [backend]
+    desc: 中文、可直连的 REST 设计指南：资源建模、状态码、分页过滤、异步操作、版本与多租户。
+    url: https://learn.microsoft.com/zh-cn/azure/architecture/best-practices/api-design
+  - id: owasp-cheatsheets
+    title: OWASP Cheat Sheet Series
+    author: OWASP
+    kind: doc
+    status: want
+    tracks: [backend, ai]
+    desc: 安全实现清单：认证、Session、密码存储、CSRF、授权各一页，另有 AI Agent、MCP 与提示注入防护几页，可以直接照着检查自己的服务。
+    url: https://cheatsheetseries.owasp.org/
+  - id: postgres-cn-docs
+    title: PostgreSQL 中文手册
+    author: PostgreSQL 中文社区
+    kind: doc
+    status: want
+    tracks: [backend]
+    desc: 官方文档的中文全译。入门读第一部分教程，索引读第 11 章，执行计划读 14.1 节。比英文官方晚一个大版本。
+    url: http://www.postgres.cn/docs/current/
+  - id: use-the-index-luke
+    title: Use The Index, Luke
+    author: Markus Winand
+    kind: book
+    status: want
+    tracks: [backend]
+    desc: 面向开发者讲索引与执行计划的免费书，覆盖 PostgreSQL。英文。
+    url: https://use-the-index-luke.com/
+  - id: pg-internals
+    title: PG 技术内幕（The Internals of PostgreSQL 中文版）
+    author: 铃木启修（冯若航等译）
+    kind: book
+    status: want
+    tracks: [backend]
+    desc: PostgreSQL 内部原理：进程与内存架构、MVCC、VACUUM、缓冲区、WAL 与复制，12 章全部有中文译稿。
+    url: https://pgint.vonng.com/
+  - id: docker-practice
+    title: Docker 从入门到实践
+    author: yeasy
+    kind: book
+    status: want
+    tracks: [backend]
+    desc: 中文开源书，持续更新：镜像与容器、Compose、Buildx、底层实现、安全与 CI/CD。
+    url: https://yeasy.gitbook.io/docker_practice
+  - id: otel-docs
+    title: OpenTelemetry 中文文档
+    author: OpenTelemetry
+    kind: doc
+    status: want
+    tracks: [backend]
+    desc: 官方中文文档，Go 部分正文已翻译。Go SDK 的追踪、指标、日志三种信号都已稳定。
+    url: https://opentelemetry.io/zh/docs/
   - id: mit-6-5840
     title: MIT 6.5840 Distributed Systems
     author: MIT
@@ -327,8 +487,8 @@ items:
     kind: course
     status: want
     tracks: [frontend]
-    desc: 与课程大纲配套的教程，覆盖 HTML、CSS、JavaScript 与可访问性。
-    url: https://developer.mozilla.org/en-US/docs/Learn_web_development
+    desc: 与课程大纲配套的教程，覆盖 HTML、CSS、JavaScript 与可访问性。中文版为社区翻译，个别条目未译。
+    url: https://developer.mozilla.org/zh-CN/docs/Learn_web_development
   - id: javascript-info
     title: 现代 JavaScript 教程
     author: javascript.info
@@ -343,7 +503,7 @@ items:
     kind: book
     status: want
     tracks: [frontend]
-    desc: 开源的 JavaScript 语言与浏览器 API 中文教程。
+    desc: 开源的 JavaScript 语言与浏览器 API 中文教程，覆盖 ES5 与 DOM，作备查。
     url: https://wangdoc.com/javascript
   - id: es6-tutorial
     title: ECMAScript 6 入门
@@ -351,7 +511,7 @@ items:
     kind: book
     status: want
     tracks: [frontend]
-    desc: 全面介绍 ES6 及之后新增语法特性的开源教程。
+    desc: 全面介绍 ES6 及之后新增语法特性的开源教程，持续更新到 ES2026。
     url: https://es6.ruanyifeng.com/
   - id: wangdoc-ts
     title: TypeScript 教程
@@ -383,7 +543,7 @@ items:
     kind: course
     status: want
     tracks: [frontend]
-    desc: Next.js 官方的项目式入门课程。
+    desc: Next.js 官方的项目式入门课程，用来了解全貌；它的架构（Server Actions 加托管数据库）与本站的静态导出不同。
     url: https://nextjs.org/learn
   - id: web-dev-learn
     title: web.dev Learn
@@ -391,16 +551,56 @@ items:
     kind: course
     status: want
     tracks: [frontend]
-    desc: 响应式设计、性能、可访问性等专题课程。
-    url: https://web.dev/learn
+    desc: Google 的专题课程：CSS、响应式设计、可访问性、性能、AI 功能的交互设计等十余门。链接是官方中国镜像，内容为中文。
+    url: https://web.developers.google.cn/learn
   - id: odin-project
     title: The Odin Project · Full Stack JavaScript
     author: The Odin Project
     kind: course
     status: want
     tracks: [frontend]
-    desc: 免费、项目驱动的全栈 JavaScript 路线。
+    desc: 免费、项目驱动的全栈 JavaScript 路线。面向零基础，可只取它的项目题目。
     url: https://www.theodinproject.com/paths/full-stack-javascript
+  - id: fullstackopen
+    title: Full Stack Open
+    author: 赫尔辛基大学
+    kind: course
+    status: want
+    tracks: [frontend]
+    desc: 面向已会编程者的全栈课程：React、测试、状态管理、TypeScript，2026 年新增 Next.js 一章。练习密度高，持续更新；英文，中文版译自旧版。
+    url: https://fullstackopen.com/en/
+  - id: shadcn-ui
+    title: shadcn/ui
+    author: shadcn
+    kind: doc
+    status: want
+    tracks: [frontend]
+    desc: 把组件源码直接拷进项目的组件方案，能读能改；Agent 界面的一组现成模式（AI Elements）也在这里。
+    url: https://ui.shadcn.com/docs
+  - id: antd-design-spec
+    title: Ant Design 设计文档
+    author: 蚂蚁集团
+    kind: doc
+    status: want
+    tracks: [frontend]
+    desc: 中文、成体系的界面设计指南：设计价值观、色彩、布局、字体，以及亲密性、对齐、对比、重复等原则。
+    url: https://ant.design/docs/spec/introduce-cn/
+  - id: clreq
+    title: 中文排版需求
+    author: W3C
+    kind: doc
+    status: want
+    tracks: [frontend]
+    desc: 中文排版的权威依据：标点、中西文间距、行高与行长。
+    url: https://w3c.github.io/clreq/
+  - id: kongque
+    title: 孔雀计划：中文字体排印的思路
+    author: Eric Liu（The Type）
+    kind: doc
+    status: want
+    tracks: [frontend]
+    desc: 从中文出发讲行长、字号、标点挤压与中西混排。
+    url: https://www.thetype.com/special/kongque/
 
   # ======== 算法 ========
   - id: hello-algo
@@ -418,7 +618,15 @@ items:
     status: want
     tracks: [general]
     desc: 按套路总结 LeetCode 题型，讲清"怎么做"也讲清"为什么"。
-    url: https://labuladong.online/
+    url: https://labuladong.online/zh/algo/
+  - id: programmercarl
+    title: 代码随想录
+    author: Carl
+    kind: book
+    status: want
+    tracks: [general]
+    desc: 中文、免费、按题型成体系的刷题指南，有 Go 版题解。
+    url: https://programmercarl.com/
 
   # ======== 面试题库 / 面经 ========
   - id: xiaolin
@@ -427,14 +635,14 @@ items:
     kind: qbank
     status: want
     tracks: [backend]
-    desc: 图解网络、操作系统、MySQL、Redis 的高频面试题，1000 张图讲透"八股文"。
+    desc: 图解网络、操作系统、MySQL、Redis 的高频面试题，1000 张图讲透"八股文"；另有 Go 面试题与后端面经。
     url: https://xiaolincoding.com
   - id: javaguide
     title: JavaGuide · 后端通用面试指南
     author: Guide
     kind: qbank
     status: want
-    tracks: [backend]
+    tracks: [backend, ai]
     desc: 覆盖计算机基础、数据库、分布式、高并发、系统设计与 AI 应用开发；其中通用部分对 Go 后端同样适用。
     url: https://javaguide.cn
   - id: go-questions
@@ -459,7 +667,7 @@ items:
     kind: qbank
     status: want
     tracks: [general]
-    desc: 国内互联网公司真实面经的主要来源，按公司与岗位检索，也可做模拟面试。
+    desc: 国内互联网公司真实面经的主要来源，按公司与岗位检索。
     url: https://www.nowcoder.com/interview/center
   - id: codetop
     title: CodeTop 企业题库
@@ -491,7 +699,7 @@ items:
     kind: qbank
     status: want
     tracks: [frontend]
-    desc: 逐题解析的 JavaScript 面试题集，有中文翻译。
+    desc: 逐题解析的 JavaScript 面试题集，有中文翻译。2024 年后未更新，语言题不易过时。
     url: https://github.com/lydiahallie/javascript-questions
   - id: tech-interview-handbook
     title: Tech Interview Handbook

@@ -1,147 +1,379 @@
-# 前端学习路线（零基础起步，服务于"全栈工程师"目标）
+# 前端学习路线（零基础起步，服务于"全栈 + AI Agent 开发工程师"目标）
 #
-# 主干依据 MDN Curriculum 的 Core → Extensions 顺序，参照 roadmap.sh Frontend 2026 补充工程化、框架与 AI 辅助编码；
-# 并补齐做完整 Web 应用必需的环节：表单、路由、数据请求、登录态、样式方案与部署。
-# 每个阶段配一个能上线的阶段作品，作品之间逐级升级，最终与后端"构建 Web 后端"阶段合成一个全栈应用。
+# 主干分两段：平台地基（HTML / CSS / JavaScript）按 MDN Curriculum 的 Core 顺序，用 MDN 中文教程；
+# React 之后用 react.dev 中文教程讲概念，练习取自 Full Stack Open（它的先修要求就是"会编程"）。
+# roadmap.sh Frontend（2026-12-09 更新）只当覆盖度清单。
+#
+# 学习者不是编程新手：HTTP、Git、数据库都熟，所以 HTTP 与 DNS 跳过，JavaScript 对照 Go 学可以快；
+# CSS 与设计是全新领域，时间留足。前端在计划里排在 Agent 核心之后，并直接为主项目"学习助手"做界面。
+#
 # 字段说明见 backend.yaml 头部。
 title: 前端
-summary: 从 HTML、CSS、JavaScript 起步，经过工程化与 TypeScript，进入 React 与 Next.js。作品逐级升级：简历页 → 落地页 → 原生 JS 应用 → 对接自己 Go 后端的全栈应用，最终能独立读懂并改造这个网站。
+summary: 从浏览器、HTML、CSS、JavaScript 起步，经过 TypeScript 与 React，做出能登录、能对接自己 Go 后端的完整应用；再学 AI 产品特有的界面——流式对话、工具调用过程、人工确认；最后读懂并改造这个网站。CSS 与设计基础留足时间，因为作品要好看。
 basis:
   - label: MDN Curriculum（2025-10）
     url: https://developer.mozilla.org/en-US/curriculum/
-  - label: roadmap.sh · Frontend（2026-11）
+  - label: Full Stack Open（赫尔辛基大学）
+    url: https://fullstackopen.com/en/
+  - label: roadmap.sh · Frontend（2026-12）
     url: https://roadmap.sh/frontend
-  - label: 可选：The Odin Project（项目制课程）
-    url: https://www.theodinproject.com/paths/full-stack-javascript
 stages:
+  # ---------- 平台地基 ----------
   - id: fe-web
-    title: Web 是如何工作的
-    goal: 知道浏览器从输入网址到渲染出页面的全过程。HTTP 已有后端基础，重点放在浏览器一侧。
+    title: 浏览器与开发者工具
+    weeks: 1 周
+    goal: 知道浏览器拿到响应之后做了什么，会用开发者工具看清一次页面加载。HTTP 与 DNS 有后端基础，直接跳过。
     topics:
-      - name: HTTP、DNS 与浏览器渲染流程
+      - name: 浏览器拿到响应之后：解析、布局、绘制、合成
         status: planned
-        resources: [mdn-curriculum]
-      - name: 开发环境：编辑器与浏览器开发者工具
+        links:
+          - label: MDN · 浏览器的工作原理
+            url: https://developer.mozilla.org/zh-CN/docs/Web/Performance/Guides/How_browsers_work
+      - name: 开发者工具：Elements、Network、Sources 断点、Performance
         status: planned
-        resources: [mdn-curriculum]
+        links:
+          - label: Chrome 开发者工具文档（中文）
+            url: https://developer.chrome.google.cn/docs/devtools?hl=zh-cn
+      - name: 开发环境：Node LTS、pnpm、国内镜像源
+        status: planned
+        links:
+          - label: pnpm 中文文档
+            url: https://pnpm.io/zh/
+    practice: 写一篇笔记：用 Network 与 Performance 面板解读本站首页的一次加载。
 
   - id: fe-html
     title: HTML 与语义化
-    goal: 用正确的标签表达内容结构。
+    weeks: 1 周
+    goal: 用正确的标签表达内容结构，从一开始就让页面可以被键盘和读屏软件使用。
     topics:
-      - name: 语义化标签、表单、表格
+      - name: 文档结构与语义化标签
         status: planned
         resources: [mdn-learn]
-      - name: 可访问性基础
+      - name: 表单与原生校验
         status: planned
         resources: [mdn-learn]
+      - name: 可访问性基础：标题层级、alt、label、键盘可达
+        status: planned
+        links:
+          - label: web.dev · Learn Accessibility
+            url: https://web.developers.google.cn/learn/accessibility
     practice: 纯 HTML 写一份个人简历页。
 
   - id: fe-css
     title: CSS 与布局
-    goal: 能还原设计稿，并适配手机与桌面。
+    weeks: 4 周
+    goal: 能还原设计稿并适配手机与桌面；掌握现代 CSS，为读懂 Tailwind 打底。这是全新领域，不能快。
     topics:
-      - name: 盒模型、选择器、层叠与继承
-        status: planned
-        resources: [mdn-learn]
-      - name: 文字排版与 Web 字体
+      - name: 层叠、优先级、继承与盒模型
         status: planned
         resources: [mdn-learn]
       - name: Flexbox 与 Grid
         status: planned
-        resources: [mdn-learn]
-      - name: 响应式设计
+        links:
+          - label: Josh W. Comeau · Flexbox 交互式指南
+            url: https://www.joshwcomeau.com/css/interactive-guide-to-flexbox/
+          - label: Josh W. Comeau · CSS Grid 交互式指南
+            url: https://www.joshwcomeau.com/css/interactive-guide-to-grid/
+      - name: 响应式：媒体查询、容器查询、流式字号
         status: planned
         resources: [web-dev-learn]
-    practice: 用 HTML + CSS 还原一个响应式落地页。
+      - name: 现代 CSS：自定义属性、嵌套、:has()、@layer、oklch
+        status: planned
+        links:
+          - label: web.dev · Learn CSS
+            url: https://web.developers.google.cn/learn/css
+      - name: 文字排版与字体栈（含中文）
+        status: planned
+        resources: [mdn-learn]
+      - name: 过渡与动画；尊重"减少动态效果"的设置
+        status: planned
+    practice: 手写 CSS 的响应式落地页，不用任何框架。
+
+  - id: fe-design
+    title: 给工程师的设计基础
+    weeks: 1–2 周，与 CSS 穿插
+    goal: 作品要好看。设计规则对工程师是可以按清单学会的：先学会不出错，再谈风格。
+    topics:
+      - name: 四个基本原则：对比、对齐、重复、亲密性
+        status: planned
+        resources: [antd-design-spec]
+      - name: 排版：字号阶梯、行高、行长
+        status: planned
+        links:
+          - label: web.dev · Learn Design
+            url: https://web.developers.google.cn/learn/design
+      - name: 中文排版：标点、中西文间距
+        status: planned
+        resources: [clreq, kongque]
+      - name: 间距与栅格
+        status: planned
+        resources: [antd-design-spec]
+      - name: 颜色与对比度
+        status: planned
+      - name: 状态设计：悬停、焦点、禁用、加载、空、错误
+        status: planned
+        links:
+          - label: Vercel · Web Interface Guidelines
+            url: https://vercel.com/design/guidelines
+      - name: 设计 token：把字号、间距、颜色固化成变量
+        status: planned
+    practice: 给落地页做一次设计重构：把字号、间距、颜色固化成 CSS 变量，对照两份清单自查（Anthony Hobday 的视觉规则、Web Interface Guidelines）。再回头读本站的 globals.css，看这些规则在一个真实站点里怎么落地。
 
   - id: fe-js
-    title: JavaScript 基础
-    goal: 掌握语言本身，以及操作页面、调用接口的能力。
+    title: JavaScript 语言与浏览器 API
+    weeks: 3 周
+    goal: 掌握语言本身，以及操作页面、调用接口的能力。类型、闭包、并发模型都可以对照 Go 来学。
     topics:
-      - name: 语法、函数、作用域与闭包
+      - name: 语言核心（对照 Go）：类型与隐式转换、闭包、原型与 class、this、模块
         status: planned
-        resources: [javascript-info, wangdoc-js]
+        resources: [javascript-info]
+        links:
+          - label: MDN · JavaScript 语言概览
+            url: https://developer.mozilla.org/zh-CN/docs/Web/JavaScript/Guide/Language_overview
+      - name: 异步模型：事件循环、Promise、async / await（对照 goroutine 与 channel）
+        status: planned
+        resources: [javascript-info, es6-tutorial]
       - name: DOM 与事件
         status: planned
         resources: [javascript-info]
-      - name: 异步：Promise、async / await
-        status: planned
-        resources: [javascript-info, es6-tutorial]
-      - name: 调用后端接口：fetch、JSON 与跨域（CORS）
+      - name: 浏览器 API：fetch、URL 与 History、localStorage、AbortController
         status: planned
         resources: [javascript-info]
-    practice: 原生 JavaScript 写一个待办应用（数据先存浏览器本地）。
+      - name: 跨域与凭证：CORS、Cookie
+        status: planned
+        links:
+          - label: MDN · 跨源资源共享（CORS）
+            url: https://developer.mozilla.org/zh-CN/docs/Web/HTTP/Guides/CORS
+    practice: 不用构建工具的原生 JavaScript 应用（阅读清单或待办），数据先存浏览器本地。
 
+  # ---------- TypeScript、React 与应用 ----------
   - id: fe-eng
-    title: 工程化与 TypeScript
-    goal: 用现代工具链组织项目，用类型约束代码。
+    title: TypeScript 与工程化
+    weeks: 3 周
+    goal: 用现代工具链组织项目，用类型约束代码。静态类型对 Go 工程师是回到熟悉的地面。
     topics:
       - name: Git 与 GitHub
         status: done
         posts: [git-notes]
-      - name: 包管理（npm / pnpm）与模块
-        status: planned
-      - name: 构建工具 Vite、代码检查与格式化
-        status: planned
-      - name: TypeScript
+      - name: TypeScript：联合与收窄、泛型、类型推导、工具类型、tsconfig
         status: planned
         resources: [wangdoc-ts, ts-handbook]
-      - name: 样式方案：Tailwind CSS
+        links:
+          - label: Microsoft · Announcing TypeScript 7.0
+            url: https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/
+      - name: pnpm 与 ES 模块
         status: planned
-    practice: 把待办应用迁移到 Vite + TypeScript + Tailwind。
+      - name: Vite
+        status: planned
+        links:
+          - label: Vite 中文文档
+            url: https://cn.vite.dev/guide/
+      - name: ESLint 与 Prettier
+        status: planned
+      - name: 单元测试入门：Vitest
+        status: planned
+        links:
+          - label: Vitest 中文文档
+            url: https://cn.vitest.dev/guide/
+      - name: Tailwind CSS 4 与 @theme 设计变量
+        status: planned
+        links:
+          - label: Tailwind CSS · Theme variables
+            url: https://tailwindcss.com/docs/theme
+    practice: 把原生应用迁到 Vite + TypeScript + Tailwind，并对接一个自己写的最小 Go API（增删改查 + CORS）——第一次前后端打通。纯函数配单元测试。
 
   - id: fe-react
-    title: React 与完整应用
-    goal: 用组件与状态构建交互界面，做出能登录、能增删改查、对接真实后端的完整应用。
+    title: React 核心
+    weeks: 4 周
+    goal: 用组件与状态构建交互界面，建立不带服务端概念的纯 React 心智模型。
     topics:
-      - name: 组件、Props 与状态
+      - name: 组件、JSX 与 Props
+        status: planned
+        resources: [react-learn, fullstackopen]
+      - name: State 与不可变更新；状态设计：提升、Reducer、Context
         status: planned
         resources: [react-learn]
-      - name: Effect 与生命周期
+      - name: Ref 与 Effect；你可能不需要 Effect
         status: planned
         resources: [react-learn]
-      - name: 路由（React Router）
+        links:
+          - label: React 文档 · 你可能不需要 Effect
+            url: https://zh-hans.react.dev/learn/you-might-not-need-an-effect
+      - name: 自定义 Hook
         status: planned
-      - name: 表单与校验
+        resources: [react-learn]
+      - name: React 19：Actions、use 与 Suspense、错误边界、React Compiler
         status: planned
-      - name: 服务端数据：请求、缓存、加载与错误状态（TanStack Query）
+        resources: [react-learn]
+      - name: 组件测试：Vitest 加 Testing Library
         status: planned
-      - name: 登录态：Cookie、受保护页面与鉴权失败处理
+        links:
+          - label: React Testing Library
+            url: https://testing-library.com/docs/react-testing-library/intro/
+      - name: 面试常问的几个点：响应式原理、Hooks 规则、防抖与节流、请求竞态
         status: planned
-    practice: React 前端 + 自己写的 Go 后端 + PostgreSQL：一个带注册登录的全栈应用，部署到本站的 labs（与后端"构建 Web 后端"阶段配套）。
+    practice: 用 React 重写上一阶段的应用，接同一个 Go API，手写请求、加载与错误状态——亲身体会为什么需要数据请求库。练习题取自 Full Stack Open 的 Part 1、2。
 
-  - id: fe-next
-    title: Next.js、渲染模式与部署
-    goal: 理解 SSR、SSG、静态导出的区别与取舍，能把应用部署上线。
+  - id: fe-app
+    title: React 应用工程
+    weeks: 5–6 周
+    goal: 做出能登录、能增删改查、对接真实后端的完整应用。
     topics:
-      - name: App Router、路由与布局
+      - name: 路由：React Router，把 URL 当作状态
+        status: planned
+        links:
+          - label: React Router · Picking a Mode
+            url: https://reactrouter.com/start/modes
+      - name: 服务端状态：TanStack Query 的缓存、失效、乐观更新
+        status: planned
+        links:
+          - label: TanStack Query 文档
+            url: https://tanstack.com/query/latest/docs/framework/react/overview
+          - label: TkDodo · Practical React Query
+            url: https://tkdodo.eu/blog/practical-react-query
+      - name: 表单与校验：React Hook Form 加 Zod
+        status: planned
+        links:
+          - label: React Hook Form · Get Started
+            url: https://react-hook-form.com/get-started
+          - label: Zod 文档
+            url: https://zod.dev/
+      - name: 登录态：Cookie 会话、受保护路由、401 处理、CSRF
+        status: planned
+        resources: [owasp-cheatsheets]
+        links:
+          - label: MDN · Web 安全
+            url: https://developer.mozilla.org/zh-CN/docs/Web/Security
+      - name: 组件库与设计系统：shadcn/ui 与主题 token
+        status: planned
+        resources: [shadcn-ui]
+      - name: 客户端状态：先用 URL 与 Context，需要时再用 Zustand
+        status: planned
+        optional: true
+    practice: 学习助手的 Web 外壳：注册登录、会话列表与历史记录、设置页。React 加自己写的 Go 后端与 PostgreSQL，部署到本站的 labs（与后端"构建 Web 后端"阶段配套）。
+
+  # ---------- AI 产品界面 ----------
+  - id: fe-ai-chat
+    title: AI 对话界面
+    weeks: 2–3 周
+    goal: 做出流式对话界面，并弄清楚流在浏览器这一侧是怎么被读取、解析和渲染的。
+    topics:
+      - name: 流式传输：SSE、fetch 加 ReadableStream、中断
+        status: planned
+        links:
+          - label: MDN · 使用服务器发送事件
+            url: https://developer.mozilla.org/zh-CN/docs/Web/API/Server-sent_events/Using_server-sent_events
+          - label: MDN · 使用可读流
+            url: https://developer.mozilla.org/zh-CN/docs/Web/API/Streams_API/Using_readable_streams
+      - name: 对话状态模型：messages、parts、status
+        status: planned
+        resources: [vercel-ai-sdk]
+      - name: 流式 Markdown 渲染
+        status: planned
+        links:
+          - label: Streamdown
+            url: https://streamdown.ai/
+      - name: 用 useChat 对接 Go 后端：自己实现流协议
+        status: planned
+        links:
+          - label: AI SDK · Stream Protocols
+            url: https://ai-sdk.dev/docs/ai-sdk-ui/stream-protocol
+      - name: 对话界面的细节：自动滚动、停止、重试、错误与空状态
+        status: planned
+        links:
+          - label: web.dev · Learn AI
+            url: https://web.developers.google.cn/learn/ai
+    practice: 学习助手的流式对话页面。先做手写版（Go 输出 SSE，前端自己读流），再做 useChat 版（Go 实现流协议），对比两者。
+
+  - id: fe-agent-ui
+    title: Agent 界面
+    weeks: 2–3 周
+    goal: 把 Agent 的工作过程展示给人看，并让人能在关键处介入。
+    topics:
+      - name: 工具调用过程展示：工具 part 的状态机
+        status: planned
+        links:
+          - label: AI SDK · Chatbot Tool Usage
+            url: https://ai-sdk.dev/docs/ai-sdk-ui/chatbot-tool-usage
+      - name: 人工确认：请求审批、同意、拒绝
+        status: planned
+      - name: 推理、计划、任务与引用来源的展示
+        status: planned
+        links:
+          - label: shadcn/ui · AI Elements
+            url: https://ui.shadcn.com/docs/ai-elements
+      - name: 长任务：断线续传、消息持久化、取消
+        status: planned
+      - name: AI 界面的测试与可访问性
+        status: planned
+      - name: 协议视野：AG-UI 与 assistant-ui
+        status: planned
+        optional: true
+        links:
+          - label: AG-UI 文档
+            url: https://docs.ag-ui.com/introduction
+          - label: assistant-ui 文档
+            url: https://www.assistant-ui.com/docs
+    practice: 学习助手的 Agent 界面：工具调用时间线、写入前的人工确认、长任务的进度与取消。
+
+  # ---------- 质量与本站 ----------
+  - id: fe-next
+    title: Next.js、Server Components 与拆解本站
+    weeks: 3–4 周
+    goal: 理解服务端组件与客户端组件的边界、各种渲染方式的取舍，能读懂并改造这个网站。
+    topics:
+      - name: App Router：文件约定、布局与导航
         status: planned
         resources: [nextjs-learn]
-      - name: SSR / SSG / 静态导出
+      - name: Server Components 与 Client Components 的边界
         status: planned
-        resources: [nextjs-learn]
+        resources: [fullstackopen]
+      - name: 渲染与缓存模式：静态导出、预渲染、流式
+        status: planned
+        links:
+          - label: Next.js 文档 · Single-Page Applications
+            url: https://nextjs.org/docs/app/guides/single-page-applications
+      - name: 静态导出的限制
+        status: planned
+        links:
+          - label: Next.js 文档 · Static Exports
+            url: https://nextjs.org/docs/app/guides/static-exports
       - name: 部署：静态托管、CDN、环境变量与域名
         status: planned
-      - name: 拆解本站：数据从哪里来、页面如何生成
+      - name: 拆解本站：Markdown 与 YAML 如何变成页面
         status: planned
-    practice: 读懂本站代码（从仓库 docs/architecture.md 开始），独立给它加一个小功能并上线。
+    practice: 读懂本站代码（从仓库 docs/architecture.md 开始），独立给它加一个功能并上线。
 
   - id: fe-quality
-    title: 质量与进阶
+    title: 质量：测试、可访问性、性能与安全
+    weeks: 3–4 周
     goal: 让应用快、稳、安全、人人可用。
     topics:
-      - name: 测试：Vitest 单元测试与 Playwright 端到端测试
+      - name: 测试分层：单元、组件、Playwright 端到端
         status: planned
-      - name: 可访问性进阶
+        links:
+          - label: Playwright 文档
+            url: https://playwright.dev/docs/intro
+      - name: 可访问性进阶：焦点管理、ARIA、对比度
         status: planned
-        resources: [mdn-learn]
-      - name: 性能与 Core Web Vitals
+        links:
+          - label: web.dev · Learn Accessibility
+            url: https://web.developers.google.cn/learn/accessibility
+      - name: 性能与 Core Web Vitals：LCP、INP、CLS
         status: planned
-        resources: [web-dev-learn]
+        links:
+          - label: web.dev · Web Vitals
+            url: https://web.developers.google.cn/articles/vitals?hl=zh-cn
+          - label: web.dev · Learn Performance
+            url: https://web.developers.google.cn/learn/performance
       - name: Web 安全：XSS、CSRF、CSP
         status: planned
-        resources: [mdn-learn]
-      - name: AI 辅助编码：提示、Agent 与 MCP
+        links:
+          - label: MDN · Web 安全
+            url: https://developer.mozilla.org/zh-CN/docs/Web/Security
+      - name: CI：lint、类型检查、测试、构建
         status: planned
-    practice: 给全栈应用补齐端到端测试，并接入 CI。
+        links:
+          - label: GitHub Actions 中文文档
+            url: https://docs.github.com/zh/actions
+    practice: 给学习助手补端到端测试并接入 CI；做一次性能与可访问性体检，记录修复前后的数字。

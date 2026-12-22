@@ -2,13 +2,15 @@
 @plugin "@tailwindcss/typography";
 
 /*
- * 设计语言：精致极简，明暗双主题。参考 innei.in、cali.so、antfu.me 这一类开发者个人站的共同语法：
- * 居中窄栏、现代无衬线字体、极克制的中性色加一个强调色、发丝线分区、圆润的小卡片、细腻的动效。
+ * 设计语言：站主选定的两个开源个人站的形式与交互——
+ *   v4.brittanychiang.com（github.com/bchiang7/v4，MIT）与 hamishw.com（github.com/HamishMW/portfolio，MIT）。
+ * 共同的语法：深色宽画布、整屏大字首屏、带编号的分区、固定在屏幕两侧的竖排元素、
+ * 滚动到哪里哪里才浮现、等宽字体的强调色小标注、直角小圆角。
  *
- * - 颜色全部走 CSS 变量，亮色定义在 :root，暗色定义在 .dark；组件里只用语义类名
- *   （bg-base、bg-surface、text-fg、text-muted、border-line、text-accent-text 等），不写死颜色值。
+ * - 颜色全部走 CSS 变量，亮色定义在 :root，暗色定义在 .dark；组件里只用语义类名，不写死颜色值。
  * - 主题跟随系统，可手动切换：<html> 上的 dark 类由 layout.tsx 里的内联脚本在首次绘制前设置。
  * - 字体：Geist 与 Geist Mono（npm 包自托管，构建期无需访问境外网络）；中文回落到系统字体。
+ * - 进入动效只在脚本可用时启用（<html> 上的 js 类由同一段内联脚本加上），打印与"减少动态效果"时全部关闭。
  */
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -17,13 +19,14 @@
   --color-surface: var(--surface); /* 卡片、浮层 */
   --color-surface-2: var(--surface-2); /* 悬停行、代码块、标签底 */
   --color-line: var(--line); /* 发丝线 */
-  --color-line-strong: var(--line-strong); /* 描边、点线、进度轨道 */
+  --color-line-strong: var(--line-strong); /* 描边、进度轨道 */
   --color-fg: var(--fg); /* 标题与正文 */
   --color-fg-2: var(--fg-2); /* 次级正文 */
   --color-muted: var(--muted); /* 说明文字 */
   --color-subtle: var(--subtle); /* 元信息：日期、计数（对比度 ≥ 4.5:1） */
   --color-accent: var(--accent); /* 强调色：图形与标记（进度"已学"、当前项、焦点环） */
   --color-accent-text: var(--accent-text); /* 强调色的文字版本，对比度更高 */
+  --color-accent-tint: var(--accent-tint); /* 强调色的淡底 */
   --color-warm: var(--warm); /* 第二色：只用于"进行中" */
   --color-ok: var(--ok);
   --color-bad: var(--bad);
@@ -36,7 +39,8 @@
     "Geist Mono Variable", ui-monospace, SFMono-Regular, Menlo, Consolas, "PingFang SC",
     "Microsoft YaHei", monospace;
 
-  --ease-swift: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-swift: cubic-bezier(0.645, 0.045, 0.355, 1);
+  --ease-settle: cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 :root {
@@ -52,11 +56,13 @@
   --subtle: #72727a;
   --accent: #0d9488;
   --accent-text: #0f766e;
+  --accent-tint: rgb(13 148 136 / 0.1);
+  --on-accent: #04110f; /* 实心强调色按钮上的文字 */
   --warm: #d97706;
   --ok: #16a34a;
   --bad: #dc2626;
   --plate: #ffffff; /* 文章配图多为白底截图，透明图也垫白 */
-  --glow: rgb(13 148 136 / 0.1);
+  --shadow: rgb(24 24 27 / 0.18);
 }
 
 .dark {
@@ -72,17 +78,20 @@
   --subtle: #7f7f88;
   --accent: #12a594;
   --accent-text: #2dd4bf;
+  --accent-tint: rgb(45 212 191 / 0.1);
+  --on-accent: #04110f;
   --warm: #d6850b;
   --ok: #22c55e;
   --bad: #f87171;
   --plate: #ffffff;
-  --glow: rgb(45 212 191 / 0.09);
+  --shadow: rgb(0 0 0 / 0.7);
 }
 
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
-  scroll-padding-top: 5rem;
+  scroll-padding-top: 6rem;
+  scroll-behavior: smooth;
 }
 
 body {
@@ -91,6 +100,7 @@ body {
   font-family: var(--font-sans);
   /* 中西文之间自动留出间距（支持的浏览器生效，其余保持原样） */
   text-autospace: normal;
+  overflow-x: clip;
 }
 
 /* 代码里不加自动间距，否则等宽对齐会被打乱 */
@@ -101,126 +111,1061 @@ kbd {
 }
 
 ::selection {
-  background: color-mix(in srgb, var(--accent) 24%, transparent);
+  background: color-mix(in srgb, var(--accent) 30%, transparent);
 }
 
-/* 放进 base 层：这样个别输入框可以用工具类（outline-none）改用自己的焦点样式 */
+/* 放进 base 层：这样个别元素可以用工具类（outline-none）改用自己的焦点样式 */
 @layer base {
   :focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-    border-radius: 4px;
+    outline: 2px dashed var(--accent-text);
+    outline-offset: 3px;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
   }
 }
 
-/* ---------- 布局与排版工具类 ---------- */
+/* ---------- 布局 ---------- */
 
-/* 页面主栏：全站同一个宽度，左右各一条发丝线（窄屏上贴边，不画线） */
-@utility frame {
+/* 页面两侧的留白：宽屏上给固定侧栏让出位置 */
+@utility shell {
   width: 100%;
-  max-width: 47rem;
+  max-width: 100rem;
   margin-inline: auto;
+  padding-inline: 1.5rem;
+  @media (min-width: 30rem) {
+    padding-inline: 3rem;
+  }
   @media (min-width: 48rem) {
-    border-inline: 1px solid var(--line);
+    padding-inline: 6.25rem;
+  }
+  @media (min-width: 67.5rem) {
+    padding-inline: 9.375rem;
   }
 }
 
-/* 主栏里的一个横向分区：左右内边距统一，分区之间用发丝线隔开 */
-@utility band {
-  padding-inline: 1.25rem;
-  @media (min-width: 40rem) {
-    padding-inline: 2rem;
+/* 内容栏：全站同一个宽度 */
+@utility wrap {
+  width: 100%;
+  max-width: 65rem;
+  margin-inline: auto;
+}
+
+/* 一个分区的上下留白 */
+@utility sect {
+  padding-block: 3.75rem;
+  @media (min-width: 30rem) {
+    padding-block: 5rem;
+  }
+  @media (min-width: 48rem) {
+    padding-block: 6.25rem;
   }
 }
+
+/* 内页顶部：让开固定页眉 */
+@utility page-top {
+  padding-top: 7.5rem;
+  @media (min-width: 48rem) {
+    padding-top: 11rem;
+  }
+}
+
+/* ---------- 文字 ---------- */
 
 /* 等宽小标注：编号、日期、计数 */
 @utility meta {
   font-family: var(--font-mono);
-  font-size: 0.75rem;
-  line-height: 1rem;
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
   color: var(--subtle);
   font-variant-numeric: tabular-nums;
 }
 
-/* 正文内的文字链接：细下划线，悬停变强调色 */
-@utility u-link {
-  text-decoration-line: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.3em;
-  text-decoration-color: var(--line-strong);
-  transition:
-    text-decoration-color 200ms,
-    color 200ms;
-  &:hover {
-    color: var(--accent-text);
-    text-decoration-color: var(--accent);
+/* 等宽的强调色小标：眉题、分区里的类别 */
+@utility eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--accent-text);
+  @media (min-width: 48rem) {
+    font-size: 0.875rem;
   }
 }
 
-/* 卡片 */
-@utility card {
-  border: 1px solid var(--line);
-  border-radius: 0.875rem;
-  background: var(--surface);
-  transition:
-    border-color 200ms,
-    box-shadow 200ms,
-    transform 200ms;
+/* 大标题：首屏与页面标题 */
+@utility big-heading {
+  font-size: clamp(2.5rem, 8vw, 5rem);
+  font-weight: 650;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
 }
 
-/* 标题行与日期之间的点线（参考 cali.so 的列表） */
-@utility leader {
-  flex: 1 1 0%;
-  min-width: 1rem;
-  transform: translateY(-0.28em);
-  border-bottom: 1px dotted var(--line-strong);
+@utility medium-heading {
+  font-size: clamp(2.25rem, 6.4vw, 3.75rem);
+  font-weight: 650;
+  line-height: 1.12;
+  letter-spacing: -0.025em;
 }
 
-/* 大号镂空年份，垫在列表后面（参考 antfu.me 的文章列表） */
-@utility outline-year {
-  color: transparent;
-  -webkit-text-stroke: 1px var(--line);
-  font-weight: 700;
+/* 文字链接：强调色，悬停时下划线从左向右长出来（换行的链接也成立） */
+@utility link {
+  color: var(--accent-text);
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 0 1px;
+  transition: background-size 0.25s var(--ease-swift);
+  &:hover,
+  &:focus-visible {
+    background-size: 100% 1px;
+  }
+}
+
+/* 带编号的分区标题："01. 标题 ————"。编号写在 data-n 上；横线在标题浮现时从左向右画出来 */
+.num-heading {
+  display: flex;
+  align-items: center;
+  margin: 0 0 2.5rem;
+  font-size: clamp(1.625rem, 5vw, 2rem);
+  font-weight: 650;
+  line-height: 1.1;
   letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+.num-heading::before {
+  content: attr(data-n) ".";
+  margin-right: 0.75rem;
+  font-family: var(--font-mono);
+  font-size: clamp(1rem, 3vw, 1.25rem);
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--accent-text);
+}
+.num-heading:not([data-n])::before {
+  content: none;
+}
+.num-heading::after {
+  content: "";
+  flex: 0 1 18.75rem;
+  height: 1px;
+  margin-left: 1.25rem;
+  background: var(--line-strong);
+  transform-origin: left;
+  transition: transform 0.8s var(--ease-settle) 0.45s;
+}
+.js [data-reveal]:not([data-shown]) .num-heading::after {
+  transform: scaleX(0);
+}
+
+/* 带小三角的列表 */
+.fancy-list {
+  list-style: none;
+  padding: 0;
+}
+.fancy-list > li {
+  position: relative;
+  padding-left: 1.75rem;
+}
+.fancy-list > li::before {
+  content: "▹";
+  position: absolute;
+  left: 0;
+  color: var(--accent-text);
+}
+
+/* ---------- 按钮 ---------- */
+
+/* 描边按钮：悬停时向左上抬起，右下露出一块错位的实心阴影 */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 1.1rem 1.6rem;
+  border: 1px solid var(--accent-text);
+  border-radius: 4px;
+  color: var(--accent-text);
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
   line-height: 1;
+  white-space: nowrap;
+  transition:
+    transform 0.25s var(--ease-swift),
+    box-shadow 0.25s var(--ease-swift);
+}
+.btn:hover,
+.btn:focus-visible {
+  outline: none;
+  box-shadow: 4px 4px 0 0 var(--accent-text);
+  transform: translate(-5px, -5px);
+}
+.btn-sm {
+  padding: 0.7rem 1rem;
+  font-size: 0.8125rem;
+}
+.btn-sm:hover,
+.btn-sm:focus-visible {
+  box-shadow: 3px 3px 0 0 var(--accent-text);
+  transform: translate(-4px, -4px);
+}
+
+/* 实心按钮：右下角切掉一个小角，悬停时箭头向右滑 */
+.btn-solid {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  height: 3.25rem;
+  padding: 0 1.5rem;
+  background: var(--accent-text);
+  color: var(--on-accent);
+  font-size: 1rem;
+  font-weight: 550;
+  line-height: 1;
+  white-space: nowrap;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0 100%);
+  transition: filter 0.3s var(--ease-settle);
+}
+:root:not(.dark) .btn-solid {
+  background: var(--accent);
+}
+.btn-solid svg {
+  transition: transform 0.3s var(--ease-settle);
+}
+.btn-solid:hover,
+.btn-solid:focus-visible {
+  filter: brightness(1.12);
+}
+.btn-solid:hover svg,
+.btn-solid:focus-visible svg {
+  transform: translateX(4px);
+}
+
+/* ---------- 卡片 ---------- */
+
+/* 悬停上浮的卡片（外层负责浮现动效，内层负责悬停，两者的过渡互不干扰） */
+.tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 2rem 1.75rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  box-shadow: 0 10px 30px -15px var(--shadow);
+  transition:
+    transform 0.25s var(--ease-swift),
+    box-shadow 0.25s var(--ease-swift),
+    border-color 0.25s var(--ease-swift);
+}
+.tile:hover,
+.tile:focus-within {
+  transform: translateY(-7px);
+  box-shadow: 0 20px 30px -15px var(--shadow);
+  border-color: var(--line-strong);
+}
+.tile:hover .tile-title,
+.tile:focus-within .tile-title {
+  color: var(--accent-text);
+}
+.tile-title {
+  transition: color 0.25s var(--ease-swift);
+}
+/* 让整张卡片都可以点：标题链接的点击区域铺满卡片，卡片内其它链接提到它上面 */
+.tile-title a::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.tile a:not(.tile-title a) {
+  position: relative;
+  z-index: 1;
+}
+
+/* 行列表：悬停时整行垫一层底色 */
+@utility row {
+  transition: background-color 0.25s var(--ease-swift);
+  &:hover,
+  &:focus-within {
+    background: var(--surface);
+  }
+}
+
+/* ---------- 页眉 ---------- */
+
+.site-header {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 4.5rem;
+  padding-inline: 1.5rem;
+  transition:
+    height 0.25s var(--ease-swift),
+    transform 0.25s var(--ease-swift),
+    background-color 0.25s var(--ease-swift),
+    box-shadow 0.25s var(--ease-swift);
+}
+@media (min-width: 48rem) {
+  .site-header {
+    height: 6.25rem;
+    padding-inline: 2.5rem;
+  }
+}
+@media (min-width: 67.5rem) {
+  .site-header {
+    padding-inline: 3.125rem;
+  }
+}
+/* 离开页面顶部后：变矮、垫上半透明底色与阴影 */
+.site-header[data-scrolled] {
+  height: 4.375rem;
+  background: color-mix(in srgb, var(--base) 85%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 10px 30px -10px var(--shadow);
+}
+/* 向下滚动时收起，向上滚动时再出现 */
+.site-header[data-scrolled][data-dir="down"]:not([data-menu]) {
+  transform: translateY(-4.375rem);
+  box-shadow: none;
+}
+/* 抽屉菜单打开时，页眉要压在抽屉之上，且不能有背景模糊（否则会成为抽屉的定位容器） */
+.site-header[data-menu] {
+  z-index: 60;
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: none;
+}
+
+/* 导航链接：等宽小字，前面带强调色编号 */
+.nav-link {
+  display: inline-block;
+  padding: 0.625rem;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  color: var(--fg-2);
+  transition: color 0.25s var(--ease-swift);
+}
+.nav-link::before {
+  content: attr(data-n) ".";
+  margin-right: 0.3125rem;
+  font-size: 0.75rem;
+  color: var(--accent-text);
+}
+.nav-link:hover,
+.nav-link:focus-visible,
+.nav-link[aria-current="page"] {
+  color: var(--accent-text);
+}
+
+.icon-btn {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 4px;
+  color: var(--fg-2);
+  transition:
+    color 0.25s var(--ease-swift),
+    transform 0.25s var(--ease-swift);
+}
+.icon-btn:hover,
+.icon-btn:focus-visible {
+  color: var(--accent-text);
+  transform: translateY(-3px);
+}
+
+/* 汉堡按钮：三条线变成叉 */
+.hamburger {
+  position: relative;
+  z-index: 52;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin-right: -0.5rem;
+  color: var(--accent-text);
+}
+.hamburger-box {
+  position: relative;
+  display: inline-block;
+  width: 1.875rem;
+  height: 1.5rem;
+}
+.hamburger-inner,
+.hamburger-inner::before,
+.hamburger-inner::after {
+  position: absolute;
+  right: 0;
+  height: 2px;
+  border-radius: 4px;
+  background: currentColor;
+}
+.hamburger-inner {
+  top: 50%;
+  width: 1.875rem;
+  transition: transform 0.22s cubic-bezier(0.55, 0.055, 0.675, 0.19);
+}
+.hamburger-inner::before,
+.hamburger-inner::after {
+  content: "";
+}
+.hamburger-inner::before {
+  top: -0.625rem;
+  width: 120%;
+  transition:
+    top 0.1s ease-in 0.25s,
+    opacity 0.1s ease-in;
+}
+.hamburger-inner::after {
+  bottom: -0.625rem;
+  width: 80%;
+  transition:
+    bottom 0.1s ease-in 0.25s,
+    transform 0.22s cubic-bezier(0.55, 0.055, 0.675, 0.19);
+}
+@media (min-width: 48rem) {
+  .hamburger,
+  .drawer {
+    display: none;
+  }
+}
+[aria-expanded="true"] .hamburger-inner {
+  transform: rotate(225deg);
+  transition: transform 0.22s cubic-bezier(0.215, 0.61, 0.355, 1) 0.12s;
+}
+[aria-expanded="true"] .hamburger-inner::before {
+  top: 0;
+  width: 100%;
+  opacity: 0;
+  transition:
+    top 0.1s ease-out,
+    opacity 0.1s ease-out 0.12s;
+}
+[aria-expanded="true"] .hamburger-inner::after {
+  bottom: 0;
+  width: 100%;
+  transform: rotate(-90deg);
+  transition:
+    bottom 0.1s ease-out,
+    transform 0.22s cubic-bezier(0.215, 0.61, 0.355, 1) 0.12s;
+}
+
+/* 抽屉菜单（窄屏）：从右侧滑入，页面其余部分变模糊 */
+.drawer {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  z-index: 51;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: min(75vw, 25rem);
+  padding: 3rem 0.75rem;
+  background: var(--surface);
+  box-shadow: -10px 0 30px -15px var(--shadow);
+  transform: translateX(100%);
+  visibility: hidden;
+  transition:
+    transform 0.25s var(--ease-swift),
+    visibility 0.25s;
+  overflow-y: auto;
+}
+.drawer[data-open] {
+  transform: none;
+  visibility: visible;
+}
+.drawer-link {
+  display: block;
+  padding: 0.5rem 1.25rem 1rem;
+  font-family: var(--font-mono);
+  font-size: clamp(0.9375rem, 4vw, 1.125rem);
+  text-align: center;
+  color: var(--fg);
+  transition: color 0.25s var(--ease-swift);
+}
+.drawer-link::before {
+  content: attr(data-n) ".";
+  display: block;
+  margin-bottom: 0.3125rem;
+  font-size: 0.8125rem;
+  color: var(--accent-text);
+}
+.drawer-link:hover,
+.drawer-link[aria-current="page"] {
+  color: var(--accent-text);
+}
+body[data-menu-open] {
+  overflow: hidden;
+}
+body[data-menu-open] #content {
+  filter: blur(5px) brightness(0.7);
+  pointer-events: none;
   user-select: none;
+  transition: filter 0.25s var(--ease-swift);
+}
+
+/* ---------- 两侧的固定竖栏（宽屏） ---------- */
+
+.rail {
+  position: fixed;
+  bottom: 0;
+  z-index: 10;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  width: 2.5rem;
+  color: var(--muted);
+}
+@media (min-width: 48rem) {
+  .rail {
+    display: flex;
+  }
+}
+.rail::after {
+  content: "";
+  width: 1px;
+  height: 5.625rem;
+  background: var(--line-strong);
+}
+.rail-left {
+  left: 1.25rem;
+}
+.rail-right {
+  right: 1.25rem;
+}
+@media (min-width: 67.5rem) {
+  .rail-left {
+    left: 2.5rem;
+  }
+  .rail-right {
+    right: 2.5rem;
+  }
+}
+.rail a {
+  display: block;
+  padding: 0.625rem;
+  transition:
+    transform 0.25s var(--ease-swift),
+    color 0.25s var(--ease-swift);
+}
+.rail a:hover,
+.rail a:focus-visible {
+  color: var(--accent-text);
+  transform: translateY(-3px);
+}
+.rail > :last-child {
+  margin-bottom: 1.25rem;
+}
+.rail-text {
+  writing-mode: vertical-rl;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1.125rem;
+  letter-spacing: 0.12em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- 竖排标签面板（学习计划的阶段） ---------- */
+
+.tabs {
+  display: flex;
+}
+.tablist {
+  position: relative;
+  z-index: 3;
+  flex-shrink: 0;
+  width: max-content;
+}
+.tab {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 2.625rem;
+  padding: 0 1.25rem 2px;
+  border-left: 2px solid var(--line-strong);
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  white-space: nowrap;
+  text-align: left;
+  color: var(--muted);
+  transition:
+    color 0.25s var(--ease-swift),
+    background-color 0.25s var(--ease-swift);
+}
+.tab:hover,
+.tab:focus-visible {
+  background: var(--surface);
+  color: var(--accent-text);
+}
+.tab[aria-selected="true"] {
+  color: var(--accent-text);
+}
+.tab-highlight {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 10;
+  width: 2px;
+  height: 2.625rem;
+  border-radius: 4px;
+  background: var(--accent-text);
+  transform: translateY(calc(var(--at) * 2.625rem));
+  transition: transform 0.25s var(--ease-swift) 0.1s;
+}
+.tabpanel {
+  flex: 1;
+  min-width: 0;
+  padding: 0.5rem 0 0 2rem;
+}
+@media (min-width: 48rem) {
+  .tabpanel {
+    padding-left: 3rem;
+  }
+}
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+.tabpanel[data-fresh] {
+  animation: panel-in 0.3s var(--ease-swift) 0.1s both;
+}
+/* 窄屏：标签横排，可左右滑动，指示条在下方 */
+@media (max-width: 37.5rem) {
+  .tabs {
+    display: block;
+  }
+  .tablist {
+    display: flex;
+    width: auto;
+    margin-bottom: 1.75rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tablist::-webkit-scrollbar {
+    display: none;
+  }
+  .tab {
+    flex: 0 0 7.5rem;
+    justify-content: center;
+    width: 7.5rem;
+    padding: 0 0.5rem;
+    border-left: 0;
+    border-bottom: 2px solid var(--line-strong);
+    text-align: center;
+  }
+  .tab-highlight {
+    top: auto;
+    bottom: 0;
+    width: 7.5rem;
+    height: 2px;
+    transform: translateX(calc(var(--at) * 7.5rem));
+  }
+  .tabpanel {
+    padding: 0;
+  }
+}
+
+/* ---------- 精选项目：图与文字交错、互相压住一部分 ---------- */
+
+.featured {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  align-items: center;
+  gap: 0.625rem;
+}
+.featured-body {
+  position: relative;
+  z-index: 2;
+  grid-column: 7 / -1;
+  grid-row: 1 / -1;
+  text-align: right;
+}
+.featured-art {
+  position: relative;
+  z-index: 1;
+  grid-column: 1 / 8;
+  grid-row: 1 / -1;
+}
+.featured[data-flip] .featured-body {
+  grid-column: 1 / 7;
+  text-align: left;
+}
+.featured[data-flip] .featured-art {
+  grid-column: 6 / -1;
+}
+.featured-desc {
+  position: relative;
+  padding: 1.5rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  box-shadow: 0 10px 30px -15px var(--shadow);
+  color: var(--fg-2);
+  font-size: 1.0625rem;
+  line-height: 1.7;
+  transition: box-shadow 0.25s var(--ease-swift);
+}
+.featured:hover .featured-desc {
+  box-shadow: 0 20px 30px -15px var(--shadow);
+}
+.featured-tech {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.25rem 1.25rem;
+  margin: 1.5rem 0 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+.featured-links {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.25rem;
+  margin-right: -0.625rem;
+  color: var(--fg-2);
+}
+.featured[data-flip] .featured-tech,
+.featured[data-flip] .featured-links {
+  justify-content: flex-start;
+}
+.featured[data-flip] .featured-links {
+  margin-right: 0;
+  margin-left: -0.625rem;
+}
+
+/* 项目的图版：线稿示意图垫一层强调色，悬停时色罩褪去、线稿变亮 */
+.plate {
+  position: relative;
+  display: block;
+  aspect-ratio: 580 / 362;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--accent-text);
+  box-shadow: 0 10px 30px -15px var(--shadow);
+}
+.plate::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--accent) 26%, transparent);
+  transition: opacity 0.25s var(--ease-swift);
+}
+.plate svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.72;
+  transition:
+    opacity 0.25s var(--ease-swift),
+    transform 0.6s var(--ease-settle);
+}
+.featured:hover .plate::after,
+.plate:focus-visible::after {
+  opacity: 0;
+}
+.featured:hover .plate svg,
+.plate:focus-visible svg {
+  opacity: 1;
+  transform: scale(1.02);
+}
+@media (max-width: 48rem) {
+  .featured-body,
+  .featured[data-flip] .featured-body {
+    grid-column: 1 / -1;
+    padding: 2.25rem 1.5rem 1.5rem;
+    text-align: left;
+  }
+  .featured-art,
+  .featured[data-flip] .featured-art {
+    grid-column: 1 / -1;
+    height: 100%;
+  }
+  /* 窄屏上图版退到文字后面：只留一层淡淡的线稿，不和文字抢 */
+  .plate {
+    height: 100%;
+    aspect-ratio: auto;
+  }
+  .plate::after {
+    opacity: 0.3;
+  }
+  .plate svg,
+  .featured:hover .plate svg {
+    opacity: 0.1;
+    transform: none;
+  }
+  .featured-desc {
+    padding: 1.25rem 0 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+  .featured:hover .featured-desc {
+    box-shadow: none;
+  }
+  .featured-tech,
+  .featured-links {
+    justify-content: flex-start;
+  }
+  .featured-links {
+    margin-right: 0;
+    margin-left: -0.625rem;
+  }
+}
+
+/* ---------- 头像相框：强调色罩住的灰度头像，悬停恢复原色，后面的描边框错开 ---------- */
+
+.portrait {
+  position: relative;
+  display: block;
+  width: 100%;
+  max-width: 18.75rem;
+  border-radius: 6px;
+  background: var(--accent);
+  transition: transform 0.25s var(--ease-swift);
+}
+.portrait img {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 6px;
+  mix-blend-mode: multiply;
+  filter: grayscale(100%) contrast(1.1) brightness(0.95);
+  transition: filter 0.25s var(--ease-swift);
+}
+.portrait::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border: 2px solid var(--accent-text);
+  border-radius: 6px;
+  transform: translate(0.875rem, 0.875rem);
+  transition: transform 0.25s var(--ease-swift);
+}
+.portrait:hover,
+.portrait:focus-visible {
+  transform: translate(-4px, -4px);
+}
+.portrait:hover::after,
+.portrait:focus-visible::after {
+  transform: translate(1.375rem, 1.375rem);
+}
+.portrait:hover img,
+.portrait:focus-visible img {
+  mix-blend-mode: normal;
+  filter: none;
+}
+
+/* ---------- 首屏 ---------- */
+
+/* 起伏球体：盖住首屏并向下延伸三成，底部渐隐 */
+.sphere {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 0;
+  width: 100%;
+  height: 130vh;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 3s var(--ease-settle);
+  /* 顶部压暗一些（导航压在上面要看得清），底部渐隐到页面底色 */
+  -webkit-mask-image: linear-gradient(to bottom, rgb(0 0 0 / 0.3), #000 20%, #000 62%, transparent 96%);
+  mask-image: linear-gradient(to bottom, rgb(0 0 0 / 0.3), #000 20%, #000 62%, transparent 96%);
+}
+.sphere[data-ready] {
+  opacity: 1;
+}
+/* 亮色下球体本身接近白色，压低一点不透明度让它退到文字后面 */
+:root:not(.dark) .sphere[data-ready] {
+  opacity: 0.75;
+}
+/* 窄屏上球体就在文字正后方，再压暗一些 */
+@media (max-width: 47.99rem) {
+  .sphere[data-ready],
+  :root:not(.dark) .sphere[data-ready] {
+    opacity: 0.5;
+  }
+}
+
+/* 轮换词：一块强调色从左盖上、再向右揭开，字在色块盖住时出现 */
+@keyframes word-in {
+  0%,
+  50% {
+    color: transparent;
+  }
+  60%,
+  100% {
+    color: inherit;
+  }
+}
+@keyframes word-wipe {
+  0% {
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+  50% {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+  51% {
+    transform: scaleX(1);
+    transform-origin: right;
+  }
+  100% {
+    transform: scaleX(0);
+    transform-origin: right;
+  }
+}
+.wipe-box {
+  position: relative;
+  display: inline-grid;
+  isolation: isolate;
+}
+.wipe-box > span {
+  grid-area: 1 / 1;
+  white-space: nowrap;
+}
+@keyframes word-out {
+  0%,
+  50% {
+    opacity: 1;
+  }
+  50.1%,
+  100% {
+    opacity: 0;
+  }
+}
+.wipe-old {
+  opacity: 0;
+}
+.js .wipe-old {
+  animation: word-out 1.5s var(--ease-settle) var(--delay, 0ms) both;
+}
+.js .wipe-new {
+  animation: word-in 1.5s var(--ease-settle) var(--delay, 0ms) both;
+}
+.js .wipe-box::after {
+  content: "";
+  position: absolute;
+  inset: 0.1em -0.04em 0.04em 0;
+  z-index: 1;
+  background: var(--accent-text);
+  transform: scaleX(0);
+  animation: word-wipe 1.5s var(--ease-settle) var(--delay, 0ms) both;
+}
+
+/* 滚动提示：一个鼠标轮廓，里面的小点反复下落 */
+@keyframes scroll-dot {
+  0% {
+    transform: translate(-50%, 0);
+    opacity: 0;
+  }
+  20% {
+    transform: translate(-50%, 0);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, 8px);
+    opacity: 0;
+  }
+}
+.scroll-hint {
+  position: absolute;
+  bottom: 2.75rem;
+  left: 50%;
+  width: 1.625rem;
+  height: 2.375rem;
+  margin-left: -0.8125rem;
+  border: 2px solid color-mix(in srgb, var(--fg) 40%, transparent);
+  border-radius: 1.25rem;
+  transition: opacity 0.6s ease;
+}
+.scroll-hint::before {
+  content: "";
+  position: absolute;
+  top: 0.4375rem;
+  left: 50%;
+  width: 2px;
+  height: 0.4375rem;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--fg) 40%, transparent);
+  animation: scroll-dot 2s ease infinite;
+}
+.scroll-hint[data-hidden] {
+  opacity: 0;
+  pointer-events: none;
+}
+@media (max-height: 40rem) {
+  .scroll-hint {
+    display: none;
+  }
 }
 
 /* ---------- 动效 ---------- */
 
-/* 进入：轻微上浮、由模糊到清晰。子元素用 --i 错开时间 */
-@keyframes rise {
+/* 载入时的错落进场：导航自上而下落入，首屏文字自下而上浮起。--i 是次序，--t 是起始时刻 */
+@keyframes fade-up {
   from {
     opacity: 0;
-    transform: translateY(0.5rem);
-    filter: blur(4px);
+    transform: translateY(20px);
   }
 }
-.rise {
-  animation: rise 600ms var(--ease-swift) both;
-  animation-delay: calc(var(--i, 0) * 70ms);
+@keyframes fade-down {
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+.js .fade-up {
+  animation: fade-up 0.4s var(--ease-swift) calc(var(--t, 0ms) + var(--i, 0) * 100ms) both;
+}
+.js .fade-down {
+  animation: fade-down 0.4s var(--ease-swift) calc(var(--t, 0ms) + var(--i, 0) * 100ms) both;
+}
+.js .fade-in {
+  animation: fade 0.6s var(--ease-swift) var(--t, 0ms) both;
 }
 
-/* 招手 */
-@keyframes wave {
-  0%,
-  60%,
-  100% {
-    transform: rotate(0deg);
-  }
-  10%,
-  30% {
-    transform: rotate(16deg);
-  }
-  20%,
-  40% {
-    transform: rotate(-8deg);
-  }
+/* 滚动浮现：进入视口后自下而上浮起（由 RevealObserver 给元素加上 data-shown）。
+   带 data-reveal 的元素自己不要再有别的过渡，悬停效果放在它的子元素上。 */
+[data-reveal] {
+  transition:
+    opacity 0.5s var(--ease-swift) var(--d, 0.15s),
+    transform 0.5s var(--ease-swift) var(--d, 0.15s);
 }
-.wave {
-  display: inline-block;
-  transform-origin: 70% 70%;
-  animation: wave 2.4s ease-in-out 600ms 1;
+.js [data-reveal]:not([data-shown]) {
+  opacity: 0;
+  transform: translateY(20px);
+}
+
+/* 解码文字：脚本可用时先藏起原文，等组件开始逐字解出 */
+.js .decoder:not([data-run]) .decoder-out {
+  visibility: hidden;
+}
+.decoder-glyph {
+  opacity: 0.7;
+  font-weight: 400;
 }
 
 /* 状态点的呼吸 */
@@ -260,17 +1205,48 @@ kbd {
   mix-blend-mode: normal;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .rise,
-  .wave,
-  .ping-soft {
+@media print, (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .js .fade-up,
+  .js .fade-down,
+  .js .fade-in,
+  .js .wipe-old,
+  .js .wipe-new,
+  .ping-soft,
+  .tabpanel[data-fresh],
+  .scroll-hint::before {
     animation: none;
+  }
+  .js .wipe-box::after {
+    content: none;
+  }
+  .js [data-reveal],
+  .js [data-reveal]:not([data-shown]) {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .js [data-reveal]:not([data-shown]) .num-heading::after {
+    transform: none;
+  }
+  .site-header,
+  .site-header[data-scrolled][data-dir="down"]:not([data-menu]) {
+    transform: none;
+    transition: none;
   }
   .read-progress {
     display: none;
   }
-  * {
-    scroll-behavior: auto !important;
+}
+
+@media print {
+  .site-header,
+  .rail,
+  .sphere,
+  .scroll-hint {
+    display: none;
   }
 }
 
@@ -279,49 +1255,48 @@ kbd {
   --tw-prose-body: var(--fg-2);
   --tw-prose-headings: var(--fg);
   --tw-prose-lead: var(--muted);
-  --tw-prose-links: var(--fg);
+  --tw-prose-links: var(--accent-text);
   --tw-prose-bold: var(--fg);
-  --tw-prose-counters: var(--subtle);
-  --tw-prose-bullets: var(--line-strong);
+  --tw-prose-counters: var(--accent-text);
+  --tw-prose-bullets: var(--accent-text);
   --tw-prose-hr: var(--line);
   --tw-prose-quotes: var(--fg-2);
-  --tw-prose-quote-borders: var(--accent);
+  --tw-prose-quote-borders: var(--accent-text);
   --tw-prose-captions: var(--subtle);
   --tw-prose-code: var(--fg);
   --tw-prose-pre-code: var(--fg);
-  --tw-prose-pre-bg: var(--surface-2);
+  --tw-prose-pre-bg: var(--surface);
   --tw-prose-th-borders: var(--line-strong);
   --tw-prose-td-borders: var(--line);
   max-width: none;
-  font-size: 1rem;
+  font-size: 1.0625rem;
   line-height: 1.85;
   /* 长网址、长行内代码在窄屏上允许断行，避免撑宽页面（代码块不受影响：pre 不换行、横向滚动） */
   overflow-wrap: anywhere;
 }
 .prose :is(h2, h3, h4) {
-  scroll-margin-top: 5rem;
+  scroll-margin-top: 6rem;
   letter-spacing: -0.015em;
-  font-weight: 600;
+  font-weight: 650;
 }
 .prose h2 {
-  margin-top: 2.4em;
-  font-size: 1.4em;
+  margin-top: 2.6em;
+  font-size: 1.5em;
 }
 .prose h3 {
-  font-size: 1.15em;
+  font-size: 1.2em;
 }
 .prose a {
-  text-decoration-thickness: 1px;
-  text-decoration-color: var(--line-strong);
-  text-underline-offset: 0.28em;
+  text-decoration: none;
   font-weight: inherit;
-  transition:
-    text-decoration-color 200ms,
-    color 200ms;
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 0 1px;
+  transition: background-size 0.25s var(--ease-swift);
 }
 .prose a:hover {
-  color: var(--accent-text);
-  text-decoration-color: var(--accent);
+  background-size: 100% 1px;
 }
 .prose blockquote {
   border-inline-start-width: 2px;
@@ -334,14 +1309,14 @@ kbd {
   content: none;
 }
 .prose mark {
-  background: color-mix(in srgb, var(--accent) 22%, transparent);
+  background: color-mix(in srgb, var(--accent) 24%, transparent);
   color: inherit;
   padding: 0 0.15em;
   border-radius: 3px;
 }
 .prose img {
   border: 1px solid var(--line);
-  border-radius: 0.625rem;
+  border-radius: 6px;
   background: var(--plate);
   cursor: zoom-in;
 }
@@ -362,9 +1337,8 @@ kbd {
 }
 .prose :not(pre) > code {
   background: var(--surface-2);
-  border: 1px solid var(--line);
-  border-radius: 0.375rem;
-  padding: 0.1em 0.35em;
+  border-radius: 4px;
+  padding: 0.15em 0.4em;
   font-size: 0.86em;
   font-weight: 500;
 }
@@ -379,13 +1353,13 @@ kbd {
   position: relative;
 }
 .prose pre.shiki {
-  background-color: var(--surface-2) !important;
+  background-color: var(--surface) !important;
   border: 1px solid var(--line);
-  border-radius: 0.75rem;
-  padding: 1em 1.15em;
+  border-radius: 6px;
+  padding: 1.1em 1.25em;
 }
 .prose pre.shiki code {
-  font-size: 0.82em;
+  font-size: 0.8em;
   line-height: 1.7;
 }
 .dark .prose pre.shiki,
@@ -398,7 +1372,7 @@ kbd {
   right: 0.5rem;
   padding: 0.15rem 0.55rem;
   border: 1px solid var(--line-strong);
-  border-radius: 0.375rem;
+  border-radius: 4px;
   background: var(--surface);
   color: var(--muted);
   font-family: var(--font-mono);
@@ -421,8 +1395,8 @@ kbd {
   }
 }
 .code-copy:hover {
-  color: var(--fg);
-  border-color: var(--fg);
+  color: var(--accent-text);
+  border-color: var(--accent-text);
 }
 
 /* 图片放大（PostEnhancer 用原生 dialog 实现） */
@@ -445,11 +1419,63 @@ kbd {
   width: 100%;
   height: 100%;
   object-fit: contain;
-  border-radius: 0.5rem;
+  border-radius: 6px;
 }
 
 /* 站内搜索面板的遮罩 */
 .palette::backdrop {
-  background: rgb(0 0 0 / 0.4);
-  backdrop-filter: blur(4px);
+  background: rgb(0 0 0 / 0.5);
+  backdrop-filter: blur(5px);
+}
+
+/* ---------- 页内导航（文章目录、阶段、分区） ---------- */
+.spy-link {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  padding: 0.5rem 0.75rem 0.5rem 1rem;
+  border-left: 2px solid var(--line-strong);
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: var(--muted);
+  transition:
+    color 0.25s var(--ease-swift),
+    background-color 0.25s var(--ease-swift),
+    border-color 0.25s var(--ease-swift);
+}
+.spy-link:hover,
+.spy-link:focus-visible {
+  background: var(--surface);
+  color: var(--accent-text);
+}
+.spy-link[aria-current] {
+  border-left-color: var(--accent-text);
+  color: var(--accent-text);
+}
+
+/* 筛选用的小开关：等宽小字的描边块，选中时换成强调色 */
+.chip {
+  padding: 0.4rem 0.75rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  line-height: 1.25;
+  color: var(--muted);
+  transition:
+    color 0.25s var(--ease-swift),
+    border-color 0.25s var(--ease-swift),
+    background-color 0.25s var(--ease-swift);
+}
+.chip:hover,
+.chip:focus-visible {
+  border-color: var(--accent-text);
+  color: var(--accent-text);
+}
+.chip[aria-pressed="true"],
+.chip[aria-current="page"] {
+  border-color: var(--accent-text);
+  background: var(--accent-tint);
+  color: var(--accent-text);
 }

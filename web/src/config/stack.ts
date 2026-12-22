@@ -7,3 +7,6 @@ export const STACK: [string, string][] = [
   ["发布", "GitHub Actions 检查 → 增量送达 → 服务器构建 → 健康检查，失败自动回滚"],
   ["运行", "Docker Compose · 腾讯云北京 2C4G · Ubuntu 26.04"],
 ];
+
+// 技术名的短列表（首页"关于本站"里的两栏小列表）。与上面的 STACK 保持一致。
+export const TECH = ["Next.js 16", "React 19", "TypeScript", "Tailwind CSS", "Go 1.27", "PostgreSQL 17", "Caddy", "Docker Compose", "GitHub Actions"];

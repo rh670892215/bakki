@@ -95,7 +95,7 @@ export function CommandPalette() {
         onClick={open}
         aria-label="搜索（快捷键 ⌘K 或 Ctrl+K）"
         title="搜索  ⌘K"
-        className="grid h-8 w-7 shrink-0 place-items-center rounded-full text-muted transition-colors hover:bg-surface-2 hover:text-fg sm:w-8"
+        className="icon-btn text-lg"
       >
         <SearchIcon />
       </button>
@@ -103,7 +103,7 @@ export function CommandPalette() {
       <dialog
         ref={dialog}
         aria-label="站内搜索"
-        className="palette mx-auto mt-[14vh] w-[min(36rem,calc(100vw-1.5rem))] max-w-none overflow-hidden rounded-2xl border border-line bg-surface p-0 text-fg shadow-[0_30px_80px_-20px_rgb(0_0_0/0.45)]"
+        className="palette mx-auto mt-[14vh] w-[min(36rem,calc(100vw-1.5rem))] max-w-none overflow-hidden rounded-md border border-line bg-surface p-0 text-fg shadow-[0_30px_80px_-20px_rgb(0_0_0/0.45)]"
         onClick={(e) => {
           if (e.target === e.currentTarget) e.currentTarget.close(); // 点击遮罩关闭
         }}
@@ -147,11 +147,11 @@ export function CommandPalette() {
                 tabIndex={-1}
                 onClick={() => go(entry)}
                 onPointerMove={() => setActive(i)}
-                className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-[0.9375rem] ${i === active ? "bg-surface-2" : ""}`}
+                className={`flex w-full items-center gap-3 rounded px-3 py-2.5 text-left text-[0.9375rem] ${i === active ? "bg-surface-2 text-accent-text" : ""}`}
               >
                 <span className="min-w-0 flex-1 truncate">{entry.title}</span>
                 {entry.sub && <span className="hidden max-w-[40%] shrink-0 truncate text-sm text-subtle sm:block">{entry.sub}</span>}
-                <span className="shrink-0 rounded-full border border-line px-2 py-0.5 text-[0.6875rem] text-subtle">{entry.kind}</span>
+                <span className="shrink-0 font-mono text-[0.6875rem] text-accent-text">{entry.kind}</span>
               </button>
             </li>
           ))}

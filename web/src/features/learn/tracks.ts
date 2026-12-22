@@ -146,6 +146,7 @@ export function getLearningNow(): { name: string; ref: StageRef }[] {
 
 export type Phase = {
   title: string;
+  short: string; // 标签上用的短名：plan.yaml 里的 short，没写就取标题里"："之前的部分
   weeks: string;
   why: string;
   milestone: string;
@@ -186,6 +187,7 @@ export function getPlan(): Plan {
     });
     return {
       title: String(p.title),
+      short: String(p.short ?? String(p.title).split("：")[0]),
       weeks: String(p.weeks ?? ""),
       why: String(p.why ?? ""),
       milestone: String(p.milestone ?? ""),

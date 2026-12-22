@@ -2,12 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight } from "@/components/icons";
+import { ScrollSpy } from "@/components/scroll-spy";
 import { SectionHead } from "@/components/section-label";
 import { pageMeta } from "@/config/meta";
 import { PostEnhancer } from "@/features/blog/post-enhancer";
 import { getAllPosts, getPost } from "@/features/blog/posts";
 import { getPostRefs } from "@/features/blog/refs";
-import { Toc } from "@/features/blog/toc";
+
+const step = (i: number) => ({ "--i": i, "--t": "150ms" }) as React.CSSProperties;
 
 // 静态导出：所有文章在构建期生成，未知 slug 直接 404
 export const dynamicParams = false;
@@ -45,76 +47,89 @@ export default async function PostPage({ params }: PageProps<"/blog/[slug]">) {
   ];
 
   return (
-    <div>
-      <div className="read-progress fixed inset-x-0 top-0 z-50 h-0.5 bg-accent" aria-hidden />
+    <div className="shell">
+      <div className="read-progress fixed inset-x-0 top-0 z-50 h-0.5 bg-accent-text" aria-hidden />
 
-      <header className="band rise pb-10 pt-8 sm:pt-12">
-        <Link href="/blog" className="group inline-flex items-center gap-1.5 text-sm text-subtle transition-colors hover:text-fg">
-          <ArrowRight className="rotate-180 transition-transform duration-300 ease-swift group-hover:-translate-x-0.5" />
-          博客
-        </Link>
-        <h1 className="mt-6 text-3xl font-semibold leading-tight tracking-tight sm:text-[2.5rem] sm:leading-[1.2]">{post.title}</h1>
-        <p className="meta mt-5 flex flex-wrap gap-x-3 gap-y-1">
-          <time dateTime={post.date}>{post.date}</time>
-          <span>·</span>
-          <span className="font-sans">约 {post.minutes} 分钟</span>
-          {post.tags.map((tag) => (
-            <span key={tag} className="rounded-full border border-line px-2 font-sans">
-              {tag}
-            </span>
-          ))}
-        </p>
-        {post.summary && <p className="mt-5 leading-7 text-muted">{post.summary}</p>}
-      </header>
-
-      <article className="band border-t border-line py-10 sm:py-12">
-        <div id="post-body" className="prose" dangerouslySetInnerHTML={{ __html: post.html }} />
-        <PostEnhancer targetId="post-body" />
-      </article>
-
-      {/* 目录：宽屏时悬浮在主栏右侧的空白里 */}
-      <aside className="fixed left-[calc(50%+25.5rem)] top-28 hidden max-h-[calc(100vh-9rem)] w-52 overflow-y-auto xl:block">
-        <Toc items={post.toc} />
-      </aside>
-
-      {context.length > 0 && (
-        <section className="band border-t border-line py-10">
-          <SectionHead title="这篇笔记的位置" />
-          <ul className="mt-4">
-            {context.map((item) => (
-              <li key={item.key}>
-                <Link href={item.href} className="group -mx-3 flex items-baseline gap-3 rounded-lg px-3 py-2.5 transition-colors hover:bg-surface-2">
-                  <span className="w-16 shrink-0 text-xs text-subtle">{item.kind}</span>
-                  <span className="min-w-0 text-[0.9375rem] transition-colors group-hover:text-accent-text">{item.main}</span>
-                  <span className="leader" aria-hidden />
-                  <span className="hidden max-w-[45%] shrink-0 truncate text-sm text-subtle sm:block">{item.sub}</span>
-                </Link>
-              </li>
+      <div className="wrap page-top">
+        <header>
+          <Link href="/blog" className="eyebrow fade-up group inline-flex items-center gap-2.5 font-semibold tracking-[0.1em]" style={step(0)}>
+            <ArrowRight className="rotate-180 transition-transform duration-300 ease-swift group-hover:-translate-x-1" />
+            全部文章
+          </Link>
+          <h1 className="medium-heading fade-up mt-8 max-w-4xl" style={step(1)}>
+            {post.title}
+          </h1>
+          <p className="eyebrow fade-up mt-6 flex flex-wrap gap-x-3 gap-y-1" style={step(2)}>
+            <time dateTime={post.date}>{post.date}</time>
+            <span aria-hidden>—</span>
+            <span>约 {post.minutes} 分钟</span>
+            {post.tags.map((tag) => (
+              <span key={tag} className="text-subtle">
+                #{tag}
+              </span>
             ))}
-          </ul>
-        </section>
-      )}
+          </p>
+          {post.summary && (
+            <p className="fade-up mt-6 max-w-3xl text-lg leading-8 text-muted" style={step(3)}>
+              {post.summary}
+            </p>
+          )}
+        </header>
 
-      <nav aria-label="上一篇与下一篇" className="grid border-t border-line sm:grid-cols-2">
-        {[
-          { label: "较新一篇", post: newer },
-          { label: "较早一篇", post: older },
-        ].map(({ label, post: p }, i) => {
-          const cell = `band py-7 ${i === 0 ? "border-b border-line sm:border-b-0 sm:border-r" : ""}`;
-          return p ? (
-            <Link key={label} href={`/blog/${p.slug}`} className={`group block transition-colors hover:bg-surface-2 ${cell}`}>
-              <span className="text-xs text-subtle">{label}</span>
-              <span className="mt-1.5 block font-medium leading-snug transition-colors group-hover:text-accent-text">{p.title}</span>
-              <span className="meta mt-1.5 block">{p.date}</span>
-            </Link>
-          ) : (
-            <div key={label} className={cell}>
-              <span className="text-xs text-subtle">{label}</span>
-              <span className="mt-1.5 block text-muted">没有了</span>
+        <div className="fade-up mt-14 grid gap-x-16 lg:grid-cols-[minmax(0,1fr)_14rem]" style={step(4)}>
+          <article className="min-w-0">
+            <div id="post-body" className="prose" dangerouslySetInnerHTML={{ __html: post.html }} />
+            <PostEnhancer targetId="post-body" />
+          </article>
+          {/* 目录：宽屏时固定在正文右侧 */}
+          <aside className="hidden lg:block">
+            <div className="sticky top-28 max-h-[calc(100vh-9rem)] overflow-y-auto">
+              <ScrollSpy items={post.toc} label="目录" title="目录" />
             </div>
-          );
-        })}
-      </nav>
+          </aside>
+        </div>
+
+        {context.length > 0 && (
+          <section className="mt-24">
+            <SectionHead title="这篇笔记的位置" />
+            <ul className="border-t border-line">
+              {context.map((item) => (
+                <li key={item.key} data-reveal>
+                  <Link href={item.href} className="row group -mx-4 grid grid-cols-1 items-baseline gap-x-8 gap-y-1 border-b border-line px-4 py-4 md:mx-0 md:grid-cols-[6.5rem_minmax(0,1fr)_auto]">
+                    <span className="font-mono text-[0.8125rem] text-accent-text">{item.kind}</span>
+                    <span className="min-w-0 text-[1.0625rem] transition-colors duration-250 group-hover:text-accent-text">{item.main}</span>
+                    <span className="meta truncate md:max-w-80 md:text-right">{item.sub}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        <nav aria-label="上一篇与下一篇" className="mt-24 grid gap-4 pb-10 sm:grid-cols-2">
+          {[
+            { label: "较新一篇", post: newer },
+            { label: "较早一篇", post: older },
+          ].map(({ label, post: p }) => (
+            <div key={label} data-reveal>
+              {p ? (
+                <div className="tile">
+                  <span className="eyebrow">{label}</span>
+                  <span className="tile-title mt-3 block text-lg font-medium leading-snug">
+                    <Link href={`/blog/${p.slug}`}>{p.title}</Link>
+                  </span>
+                  <span className="meta mt-auto block pt-5">{p.date}</span>
+                </div>
+              ) : (
+                <div className="flex h-full flex-col rounded-md border border-dashed border-line px-7 py-8">
+                  <span className="eyebrow">{label}</span>
+                  <span className="mt-3 block text-muted">没有了</span>
+                </div>
+              )}
+            </div>
+          ))}
+        </nav>
+      </div>
     </div>
   );
 }

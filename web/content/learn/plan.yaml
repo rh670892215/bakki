@@ -49,6 +49,7 @@ phases:
     milestone: 三个可上线的小作品：简历页 → 手写 CSS 的响应式落地页（做过一次设计重构）→ 原生 JavaScript 应用。
 
   - title: TypeScript、React 与第一次前后端打通
+    short: TS 与 React
     weeks: 7–8 周
     why: 静态类型是回到熟悉的地面；尽早接上自己写的 Go 接口，是后端工程师学前端最强的正反馈。
     stages: [fe-eng, fe-react]
@@ -67,6 +68,7 @@ phases:
     milestone: 学习助手 v2——流式对话、工具调用时间线、写入前人工确认；运行跑在任务队列里，可取消、可续跑；按用户限流与预算。先对受邀用户开放。
 
   - title: 上线、质量与读懂本站
+    short: 上线与质量
     weeks: 11–13 周
     why: 从"能用"到"敢对外开放、能长期维护"：安全与合规、交付与可观测性、测试与性能；最后拆解这个网站本身。
     stages: [ai-production, be-delivery, fe-quality, fe-next]

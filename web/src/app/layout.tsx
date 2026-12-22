@@ -1,6 +1,8 @@
 import "@fontsource-variable/geist";
 import "@fontsource-variable/geist-mono";
 import type { Metadata, Viewport } from "next";
+import { RevealObserver } from "@/components/reveal";
+import { SideRails } from "@/components/side-rails";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { THEME_SCRIPT } from "@/components/theme-script";
@@ -26,22 +28,20 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    // suppressHydrationWarning：下面的内联脚本会在 React 接管前给 <html> 加上 dark 类
+    // suppressHydrationWarning：下面的内联脚本会在 React 接管前给 <html> 加上 dark 与 js 类
     <html lang="zh-CN" className="h-full antialiased" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
       <body className="min-h-full">
-        {/* 顶部一层很淡的强调色光晕 */}
-        <div
-          aria-hidden
-          className="pointer-events-none fixed inset-x-0 top-0 -z-10 h-[30rem] bg-[radial-gradient(56rem_22rem_at_50%_-6rem,var(--glow),transparent)]"
-        />
         <SiteHeader />
-        <div className="frame flex min-h-screen flex-col pt-[4.5rem] sm:pt-20">
-          <main className="site-main flex flex-1 flex-col">{children}</main>
+        <SideRails />
+        {/* 抽屉菜单打开时，这一层整体变模糊（见 globals.css 的 body[data-menu-open]） */}
+        <div id="content" className="flex min-h-screen flex-col">
+          <main className="flex flex-1 flex-col">{children}</main>
           <SiteFooter />
         </div>
+        <RevealObserver />
       </body>
     </html>
   );

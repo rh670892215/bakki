@@ -10,22 +10,12 @@ const TABS = [
 
 export function LearnTabs({ current }: { current: string }) {
   return (
-    <nav aria-label="学习路线" className="mt-7 inline-flex max-w-full overflow-x-auto rounded-full border border-line bg-surface p-1 text-sm [scrollbar-width:none]">
-      {TABS.map((tab) => {
-        const active = tab.href === current;
-        return (
-          <Link
-            key={tab.href}
-            href={tab.href}
-            aria-current={active ? "page" : undefined}
-            className={`shrink-0 rounded-full px-3.5 py-1.5 transition-colors duration-200 ${
-              active ? "bg-surface-2 font-medium text-fg" : "text-muted hover:text-fg"
-            }`}
-          >
-            {tab.label}
-          </Link>
-        );
-      })}
+    <nav aria-label="学习路线" className="mt-10 flex flex-wrap gap-2">
+      {TABS.map((tab) => (
+        <Link key={tab.href} href={tab.href} aria-current={tab.href === current ? "page" : undefined} className="chip">
+          {tab.label}
+        </Link>
+      ))}
     </nav>
   );
 }

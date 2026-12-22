@@ -50,7 +50,7 @@ export function ThemeToggle() {
       type="button"
       onClick={toggle}
       aria-label="切换明暗主题"
-      className="grid h-8 w-7 shrink-0 place-items-center rounded-full text-muted transition-colors hover:bg-surface-2 hover:text-fg sm:w-8"
+      className="icon-btn text-lg"
     >
       <span className="grid place-items-center dark:hidden">
         <MoonIcon />

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 
 type Ready = { status: string; db: string; version: string };
@@ -41,10 +42,23 @@ export function ApiStatus({ className = "" }: { className?: string }) {
   const text =
     state.kind === "ok" ? `服务运行正常 · ${state.data.version.slice(0, 7)}` : state.kind === "error" ? "服务不可用" : "检查服务状态…";
   return (
-    <span className={`inline-flex items-center gap-2 text-xs tabular-nums text-subtle ${className}`} title="浏览器 → Caddy → Go API → PostgreSQL">
+    <span className={`inline-flex items-center gap-2 font-mono text-xs tabular-nums text-subtle ${className}`} title="浏览器 → Caddy → Go API → PostgreSQL">
       <Dot tone={state.kind} />
       {text}
     </span>
+  );
+}
+
+// 竖排状态（屏幕右侧的固定竖栏）：点击去关于页看分项状态
+export function RailStatus() {
+  const state = useReadiness();
+  const text =
+    state.kind === "ok" ? `服务运行正常 · ${state.data.version.slice(0, 7)}` : state.kind === "error" ? "服务不可用" : "检查服务状态";
+  return (
+    <Link href="/about#status" className="rail-text flex items-center gap-2.5" title="浏览器 → Caddy → Go API → PostgreSQL">
+      <Dot tone={state.kind} />
+      {text}
+    </Link>
   );
 }
 
@@ -60,9 +74,9 @@ export function ApiStatusList() {
     ["版本", ok ? state.data.version.slice(0, 7) : "—", state.kind],
   ];
   return (
-    <ul className="flex flex-wrap gap-x-5 gap-y-2">
+    <ul className="flex flex-wrap gap-x-6 gap-y-2.5">
       {items.map(([name, value, tone]) => (
-        <li key={name} className="flex items-center gap-2 text-xs tabular-nums text-subtle">
+        <li key={name} className="flex items-center gap-2 font-mono text-[0.8125rem] tabular-nums text-subtle">
           <Dot tone={tone} />
           <span>{name}</span>
           <span className="text-fg">{value}</span>

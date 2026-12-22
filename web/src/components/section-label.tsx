@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { ArrowRight } from "@/components/icons";
+import { DecoderText } from "@/components/decoder-text";
 
-// 页面眉题：编号小标 + 标题 + 一句导语。所有一级页面共用。
+// 页面眉题：等宽强调色小标 + 大标题（逐字解码出现）+ 一句导语。所有一级页面共用。
 export function PageHead({
   index,
   en,
@@ -15,31 +15,40 @@ export function PageHead({
   lead?: React.ReactNode;
   children?: React.ReactNode;
 }) {
+  const step = (i: number) => ({ "--i": i, "--t": "150ms" }) as React.CSSProperties;
   return (
-    <header className="band rise pb-10 pt-10 sm:pb-12 sm:pt-14">
-      <p className="meta flex items-center gap-2 uppercase tracking-wider">
-        {index && <span className="rounded border border-line px-1.5 py-0.5 tracking-normal">{index}</span>}
-        <span>{en}</span>
+    <header className="page-top pb-4">
+      <p className="eyebrow fade-up" style={step(0)}>
+        {index && `${index}. `}
+        {en}
       </p>
-      <h1 className="mt-4 text-3xl font-semibold tracking-tight sm:text-[2.5rem] sm:leading-[1.15]">{title}</h1>
-      {lead && <p className="mt-4 max-w-xl leading-7 text-muted">{lead}</p>}
-      {children}
+      <h1 className="big-heading fade-up mt-4" style={step(1)}>
+        <DecoderText text={title} delay={300} />
+      </h1>
+      {lead && (
+        <p className="fade-up mt-6 max-w-2xl text-lg leading-8 text-muted" style={step(2)}>
+          {lead}
+        </p>
+      )}
+      {children && (
+        <div className="fade-up" style={step(3)}>
+          {children}
+        </div>
+      )}
     </header>
   );
 }
 
-// 分区标题：编号小标 + 标题，右侧可选链接
+// 分区标题："01. 标题 ————"，右侧可选一个等宽小链接
 export function SectionHead({ index, title, href, linkText }: { index?: string; title: string; href?: string; linkText?: string }) {
   return (
-    <div className="flex items-center justify-between gap-4">
-      <h2 className="flex items-center gap-2.5 text-sm font-medium text-fg-2">
-        {index && <span className="meta rounded border border-line px-1.5 py-0.5 text-[0.6875rem]">{index}</span>}
+    <div className="mb-10 flex items-center justify-between gap-6" data-reveal>
+      <h2 className="num-heading !mb-0 min-w-0 flex-1" data-n={index}>
         {title}
       </h2>
       {href && (
-        <Link href={href} className="group inline-flex items-center gap-1 text-sm text-subtle transition-colors hover:text-fg">
+        <Link href={href} className="link shrink-0 font-mono text-[0.8125rem]">
           {linkText ?? "查看全部"}
-          <ArrowRight className="transition-transform duration-300 ease-swift group-hover:translate-x-0.5" />
         </Link>
       )}
     </div>

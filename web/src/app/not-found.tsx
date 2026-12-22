@@ -1,18 +1,21 @@
 import Link from "next/link";
-import { ArrowRight } from "@/components/icons";
 
+// 404：一个很大的等宽数字、一句话、一个回首页的按钮
 export default function NotFound() {
   return (
-    <div className="band flex flex-1 flex-col justify-center py-24">
-      <p className="meta">404</p>
-      <h1 className="mt-4 text-3xl font-semibold tracking-tight sm:text-4xl">这一页不存在。</h1>
-      <p className="mt-4 max-w-md leading-7 text-muted">要找的内容可能已经搬家，或者从未存在过。</p>
-      <div className="mt-8 flex flex-wrap gap-2 text-sm">
-        <Link href="/" className="group inline-flex items-center gap-1.5 rounded-full bg-fg px-4 py-2 font-medium text-base transition-opacity hover:opacity-90">
+    <div className="shell flex flex-1 flex-col items-center justify-center py-32 text-center">
+      <p className="fade-up font-mono text-[clamp(6.25rem,25vw,12.5rem)] leading-none text-accent-text">404</p>
+      <h1 className="fade-up mt-2 text-[clamp(1.875rem,5vw,3.125rem)] font-semibold tracking-tight" style={{ "--i": 1 } as React.CSSProperties}>
+        这一页不存在
+      </h1>
+      <p className="fade-up mt-5 max-w-md leading-7 text-muted" style={{ "--i": 2 } as React.CSSProperties}>
+        要找的内容可能已经搬家，或者从未存在过。
+      </p>
+      <div className="fade-up mt-12 flex flex-wrap justify-center gap-5" style={{ "--i": 3 } as React.CSSProperties}>
+        <Link href="/" className="btn">
           回到首页
-          <ArrowRight className="transition-transform duration-300 ease-swift group-hover:translate-x-0.5" />
         </Link>
-        <Link href="/blog" className="rounded-full border border-line px-4 py-2 text-muted transition-colors hover:border-line-strong hover:text-fg">
+        <Link href="/blog" className="btn">
           浏览博客
         </Link>
       </div>

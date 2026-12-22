@@ -130,7 +130,7 @@
 `web/src/config/site.ts`：`icp`（ICP 备案号，显示在页脚并链接到工信部备案系统）、`police`（公安备案号，可选）、`tagline`（首页的一句话介绍，站主本人写）。
 
 ### 域名与 HTTPS
-ICP 备案已通过，域名已解析到服务器。服务器侧的切换步骤见 docs/operations.md 的"域名与 HTTPS"一节：修改服务器 `.env` 中的 `SITE_ADDRESS` → `bakki-compose up -d`。
+已启用：`https://bakki.art` 与 `https://www.bakki.art`，证书由 Caddy 自动申请与续期。换服务器或换域名时的步骤见 docs/operations.md 的"域名与 HTTPS"一节。发布脚本的健康检查会随 `SITE_ADDRESS` 自动改走 HTTPS。
 
 ## 7. 完成标准
 

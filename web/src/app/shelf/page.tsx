@@ -15,11 +15,9 @@ export default function ShelfPage() {
   const publishedPosts = getAllPosts().map((p) => p.slug);
 
   return (
-    <div className="shell">
+    <div>
       <PageHead index={navIndex("/shelf")} en="Shelf" title="书架" lead="读过、在读和想读的书与学习资料。读过的大多附有读书笔记。" />
-      <div className="mt-14 md:mt-20">
-        <ShelfExplorer items={items} publishedPosts={publishedPosts} />
-      </div>
+      <ShelfExplorer items={items} publishedPosts={publishedPosts} />
     </div>
   );
 }

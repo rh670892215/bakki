@@ -1,11 +1,9 @@
-import "@fontsource-variable/hanken-grotesk";
-import "@fontsource-variable/jetbrains-mono";
-// Newsreader 带光学尺寸轴（opsz）：大字号自动换用更纤细的字形，标题才有"印刷品"的质感
-import "@fontsource-variable/newsreader/opsz.css";
-import "@fontsource-variable/newsreader/opsz-italic.css";
-import type { Metadata } from "next";
+import "@fontsource-variable/geist";
+import "@fontsource-variable/geist-mono";
+import type { Metadata, Viewport } from "next";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { THEME_SCRIPT } from "@/components/theme-script";
 import { site } from "@/config/site";
 import "./globals.css";
 
@@ -19,13 +17,31 @@ export const metadata: Metadata = {
   openGraph: { type: "website", siteName: site.title, locale: "zh_CN" },
 };
 
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#fbfbfa" },
+    { media: "(prefers-color-scheme: dark)", color: "#0b0b0c" },
+  ],
+};
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="zh-CN" className="h-full antialiased">
-      <body className="flex min-h-full flex-col">
+    // suppressHydrationWarning：下面的内联脚本会在 React 接管前给 <html> 加上 dark 类
+    <html lang="zh-CN" className="h-full antialiased" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
+      <body className="min-h-full">
+        {/* 顶部一层很淡的强调色光晕 */}
+        <div
+          aria-hidden
+          className="pointer-events-none fixed inset-x-0 top-0 -z-10 h-[30rem] bg-[radial-gradient(56rem_22rem_at_50%_-6rem,var(--glow),transparent)]"
+        />
         <SiteHeader />
-        <main className="site-main flex flex-1 flex-col">{children}</main>
-        <SiteFooter />
+        <div className="frame flex min-h-screen flex-col pt-[4.5rem] sm:pt-20">
+          <main className="site-main flex flex-1 flex-col">{children}</main>
+          <SiteFooter />
+        </div>
       </body>
     </html>
   );

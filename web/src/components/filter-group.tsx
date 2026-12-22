@@ -1,4 +1,4 @@
-// 一组互斥的文字筛选项（"全部" + 各个取值），当前项下方有朱色细线。由客户端的筛选组件使用。
+// 一组互斥的筛选胶囊（"全部" + 各个取值）。由客户端的筛选组件使用。
 export function FilterGroup<K extends string>({
   label,
   options,
@@ -12,7 +12,7 @@ export function FilterGroup<K extends string>({
 }) {
   const all: { key: K | null; text: string; count?: number }[] = [{ key: null, text: "全部" }, ...options];
   return (
-    <div role="group" aria-label={label} className="flex flex-wrap items-baseline gap-x-5 gap-y-1 text-sm">
+    <div role="group" aria-label={label} className="flex flex-wrap gap-1.5 text-sm">
       {all.map((option) => {
         const active = value === option.key;
         return (
@@ -21,15 +21,12 @@ export function FilterGroup<K extends string>({
             type="button"
             aria-pressed={active}
             onClick={() => onChange(option.key)}
-            className={`group relative py-1.5 transition-colors duration-200 ${active ? "text-ink" : "text-muted hover:text-ink"}`}
+            className={`rounded-full border px-3 py-1 transition-colors duration-200 ${
+              active ? "border-fg bg-fg text-base" : "border-line text-muted hover:border-line-strong hover:text-fg"
+            }`}
           >
             {option.text}
-            {option.count !== undefined && <span className="ml-1.5 font-mono text-[0.6875rem] text-subtle">{option.count}</span>}
-            <span
-              className={`absolute inset-x-0 bottom-0 h-px origin-left bg-seal transition-transform duration-300 ease-swift ${
-                active ? "scale-x-100" : "scale-x-0"
-              }`}
-            />
+            {option.count !== undefined && <span className={`ml-1.5 text-xs tabular-nums ${active ? "opacity-70" : "text-subtle"}`}>{option.count}</span>}
           </button>
         );
       })}

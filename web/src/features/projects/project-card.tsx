@@ -2,55 +2,45 @@ import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "@/components/icons";
 import type { Project } from "./projects";
 
-function Row({ label, children }: { label: string; children: React.ReactNode }) {
+// 项目卡片：名称与类型、一句话说明、技术标签、规模，以及笔记 / 源码 / 参考教程的入口
+export function ProjectCard({ project }: { project: Project }) {
   return (
-    <div className="grid grid-cols-[3.5rem_1fr] gap-x-6 border-b border-line py-3">
-      <dt className="text-[0.8125rem] leading-6 text-subtle">{label}</dt>
-      <dd className="min-w-0 break-words text-[0.9375rem] leading-6 text-ink-2">{children}</dd>
-    </div>
-  );
-}
-
-// 项目条目：左侧编号与衬线大名，右侧一句话说明、规格表与实现笔记入口
-export function ProjectCard({ project, index }: { project: Project; index: number }) {
-  return (
-    <article id={project.slug} className="grid scroll-mt-8 gap-x-10 gap-y-6 border-t border-ink pb-14 pt-5 md:pb-20 lg:grid-cols-12">
-      <div className="lg:col-span-5">
-        <p className="eyebrow flex gap-3">
-          <span className="text-seal">{String(index + 1).padStart(2, "0")}</span>
-          <span>
-            {project.kind} · {project.year}
-          </span>
+    <article id={project.slug} className="card scroll-mt-24 p-5 hover:border-line-strong sm:p-6">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <h3 className="text-lg font-semibold tracking-tight">{project.name}</h3>
+        <p className="text-xs text-subtle">
+          {project.kind} · {project.year}
         </p>
-        <h2 className="display mt-4 break-words text-[2.75rem] leading-[1.1] md:text-6xl">{project.name}</h2>
       </div>
+      <p className="mt-2.5 text-[0.9375rem] leading-7 text-muted">{project.summary}</p>
 
-      <div className="lg:col-span-6 lg:col-start-7">
-        <p className="font-serif text-xl leading-[1.7] text-ink-2">{project.summary}</p>
-        <dl className="mt-6 border-t border-line">
-          <Row label="技术">{project.stack}</Row>
-          <Row label="规模">{project.size}</Row>
-          {project.reference && (
-            <Row label="参考">
-              <a href={project.reference.url} className="u-link inline-flex items-center gap-1.5">
-                {project.reference.label}
-                <ArrowUpRight />
-              </a>
-            </Row>
-          )}
-          <Row label="源码">
-            <a href={project.repo} className="u-link break-all">
-              {project.repo.replace("https://", "")} <ArrowUpRight />
-            </a>
-          </Row>
-        </dl>
+      <ul className="mt-4 flex flex-wrap gap-1.5">
+        {project.stack.split(" · ").map((tech) => (
+          <li key={tech} className="rounded-full border border-line bg-surface-2 px-2.5 py-0.5 text-xs text-fg-2">
+            {tech}
+          </li>
+        ))}
+        <li className="px-1 py-0.5 text-xs text-subtle">{project.size}</li>
+      </ul>
+
+      <p className="mt-5 flex flex-wrap gap-x-5 gap-y-2 border-t border-line pt-4 text-sm">
         {project.post && (
-          <Link href={`/blog/${project.post}`} className="group mt-6 inline-flex items-center gap-2 font-medium">
-            <span className="decoration-seal decoration-1 underline-offset-[0.3em] group-hover:underline">阅读实现笔记</span>
-            <ArrowRight className="text-seal transition-transform duration-300 ease-swift group-hover:translate-x-1" />
+          <Link href={`/blog/${project.post}`} className="group inline-flex items-center gap-1 font-medium text-accent-text">
+            实现笔记
+            <ArrowRight className="transition-transform duration-300 ease-swift group-hover:translate-x-0.5" />
           </Link>
         )}
-      </div>
+        <a href={project.repo} className="inline-flex items-center gap-1 text-muted transition-colors hover:text-fg">
+          源码
+          <ArrowUpRight />
+        </a>
+        {project.reference && (
+          <a href={project.reference.url} className="inline-flex items-center gap-1 text-muted transition-colors hover:text-fg">
+            参考：{project.reference.label}
+            <ArrowUpRight />
+          </a>
+        )}
+      </p>
     </article>
   );
 }

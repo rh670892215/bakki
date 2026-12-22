@@ -13,7 +13,7 @@ export const metadata = pageMeta({
   path: "/interview",
 });
 
-const TONE: Record<QStatus, Tone> = { ready: "ink", reviewing: "seal", todo: "track" };
+const TONE: Record<QStatus, Tone> = { ready: "done", reviewing: "active", todo: "todo" };
 const ORDER = Object.keys(Q_STATUS) as QStatus[];
 const parts = (counts: QCounts): Part[] => ORDER.map((s) => ({ label: Q_STATUS[s], value: counts[s], tone: TONE[s] }));
 
@@ -24,90 +24,70 @@ export default function InterviewPage() {
   const all = parts(counts);
 
   return (
-    <div className="shell">
-      <PageHead
-        index={navIndex("/interview")}
-        en="Interview"
-        title="面试"
-        lead="按技术方向整理的高频面试题，每道题关联学习路线、自己的笔记与题库。"
-      />
+    <div>
+      <PageHead index={navIndex("/interview")} en="Interview" title="面试" lead="按技术方向整理的高频面试题，每道题关联学习路线、自己的笔记与题库。" />
 
-      <div className="mt-14 grid gap-x-10 gap-y-8 border-t border-ink pt-8 md:mt-20 lg:grid-cols-12">
-        <div className="lg:col-span-5">
-          <SegmentedBar parts={all} />
-          <Legend parts={all} className="mt-4" />
-        </div>
-        <p className="text-sm leading-7 text-muted lg:col-span-6 lg:col-start-7">
+      <section className="band border-t border-line py-8">
+        <SegmentedBar parts={all} />
+        <Legend parts={all} className="mt-3.5" />
+        <p className="mt-5 text-sm leading-7 text-muted">
           标记“已掌握”的标准：不看资料，3 分钟内讲清原理、举出例子、说出取舍。真实面经以牛客与 CodeTop 为主要来源。
         </p>
-      </div>
-
-      <nav aria-label="题目分区" className="mt-10 flex flex-wrap gap-x-6 gap-y-1 pb-14 text-sm md:pb-20">
-        {sections.map((s) => (
-          <a key={s.id} href={`#${s.id}`} className="group py-1 text-muted transition-colors hover:text-ink">
-            <span className="decoration-seal decoration-1 underline-offset-[0.3em] group-hover:underline">{s.title}</span>
-            <span className="ml-1.5 font-mono text-[0.6875rem] text-subtle">{s.questions.length}</span>
-          </a>
-        ))}
-      </nav>
+        <nav aria-label="题目分区" className="mt-6 flex flex-wrap gap-1.5 text-[0.8125rem]">
+          {sections.map((s) => (
+            <a
+              key={s.id}
+              href={`#${s.id}`}
+              className="rounded-full border border-line px-2.5 py-1 text-muted transition-colors hover:border-line-strong hover:text-fg"
+            >
+              {s.title}
+              <span className="ml-1.5 font-mono text-[0.6875rem] text-subtle">{s.questions.length}</span>
+            </a>
+          ))}
+        </nav>
+      </section>
 
       {sections.map((s, i) => (
-        <section key={s.id} id={s.id} className="grid scroll-mt-8 gap-x-10 gap-y-7 border-t border-ink pb-14 pt-5 md:pb-20 lg:grid-cols-12">
-          <div className="lg:col-span-4">
-            <p className="eyebrow flex gap-3">
-              <span className="text-seal">{String(i + 1).padStart(2, "0")}</span>
-              <span>{s.questions.length} 道题</span>
+        <section key={s.id} id={s.id} className="band scroll-mt-24 border-t border-line py-10 sm:py-12">
+          <p className="meta flex flex-wrap items-center gap-x-2.5 gap-y-1">
+            <span className="rounded border border-line px-1.5 py-0.5 text-[0.6875rem]">{String(i + 1).padStart(2, "0")}</span>
+            <span className="font-sans">{s.questions.length} 道题</span>
+          </p>
+          <h2 className="mt-3.5 text-xl font-semibold tracking-tight sm:text-2xl">{s.title}</h2>
+          <SegmentedBar parts={parts(s.counts)} className="mt-4 max-w-40" />
+
+          {(s.relates.length > 0 || s.resources.length > 0) && (
+            <p className="mt-5 flex flex-wrap gap-x-4 gap-y-1 text-[0.8125rem]">
+              {s.relates.map((r) => (
+                <Link key={r.stage.id} href={r.href} className="u-link text-muted">
+                  路线 · {r.stage.title}
+                </Link>
+              ))}
+              {s.resources.map((r) =>
+                r.url ? (
+                  <a key={r.id} href={r.url} className="inline-flex items-center gap-1 text-subtle transition-colors hover:text-fg">
+                    {r.title}
+                    <ArrowUpRight />
+                  </a>
+                ) : (
+                  <Link key={r.id} href={`/shelf#${r.id}`} className="text-subtle transition-colors hover:text-fg">
+                    {r.title}
+                  </Link>
+                ),
+              )}
             </p>
-            <h2 className="display mt-4 text-[2rem] leading-[1.2] md:text-[2.4rem]">{s.title}</h2>
-            <SegmentedBar parts={parts(s.counts)} className="mt-6 max-w-48" />
+          )}
 
-            {s.relates.length > 0 && (
-              <div className="mt-8 text-sm">
-                <p className="eyebrow mb-2">学习路线</p>
-                <ul className="space-y-1.5">
-                  {s.relates.map((r) => (
-                    <li key={r.stage.id}>
-                      <Link href={r.href} className="u-link text-ink-2">
-                        {r.stage.title}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-            {s.resources.length > 0 && (
-              <div className="mt-6 text-sm">
-                <p className="eyebrow mb-2">题库与资料</p>
-                <ul className="space-y-1.5">
-                  {s.resources.map((r) => (
-                    <li key={r.id}>
-                      {r.url ? (
-                        <a href={r.url} className="inline-flex items-center gap-1.5 text-ink-2 transition-colors hover:text-ink">
-                          {r.title}
-                          <ArrowUpRight className="text-subtle" />
-                        </a>
-                      ) : (
-                        <Link href={`/shelf#${r.id}`} className="text-ink-2 transition-colors hover:text-ink">
-                          {r.title}
-                        </Link>
-                      )}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-          </div>
-
-          <ul className="border-t border-line lg:col-span-7 lg:col-start-6">
+          <ul className="mt-6">
             {s.questions.map((q) => (
-              <li key={q.q} className="flex gap-4 border-b border-line py-4">
+              <li key={q.q} className="flex gap-3.5 border-t border-line py-3.5">
                 <StatusMark tone={TONE[q.status]} label={Q_STATUS[q.status]} />
                 <div className="min-w-0 flex-1">
-                  <p className={q.status === "todo" ? "text-ink-2" : "font-medium"}>{q.q}</p>
+                  <p className={`text-[0.9375rem] leading-7 ${q.status === "todo" ? "text-fg-2" : "font-medium"}`}>{q.q}</p>
                   {q.posts.length > 0 && (
-                    <p className="mt-1.5 flex flex-wrap gap-x-5 gap-y-1 text-sm">
+                    <p className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-[0.8125rem]">
                       {q.posts.map((p) => (
-                        <Link key={p.slug} href={`/blog/${p.slug}`} className="u-link text-ink-2">
+                        <Link key={p.slug} href={`/blog/${p.slug}`} className="u-link text-accent-text">
                           笔记 · {p.title}
                         </Link>
                       ))}

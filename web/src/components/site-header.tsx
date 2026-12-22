@@ -1,34 +1,24 @@
+import Image from "next/image";
 import Link from "next/link";
 import { CommandPalette } from "@/components/command-palette";
-import { ArrowUpRight } from "@/components/icons";
 import { navItems } from "@/components/nav";
-import { Seal } from "@/components/seal";
 import { SiteNav } from "@/components/site-nav";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { site } from "@/config/site";
 
-// 宽屏：印章字标 | 导航 | 搜索与 GitHub 一行；窄屏：导航单独一行，放不下时可横向滑动
+// 页眉：一枚悬浮在顶部的胶囊——头像（回首页）、导航、搜索、主题切换。固定定位，不占版面高度。
 export function SiteHeader() {
-  const items = navItems();
   return (
-    <header className="shell">
-      <div className="flex items-center justify-between gap-6 py-5 md:py-7">
-        <Link href="/" className="group flex items-center gap-3" aria-label="bakki 首页">
-          <Seal className="h-7 w-7 transition-transform duration-500 ease-swift group-hover:-rotate-6" />
-          <span className="font-serif text-[1.65rem] leading-none tracking-tight">{site.name}</span>
+    <header className="pointer-events-none fixed inset-x-0 top-0 z-40 flex justify-center px-3 pt-3 sm:pt-4">
+      <div className="pointer-events-auto flex max-w-full items-center gap-0.5 rounded-full border border-line bg-surface/80 p-1 shadow-[0_1px_2px_rgb(0_0_0/0.04),0_10px_30px_-14px_rgb(0_0_0/0.25)] backdrop-blur-md sm:gap-1 sm:p-1.5">
+        <Link href="/" aria-label={`${site.author} 的首页`} className="shrink-0 rounded-full transition-transform duration-300 ease-swift hover:scale-105">
+          <Image src={site.avatar} alt="" width={64} height={64} className="h-7 w-7 rounded-full sm:h-8 sm:w-8" priority />
         </Link>
-        <SiteNav items={items} className="hidden items-center gap-9 text-[0.95rem] md:flex" />
-        <div className="flex items-center gap-1 text-sm text-muted">
-          <CommandPalette />
-          <a href={site.github} className="inline-flex items-center gap-1 px-2 py-1.5 transition-colors hover:text-ink">
-            GitHub
-            <ArrowUpRight />
-          </a>
-        </div>
+        <SiteNav items={navItems()} />
+        <span className="mx-0.5 hidden h-4 w-px shrink-0 bg-line sm:block" aria-hidden />
+        <CommandPalette />
+        <ThemeToggle />
       </div>
-      <SiteNav
-        items={items}
-        className="-mx-5 flex gap-7 overflow-x-auto px-5 pb-3 text-[0.95rem] [scrollbar-width:none] md:hidden [&::-webkit-scrollbar]:hidden"
-      />
     </header>
   );
 }

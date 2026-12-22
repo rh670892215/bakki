@@ -4,7 +4,7 @@ import { STATUS, type Counts, type Stage, type StageRef, type Status, type Track
 
 export const TRACK_LABEL: Record<TrackId, string> = { backend: "后端", frontend: "前端", ai: "AI" };
 
-const TONE: Record<Status, Tone> = { done: "ink", learning: "seal", planned: "track" };
+const TONE: Record<Status, Tone> = { done: "done", learning: "active", planned: "todo" };
 const ORDER = Object.keys(STATUS) as Status[];
 
 export const statusTone = (status: Status): Tone => TONE[status];

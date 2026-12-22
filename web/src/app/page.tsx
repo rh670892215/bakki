@@ -1,14 +1,14 @@
+import Image from "next/image";
 import Link from "next/link";
-import { HeroShore } from "@/components/hero-shore";
-import { ArrowRight } from "@/components/icons";
-import { navItems } from "@/components/nav";
+import { ApiStatus } from "@/components/api-status";
+import { BookIcon, BoxIcon, CompassIcon, FileIcon, GitHubIcon, RssIcon } from "@/components/icons";
 import { Legend, UnitTicks } from "@/components/progress";
 import { SectionHead } from "@/components/section-label";
 import { pageMeta } from "@/config/meta";
+import { site } from "@/config/site";
 import { STACK } from "@/config/stack";
-import { PostGrid } from "@/features/blog/post-grid";
+import { PostRows } from "@/features/blog/post-rows";
 import { getAllPosts } from "@/features/blog/posts";
-import { getInterview, interviewPublished } from "@/features/interview/interview";
 import { getLearningNow, getPlan } from "@/features/learn/tracks";
 import { countParts, countTotal, refTicks } from "@/features/learn/view";
 import { projects } from "@/features/projects/projects";
@@ -17,150 +17,158 @@ import { getShelf } from "@/features/shelf/shelf";
 export const metadata = pageMeta({ path: "/" });
 
 const pad = (n: number) => String(n).padStart(2, "0");
+const delay = (i: number) => ({ "--i": i }) as React.CSSProperties;
 
-// 首页是一页"目录"：主视觉之后，依次是带实时数字的分区索引、学习计划的进度、近期文章、项目与本站的技术说明。
-// 所有数字都在构建期从内容文件统计，不手写。
+// 首页：头像与一句介绍 → 四格入口（带实时数字）→ 学习计划进度 → 最近文章 → 项目 → 本站说明。
+// 所有数字都在构建期从内容文件统计，不手写。介绍语来自 site.tagline（内容由站主确认）。
 export default function Home() {
   const posts = getAllPosts();
   const plan = getPlan();
   const learning = getLearningNow();
   const featured = projects.filter((p) => p.featured);
-  const questions = interviewPublished() ? Object.values(getInterview().counts).reduce((a, b) => a + b, 0) : 0;
 
-  const figures: Record<string, string> = {
-    "/blog": `${posts.length} 篇`,
-    "/learn": `${plan.counts.done} / ${countTotal(plan.counts)} 主题`,
-    "/interview": `${questions} 题`,
-    "/shelf": `${getShelf().length} 项`,
-    "/projects": `${projects.length} 个`,
-  };
+  const cells = [
+    { href: "/blog", Icon: FileIcon, label: "博客", figure: `${posts.length} 篇文章` },
+    { href: "/learn", Icon: CompassIcon, label: "学习", figure: `${plan.counts.done} / ${countTotal(plan.counts)} 个主题` },
+    { href: "/projects", Icon: BoxIcon, label: "项目", figure: `${projects.length} 个项目` },
+    { href: "/shelf", Icon: BookIcon, label: "书架", figure: `${getShelf().length} 本书与资料` },
+  ];
 
   return (
     <div>
-      <HeroShore since={posts.at(-1)?.date.slice(0, 4)} />
-
-      <section className="reveal shell mt-24 md:mt-36">
-        <SectionHead title="目录" en="Index" />
-        <ul>
-          {navItems().map((item, i) => (
-            <li key={item.href} className="border-b border-line">
-              <Link
-                href={item.href}
-                className="group grid grid-cols-[2.25rem_1fr_auto] items-baseline gap-x-4 py-6 md:grid-cols-12 md:gap-x-10 md:py-8"
-              >
-                <span className="eyebrow transition-colors duration-300 group-hover:text-seal md:col-span-1">{pad(i + 1)}</span>
-                <span className="display text-[2.6rem] transition-transform duration-500 ease-swift group-hover:translate-x-3 md:col-span-4 md:text-6xl lg:text-[4.5rem]">
-                  {item.label}
-                </span>
-                <span className="col-span-2 col-start-2 row-start-2 mt-1.5 text-sm leading-6 text-muted md:col-span-5 md:col-start-auto md:row-start-auto md:mt-0 md:text-base">
-                  {item.desc}
-                </span>
-                <span className="col-start-3 row-start-1 flex items-center justify-end gap-3 font-mono text-sm tabular-nums text-ink-2 md:col-span-2 md:col-start-auto md:row-start-auto">
-                  {figures[item.href]}
-                  <ArrowRight className="text-subtle transition-all duration-300 ease-swift group-hover:translate-x-1 group-hover:text-seal" />
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section className="reveal shell mt-24 md:mt-36">
-        <SectionHead title="学习计划" en="Roadmap" href="/learn" linkText="完整计划" />
-        <div className="mt-10 grid gap-x-10 gap-y-12 lg:grid-cols-12">
-          <div className="lg:col-span-4">
-            <p className="font-serif text-[1.4rem] leading-[1.7] text-ink md:text-2xl md:leading-[1.7]">{plan.goal}</p>
-            <Legend parts={countParts(plan.counts)} className="mt-8" />
-            {learning.length > 0 && (
-              <div className="mt-8 border-t border-line pt-5">
-                <p className="eyebrow">正在学</p>
-                <ul className="mt-2 space-y-1">
-                  {learning.map(({ name, ref }) => (
-                    <li key={`${ref.stage.id}-${name}`}>
-                      <Link href={ref.href} className="u-link text-ink-2">
-                        {name}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
+      <section className="band pb-12 pt-8 sm:pb-16 sm:pt-14">
+        <div className="flex items-start justify-between gap-6">
+          <div className="min-w-0">
+            <h1 className="rise text-[2.25rem] font-semibold leading-[1.15] tracking-tight sm:text-5xl sm:leading-[1.1]">
+              Hi, I&apos;m <span className="text-accent-text">{site.author}</span> <span className="wave">👋</span>
+            </h1>
+            {site.tagline && (
+              <p className="rise mt-4 max-w-md text-lg leading-8 text-muted" style={delay(1)}>
+                {site.tagline}。
+              </p>
             )}
+            <div className="rise mt-7 flex flex-wrap items-center gap-2" style={delay(2)}>
+              <ApiStatus className="rounded-full border border-line bg-surface px-3 py-2" />
+              {[
+                { href: site.github, label: "GitHub", Icon: GitHubIcon },
+                { href: "/feed.xml", label: "RSS 订阅", Icon: RssIcon },
+              ].map(({ href, label, Icon }) => (
+                <a
+                  key={href}
+                  href={href}
+                  aria-label={label}
+                  title={label}
+                  className="grid h-9 w-9 place-items-center rounded-full border border-line bg-surface text-muted transition-colors hover:border-line-strong hover:text-fg"
+                >
+                  <Icon />
+                </a>
+              ))}
+            </div>
           </div>
-
-          <ol className="border-t border-line lg:col-span-7 lg:col-start-6">
-            {plan.phases.map((phase, i) => (
-              <li key={phase.title} className="grid grid-cols-[2.25rem_1fr] gap-x-4 border-b border-line py-5 md:gap-x-6">
-                <span className="eyebrow pt-1">{pad(i + 1)}</span>
-                <div className="min-w-0">
-                  <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-                    <h3 className="font-medium">{phase.title}</h3>
-                    <p className="font-mono text-xs tabular-nums text-subtle">
-                      {phase.weeks} · {phase.counts.done} / {countTotal(phase.counts)}
-                    </p>
-                  </div>
-                  <UnitTicks
-                    groups={refTicks(phase.stages)}
-                    label={`${phase.title}：${countParts(phase.counts)
-                      .map((p) => `${p.label} ${p.value}`)
-                      .join("，")}`}
-                    className="mt-3.5"
-                  />
-                </div>
-              </li>
-            ))}
-          </ol>
+          <Image
+            src={site.avatar}
+            alt={`${site.author} 的头像`}
+            width={224}
+            height={224}
+            priority
+            className="rise h-20 w-20 shrink-0 rounded-full shadow-[0_8px_30px_-8px_rgb(0_0_0/0.3)] ring-1 ring-line sm:h-28 sm:w-28"
+          />
         </div>
       </section>
 
-      <section className="reveal shell mt-24 md:mt-36">
-        <SectionHead title="近期文章" en="Writing" href="/blog" linkText={`全部 ${posts.length} 篇`} />
-        <PostGrid posts={posts.slice(0, 6)} />
+      <section aria-label="站点入口" className="rise grid grid-cols-2 border-t border-line sm:grid-cols-4" style={delay(3)}>
+        {cells.map(({ href, Icon, label, figure }, i) => (
+          <Link
+            key={href}
+            href={href}
+            className={`group flex flex-col items-center gap-1.5 border-line px-3 py-7 text-center transition-colors hover:bg-surface-2 ${
+              i % 2 === 0 ? "border-r" : ""
+            } ${i < 2 ? "border-b sm:border-b-0" : ""} ${i < 3 ? "sm:border-r" : "sm:border-r-0"}`}
+          >
+            <Icon className="mb-1 text-xl text-subtle transition-colors duration-300 group-hover:text-accent-text" />
+            <span className="text-[0.9375rem] font-medium">{label}</span>
+            <span className="text-xs text-subtle">{figure}</span>
+          </Link>
+        ))}
       </section>
 
-      <section className="reveal shell mt-24 md:mt-36">
-        <SectionHead title="从零实现" en="Work" href="/projects" linkText="全部项目" />
-        <ul>
-          {featured.map((project, i) => (
-            <li key={project.slug} className="border-b border-line">
-              <Link
-                href={`/projects#${project.slug}`}
-                className="group grid grid-cols-[2.25rem_1fr] items-baseline gap-x-4 gap-y-1.5 py-6 md:grid-cols-12 md:gap-x-10 md:py-7"
-              >
-                <span className="eyebrow transition-colors duration-300 group-hover:text-seal md:col-span-1">{pad(i + 1)}</span>
-                <span className="display text-3xl transition-transform duration-500 ease-swift group-hover:translate-x-2 md:col-span-3 md:text-4xl">
-                  {project.name}
+      <section className="band border-t border-line py-10 sm:py-12">
+        <SectionHead index="01" title="学习计划" href="/learn" linkText="完整计划" />
+        <p className="mt-5 leading-7 text-fg-2">{plan.goal}</p>
+        <Legend parts={countParts(plan.counts)} className="mt-4" />
+        {learning.length > 0 && (
+          <p className="mt-3 text-sm text-muted">
+            正在学：
+            {learning.map(({ name, ref }, i) => (
+              <span key={`${ref.stage.id}-${name}`}>
+                {i > 0 && "、"}
+                <Link href={ref.href} className="u-link text-fg-2">
+                  {name}
+                </Link>
+              </span>
+            ))}
+          </p>
+        )}
+        <ol className="mt-6">
+          {plan.phases.map((phase, i) => (
+            <li key={phase.title} className="border-t border-line py-3.5 first:border-t-0">
+              <div className="flex items-baseline gap-3">
+                <span className="meta w-5 shrink-0">{pad(i + 1)}</span>
+                <h3 className="min-w-0 flex-1 text-[0.9375rem]">{phase.title}</h3>
+                <span className="meta shrink-0">
+                  {phase.counts.done} / {countTotal(phase.counts)}
                 </span>
-                <span className="col-start-2 text-sm text-subtle md:col-span-2 md:col-start-auto">{project.kind}</span>
-                <span className="col-start-2 leading-7 text-muted md:col-span-4 md:col-start-auto">{project.summary}</span>
-                <span className="col-start-2 font-mono text-xs text-subtle md:col-span-2 md:col-start-auto md:text-right">{project.size}</span>
-              </Link>
+              </div>
+              <UnitTicks
+                groups={refTicks(phase.stages)}
+                label={`${phase.title}：${countParts(phase.counts)
+                  .map((p) => `${p.label} ${p.value}`)
+                  .join("，")}`}
+                className="mt-2.5 pl-8"
+              />
             </li>
           ))}
-        </ul>
+        </ol>
       </section>
 
-      <section className="reveal shell mt-24 md:mt-36">
-        <SectionHead title="关于本站" en="Colophon" href="/about" linkText="了解更多" />
-        <div className="mt-10 grid gap-x-10 gap-y-10 lg:grid-cols-12">
-          <div className="lg:col-span-5">
-            <h3 className="display text-[2.5rem] leading-[1.25] md:text-5xl md:leading-[1.25]">
-              这个网站本身，
-              <br />
-              也是一个作品。
-            </h3>
-            <p className="mt-6 max-w-md leading-7 text-muted">
-              前端、后端、数据库、网关与发布流水线全部自建，运行在一台云服务器上。页面顶部那组状态，就是它此刻的真实运行情况。
-            </p>
-          </div>
-          <dl className="border-t border-line lg:col-span-6 lg:col-start-7">
-            {STACK.map(([k, v]) => (
-              <div key={k} className="grid grid-cols-[3.5rem_1fr] gap-x-6 border-b border-line py-4">
-                <dt className="eyebrow pt-1 normal-case tracking-normal">{k}</dt>
-                <dd className="leading-7 text-ink-2">{v}</dd>
+      <section className="band border-t border-line py-10 sm:py-12">
+        <SectionHead index="02" title="最近文章" href="/blog" linkText={`全部 ${posts.length} 篇`} />
+        <PostRows posts={posts.slice(0, 6)} className="mt-4" />
+      </section>
+
+      <section className="band border-t border-line py-10 sm:py-12">
+        <SectionHead index="03" title="从零实现" href="/projects" linkText="全部项目" />
+        <div className="mt-5 grid gap-3 sm:grid-cols-2">
+          {featured.map((project) => (
+            <Link
+              key={project.slug}
+              href={`/projects#${project.slug}`}
+              className="card group block p-5 hover:-translate-y-0.5 hover:border-line-strong hover:shadow-[0_12px_32px_-16px_rgb(0_0_0/0.25)]"
+            >
+              <div className="flex items-baseline justify-between gap-3">
+                <h3 className="font-semibold tracking-tight transition-colors group-hover:text-accent-text">{project.name}</h3>
+                <span className="shrink-0 text-xs text-subtle">{project.kind}</span>
               </div>
-            ))}
-          </dl>
+              <p className="mt-2 text-sm leading-6 text-muted">{project.summary}</p>
+              <p className="mt-4 text-xs text-subtle">{project.size}</p>
+            </Link>
+          ))}
         </div>
+      </section>
+
+      <section className="band border-t border-line py-10 sm:py-12">
+        <SectionHead index="04" title="关于本站" href="/about" linkText="了解更多" />
+        <p className="mt-5 leading-7 text-fg-2">
+          这个网站本身也是一个作品：前端、后端、数据库、网关与发布流水线全部自建，运行在一台云服务器上。页面顶部那个状态，就是它此刻的真实运行情况。
+        </p>
+        <dl className="card mt-5 overflow-hidden text-sm">
+          {STACK.map(([k, v]) => (
+            <div key={k} className="grid grid-cols-[3.25rem_1fr] gap-x-4 border-t border-line px-5 py-3 first:border-t-0">
+              <dt className="text-subtle">{k}</dt>
+              <dd className="leading-6 text-fg-2">{v}</dd>
+            </div>
+          ))}
+        </dl>
       </section>
     </div>
   );

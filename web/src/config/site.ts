@@ -1,7 +1,7 @@
 // 全站配置。新增一个模块 = 在 src/app 下新建路由目录 + 在 nav 里登记一项。
 // 这个文件不依赖 Node API，服务端与客户端组件都可以引用。
 
-// 导航项：label 是中文名，en 是页面眉题里配的英文小标注，desc 是首页目录里的一句功能性说明。
+// 导航项：label 是中文名，en 是页面眉题里配的英文小标注，desc 是一句功能性说明（搜索与页面描述用）。
 export type NavItem = { href: string; label: string; en: string; desc: string };
 
 const nav: NavItem[] = [
@@ -21,9 +21,10 @@ export const site = {
   description: "bank 的个人网站：技术文章、全栈与 AI Agent 学习路线、面试准备、书架与项目。",
   author: "bank",
   github: "https://github.com/rh670892215",
-  // 站主本人的一句话介绍，显示在首页主视觉里。留空则不显示。
-  // 这是代表站主本人的文案，只能由站主填写（见 AGENTS.md R12）。
-  tagline: "",
+  // 头像：站主 GitHub 账号的头像（web/public/avatar.jpg），用在首页、导航与图标里。
+  avatar: "/avatar.jpg",
+  // 首页的一句话介绍。这是代表站主本人的文案，内容由站主确认（见 AGENTS.md R12）；留空则不显示。
+  tagline: "Go 后端工程师，正在学全栈与 AI Agent",
   // ICP 备案号，例如 "京ICP备2026000000号-1"。填写后显示在页脚并链接到工信部备案系统；留空则不显示。
   icp: "",
   // 公安联网备案号（可选），例如 "京公网安备 11000002000001号"。

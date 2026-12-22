@@ -35,7 +35,7 @@ export function Toc({ items }: { items: TocItem[] }) {
   if (items.length === 0) return null;
   return (
     <nav aria-label="目录" className="text-[0.8125rem]">
-      <p className="eyebrow mb-4">目录</p>
+      <p className="meta mb-3">目录</p>
       <ul className="border-l border-line">
         {items.map((item) => {
           const current = item.id === active;
@@ -44,8 +44,8 @@ export function Toc({ items }: { items: TocItem[] }) {
               <a
                 href={`#${item.id}`}
                 aria-current={current ? "location" : undefined}
-                className={`-ml-px block border-l py-1.5 leading-snug transition-colors duration-200 ${item.depth === 3 ? "pl-7" : "pl-4"} ${
-                  current ? "border-seal text-ink" : `border-transparent hover:text-ink ${item.depth === 2 ? "text-muted" : "text-subtle"}`
+                className={`-ml-px block border-l py-1 leading-snug transition-colors duration-200 ${item.depth === 3 ? "pl-6" : "pl-3"} ${
+                  current ? "border-accent text-fg" : "border-transparent text-subtle hover:text-fg"
                 }`}
               >
                 {item.text}

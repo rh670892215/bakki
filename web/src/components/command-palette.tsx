@@ -94,22 +94,21 @@ export function CommandPalette() {
         type="button"
         onClick={open}
         aria-label="搜索（快捷键 ⌘K 或 Ctrl+K）"
-        className="inline-flex items-center gap-2 px-2 py-1.5 transition-colors hover:text-ink"
+        title="搜索  ⌘K"
+        className="grid h-8 w-7 shrink-0 place-items-center rounded-full text-muted transition-colors hover:bg-surface-2 hover:text-fg sm:w-8"
       >
         <SearchIcon />
-        <span className="hidden lg:inline">搜索</span>
-        <kbd className="hidden rounded-[3px] border border-line-strong px-1.5 font-mono text-[0.6875rem] leading-5 text-subtle lg:inline">⌘K</kbd>
       </button>
 
       <dialog
         ref={dialog}
         aria-label="站内搜索"
-        className="palette mx-auto mt-[14vh] w-[min(40rem,calc(100vw-2rem))] max-w-none border border-ink bg-paper p-0 text-ink shadow-[0_24px_60px_-20px_rgb(0_0_0/0.35)]"
+        className="palette mx-auto mt-[14vh] w-[min(36rem,calc(100vw-1.5rem))] max-w-none overflow-hidden rounded-2xl border border-line bg-surface p-0 text-fg shadow-[0_30px_80px_-20px_rgb(0_0_0/0.45)]"
         onClick={(e) => {
           if (e.target === e.currentTarget) e.currentTarget.close(); // 点击遮罩关闭
         }}
       >
-        <div className="flex items-center gap-3 border-b border-line px-5">
+        <div className="flex items-center gap-3 border-b border-line px-4">
           <SearchIcon className="text-subtle" />
           <input
             ref={input}
@@ -135,12 +134,12 @@ export function CommandPalette() {
             aria-controls="palette-list"
             autoComplete="off"
             spellCheck={false}
-            className="h-14 min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-subtle"
+            className="h-13 min-w-0 flex-1 bg-transparent text-[0.9375rem] outline-none placeholder:text-subtle"
           />
-          <kbd className="font-mono text-[0.6875rem] text-subtle">ESC</kbd>
+          <kbd className="meta rounded border border-line px-1.5 py-0.5 text-[0.6875rem]">ESC</kbd>
         </div>
 
-        <ul id="palette-list" role="listbox" aria-label="搜索结果" className="max-h-[52vh] overflow-y-auto py-2">
+        <ul id="palette-list" role="listbox" aria-label="搜索结果" className="max-h-[52vh] overflow-y-auto p-2">
           {results.map((entry, i) => (
             <li key={`${entry.href}-${entry.title}-${entry.kind}`} id={`palette-item-${i}`} role="option" aria-selected={i === active}>
               <button
@@ -148,18 +147,18 @@ export function CommandPalette() {
                 tabIndex={-1}
                 onClick={() => go(entry)}
                 onPointerMove={() => setActive(i)}
-                className={`flex w-full items-baseline gap-4 px-5 py-2.5 text-left ${i === active ? "bg-wash" : ""}`}
+                className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-[0.9375rem] ${i === active ? "bg-surface-2" : ""}`}
               >
                 <span className="min-w-0 flex-1 truncate">{entry.title}</span>
                 {entry.sub && <span className="hidden max-w-[40%] shrink-0 truncate text-sm text-subtle sm:block">{entry.sub}</span>}
-                <span className="eyebrow w-16 shrink-0 text-right normal-case tracking-normal">{entry.kind}</span>
+                <span className="shrink-0 rounded-full border border-line px-2 py-0.5 text-[0.6875rem] text-subtle">{entry.kind}</span>
               </button>
             </li>
           ))}
-          {results.length === 0 && <li className="px-5 py-6 text-sm text-muted">{entries.length === 0 ? "正在加载索引…" : "没有找到相关内容。"}</li>}
+          {results.length === 0 && <li className="px-3 py-6 text-sm text-muted">{entries.length === 0 ? "正在加载索引…" : "没有找到相关内容。"}</li>}
         </ul>
 
-        <p className="flex gap-5 border-t border-line px-5 py-2.5 font-mono text-[0.6875rem] text-subtle">
+        <p className="flex gap-4 border-t border-line px-4 py-2.5 text-[0.6875rem] text-subtle">
           <span>↑↓ 选择</span>
           <span>↵ 打开</span>
           <span>ESC 关闭</span>

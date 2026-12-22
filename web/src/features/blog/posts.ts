@@ -17,9 +17,21 @@ export type PostMeta = {
   summary: string;
   tags: string[];
   draft: boolean;
+  minutes: number; // 估算的阅读时长（分钟）
 };
 
 export type Post = PostMeta & { html: string; toc: TocItem[] };
+
+// 阅读时长估算：中文按每分钟 400 字、英文按每分钟 220 词计；代码块、图片与 HTML 标签不计入。
+function readingMinutes(body: string): number {
+  const text = body
+    .replace(/```[\s\S]*?```/g, " ")
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, " ")
+    .replace(/<[^>]+>/g, " ");
+  const cjk = (text.match(/[\u4e00-\u9fff]/g) ?? []).length;
+  const words = (text.replace(/[\u4e00-\u9fff]/g, " ").match(/[A-Za-z0-9_]+/g) ?? []).length;
+  return Math.max(1, Math.round(cjk / 400 + words / 220));
+}
 
 function readPost(slug: string): { meta: PostMeta; body: string } {
   const raw = fs.readFileSync(path.join(CONTENT_DIR, slug, "index.md"), "utf8");
@@ -41,6 +53,7 @@ function readPost(slug: string): { meta: PostMeta; body: string } {
       summary: typeof fm.summary === "string" ? fm.summary.trim() : "",
       tags: Array.isArray(fm.tags) ? fm.tags.map(String) : [],
       draft: fm.draft === true,
+      minutes: readingMinutes(match[2]),
     },
     body: match[2],
   };

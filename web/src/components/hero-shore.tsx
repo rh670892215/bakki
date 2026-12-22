@@ -1,69 +1,79 @@
-import { ApiStatusChips } from "@/components/api-status";
+import { ApiStatusList } from "@/components/api-status";
+import { Seal } from "@/components/seal";
+import { ShoreCanvas } from "@/components/shore-canvas";
+import { WAVE_LINES, wavePath } from "@/components/shore-math";
+import { site } from "@/config/site";
 
-// "岸"视觉面板：程序生成的水波线在深色面板上缓慢漂移。每条线周期 600，路径长 1800，
-// 向左平移一个周期即无缝循环；颜色由一层静态渐变以 multiply 混合着色，因此线条移动时色彩分布不变。
-const WIDTH = 1200;
-const HEIGHT = 480;
-const PERIOD = 600;
+const VIEW_W = 1200;
+const VIEW_H = 300;
 
-function wavePath(baseY: number, amplitude: number, phase: number, harmonic: number): string {
-  const points: string[] = [];
-  for (let x = 0; x <= PERIOD * 3; x += 12) {
-    const t = (x / PERIOD) * Math.PI * 2;
-    const y = baseY + amplitude * Math.sin(t + phase) + amplitude * 0.35 * Math.sin(harmonic * t + phase * 1.7);
-    points.push(`${x === 0 ? "M" : "L"}${x} ${y.toFixed(1)}`);
-  }
-  return points.join(" ");
-}
-
-const LINES = Array.from({ length: 16 }, (_, i) => {
-  const depth = i / 15; // 0 = 远处（上方，平缓）→ 1 = 近岸（下方，起伏大）
-  return {
-    d: wavePath(150 + i * 19 + depth * depth * 40, 3 + depth * 16, i * 0.9, (i % 3) + 2),
-    opacity: 0.18 + depth * 0.55,
-    width: 0.6 + depth * 0.9,
-    duration: 90 - depth * 50,
-  };
-});
-
-export function HeroShore() {
+// 首页主视觉：字标立在一条贯穿全屏的地平线上，线下是缓慢起伏的水面，向下渐隐成纸面——"岸"。
+// 文案只有站名的释义（bakki 的词源）；站主的一句话介绍取自 site.tagline，留空则不显示。
+export function HeroShore({ since }: { since?: string }) {
   return (
-    <div className="relative overflow-hidden rounded-xl bg-night">
-      <svg
-        viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
-        preserveAspectRatio="xMidYMid slice"
-        className="block aspect-[4/3] w-full sm:aspect-[2/1] lg:aspect-[5/2]"
-        aria-hidden
-      >
-        <defs>
-          <linearGradient id="shore-tint" x1="0" x2="1" y1="0" y2="0">
-            <stop offset="0" stopColor="#c4613f" />
-            <stop offset="0.45" stopColor="#ebdbbc" />
-            <stop offset="1" stopColor="#87867f" />
-          </linearGradient>
-          <radialGradient id="shore-glow" cx="0.18" cy="0.62" r="0.5">
-            <stop offset="0" stopColor="#c4613f" stopOpacity="0.28" />
-            <stop offset="1" stopColor="#c4613f" stopOpacity="0" />
-          </radialGradient>
-        </defs>
-        <rect width={WIDTH} height={HEIGHT} fill="url(#shore-glow)" />
-        {LINES.map((line, i) => (
-          <g key={i} className="shore-wave" style={{ animationDuration: `${line.duration}s` }}>
-            <path d={line.d} fill="none" stroke="#fff" strokeOpacity={line.opacity} strokeWidth={line.width} />
-          </g>
-        ))}
-        <rect width={WIDTH} height={HEIGHT} fill="url(#shore-tint)" style={{ mixBlendMode: "multiply" }} />
-      </svg>
+    <section aria-label={site.title}>
+      <div className="shell pt-8 md:pt-14">
+        <div className="eyebrow flex justify-between gap-6">
+          <span>个人网站</span>
+          {since && <span>自 {since} 年</span>}
+        </div>
 
-      <p className="absolute right-5 top-5 max-w-[16rem] text-right font-serif text-sm leading-relaxed text-on-night-muted sm:right-8 sm:top-7">
-        bakki — 古诺尔斯语里的“岸”，
-        <br />
-        也指地平线上堆起的云。
-      </p>
-      <div className="absolute bottom-5 left-5 right-5 space-y-3 sm:bottom-7 sm:left-8">
-        <p className="font-mono text-xs uppercase tracking-widest text-on-night-muted">bakki.art · 实时运行状态</p>
-        <ApiStatusChips />
+        <div className="mt-12 grid gap-x-10 gap-y-8 md:mt-20 lg:grid-cols-12 lg:items-end">
+          <div className="flex items-end gap-[3%] lg:col-span-8">
+            {/* bakki 五个字母都没有下伸部分，行盒底边压到基线上，字就"立"在地平线上 */}
+            {/* 窄屏单栏：字标占满一行；宽屏与右侧释义并排，按视口宽度缩放并封顶 */}
+            <h1 className="display -mb-[0.115em] text-[min(31vw,18rem)] leading-[0.8] tracking-[-0.045em] lg:text-[min(23vw,20rem)]">{site.name}</h1>
+            <Seal title="岸" className="w-[min(10vw,5.25rem)] shrink-0 lg:w-[min(6.5vw,5.25rem)]" />
+          </div>
+
+          <div className="pb-6 lg:col-span-4 lg:pb-9">
+            <dl className="font-serif text-lg leading-relaxed text-ink-2 md:text-xl">
+              <dt className="mb-1.5 flex flex-wrap items-baseline gap-x-3">
+                <span className="text-2xl text-ink md:text-[1.7rem]">bakki</span>
+                <span className="italic text-muted">n.</span>
+                <span className="eyebrow">古诺尔斯语</span>
+              </dt>
+              <dd className="flex gap-3">
+                <span className="font-mono text-xs leading-[2.4] text-subtle">1</span>
+                <span>岸。与英语 bank 同源。</span>
+              </dd>
+              <dd className="flex gap-3">
+                <span className="font-mono text-xs leading-[2.4] text-subtle">2</span>
+                <span>地平线上堆起的云。</span>
+              </dd>
+            </dl>
+            {site.tagline && <p className="mt-6 border-t border-line pt-5 leading-7 text-ink-2">{site.tagline}</p>}
+          </div>
+        </div>
       </div>
-    </div>
+
+      {/* 地平线与水面：贯穿整个视口宽度 */}
+      <div className="group relative h-[clamp(13rem,34vh,24rem)] border-t border-ink [mask-image:linear-gradient(to_bottom,#000_45%,transparent_96%)]">
+        <svg
+          viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
+          preserveAspectRatio="none"
+          className="absolute inset-0 h-full w-full text-ink transition-opacity duration-500 group-data-[live]:opacity-0"
+          aria-hidden
+        >
+          {WAVE_LINES.map((line) => (
+            <path
+              key={line.t}
+              d={wavePath(line, VIEW_W, VIEW_H)}
+              fill="none"
+              stroke="currentColor"
+              strokeOpacity={line.alpha}
+              strokeWidth={line.width}
+              vectorEffect="non-scaling-stroke"
+            />
+          ))}
+        </svg>
+        <ShoreCanvas />
+      </div>
+
+      <div className="shell -mt-4 flex flex-wrap items-center justify-between gap-x-10 gap-y-3">
+        <ApiStatusList />
+        <p className="eyebrow hidden sm:block">实时运行状态 · Caddy → Go → PostgreSQL</p>
+      </div>
+    </section>
   );
 }

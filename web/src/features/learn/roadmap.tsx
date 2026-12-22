@@ -1,85 +1,90 @@
 import Link from "next/link";
-import { STATUS, type Stage, type Status, type Track } from "./tracks";
+import { ArrowUpRight } from "@/components/icons";
+import { Legend, SegmentedBar, StatusMark } from "@/components/progress";
+import { STATUS, type Counts, type Stage, type Track } from "./tracks";
+import { countParts, statusTone } from "./view";
 
-const PILL: Record<Status, string> = {
-  done: "bg-ink text-paper",
-  learning: "bg-clay text-paper",
-  planned: "border border-line-strong text-subtle",
-};
+const pad = (n: number) => String(n).padStart(2, "0");
 
-export function StatusPill({ status }: { status: Status }) {
+// 进度摘要：分段条 + 带数字的图例
+export function Progress({ counts }: { counts: Counts }) {
+  const parts = countParts(counts);
   return (
-    <span className={`mt-0.5 inline-flex w-14 shrink-0 justify-center self-start rounded-full px-2 py-0.5 text-xs ${PILL[status]}`}>
-      {STATUS[status]}
-    </span>
+    <div>
+      <SegmentedBar parts={parts} />
+      <Legend parts={parts} className="mt-4" />
+    </div>
   );
 }
 
-// 进度条：已学 / 学习中 / 计划 三段
-export function Progress({ counts }: { counts: Track["counts"] }) {
-  const total = counts.done + counts.learning + counts.planned || 1;
+// 作品 / 里程碑：左侧一条朱色竖线
+export function Callout({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="space-y-3">
-      <p className="font-mono text-sm uppercase tracking-wider text-subtle">
-        已学 {counts.done} · 学习中 {counts.learning} · 计划 {counts.planned}
-      </p>
-      <div className="flex h-1.5 overflow-hidden rounded-full bg-line">
-        <div className="bg-ink" style={{ width: `${(counts.done / total) * 100}%` }} />
-        <div className="bg-clay" style={{ width: `${(counts.learning / total) * 100}%` }} />
-      </div>
+    <div className="mt-6 border-l-2 border-seal pl-5">
+      <p className="eyebrow">{label}</p>
+      <p className="mt-1.5 leading-7 text-ink-2">{children}</p>
     </div>
   );
 }
 
 function StageSection({ stage, index }: { stage: Stage; index: number }) {
-  const done = stage.topics.filter((t) => t.status === "done").length;
   return (
-    <section id={stage.id} className="grid scroll-mt-8 gap-6 border-t border-line-strong pt-8 md:grid-cols-[17rem_1fr] md:gap-10">
-      <div>
-        <p className="font-mono text-sm text-subtle">{String(index + 1).padStart(2, "0")}</p>
-        <h2 className="mt-2 text-2xl font-semibold tracking-tight">{stage.title}</h2>
-        <p className="mt-2 text-sm leading-6 text-muted">{stage.goal}</p>
-        <p className="mt-3 font-mono text-xs text-subtle">
-          {done} / {stage.topics.length} 已学
+    <section id={stage.id} className="grid scroll-mt-8 gap-x-10 gap-y-7 border-t border-ink pb-14 pt-5 md:pb-20 lg:grid-cols-12">
+      <div className="lg:col-span-4">
+        <p className="eyebrow flex flex-wrap gap-x-3">
+          <span className="text-seal">{pad(index + 1)}</span>
+          <span>
+            {stage.counts.done} / {stage.topics.length} 已学
+          </span>
+          {stage.weeks && <span className="normal-case tracking-normal">{stage.weeks}</span>}
         </p>
+        <h2 className="display mt-4 text-[2rem] leading-[1.2] md:text-[2.4rem]">{stage.title}</h2>
+        <p className="mt-4 max-w-md leading-7 text-muted">{stage.goal}</p>
+        <SegmentedBar parts={countParts(stage.counts)} className="mt-6 max-w-48" />
       </div>
-      <div>
-        <ul className="divide-y divide-line border-y border-line">
+
+      <div className="lg:col-span-7 lg:col-start-6">
+        <ul className="border-t border-line">
           {stage.topics.map((topic) => (
-            <li key={topic.name} className="flex gap-4 py-3.5">
-              <StatusPill status={topic.status} />
+            <li key={topic.name} className="flex gap-4 border-b border-line py-4">
+              <StatusMark tone={statusTone(topic.status)} label={STATUS[topic.status]} />
               <div className="min-w-0 flex-1">
-                <p className={topic.status === "planned" ? "text-ink-2" : "font-medium"}>{topic.name}</p>
-                {(topic.posts.length > 0 || topic.resources.length > 0) && (
-                  <p className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+                <p className={topic.status === "planned" ? "text-ink-2" : "font-medium"}>
+                  {topic.name}
+                  {topic.optional && <span className="ml-2.5 whitespace-nowrap text-[0.8125rem] font-normal text-subtle">选修</span>}
+                </p>
+                {(topic.posts.length > 0 || topic.resources.length > 0 || topic.links.length > 0) && (
+                  <p className="mt-1.5 flex flex-wrap gap-x-5 gap-y-1 text-sm">
                     {topic.posts.map((post) => (
-                      <Link key={post.slug} href={`/blog/${post.slug}`} className="text-muted underline decoration-line-strong underline-offset-4 hover:text-ink hover:decoration-clay">
+                      <Link key={post.slug} href={`/blog/${post.slug}`} className="u-link text-ink-2">
                         笔记 · {post.title}
                       </Link>
                     ))}
                     {topic.resources.map((r) =>
                       r.url ? (
-                        <a key={r.id} href={r.url} className="text-subtle hover:text-ink">
-                          {r.title} ↗
+                        <a key={r.id} href={r.url} className="inline-flex items-center gap-1 text-subtle transition-colors hover:text-ink">
+                          {r.title}
+                          <ArrowUpRight />
                         </a>
                       ) : (
-                        <Link key={r.id} href={`/shelf#${r.id}`} className="text-subtle hover:text-ink">
+                        <Link key={r.id} href={`/shelf#${r.id}`} className="text-subtle transition-colors hover:text-ink">
                           {r.title}
                         </Link>
                       ),
                     )}
+                    {topic.links.map((link) => (
+                      <a key={link.url} href={link.url} className="inline-flex items-center gap-1 text-subtle transition-colors hover:text-ink">
+                        {link.label}
+                        <ArrowUpRight />
+                      </a>
+                    ))}
                   </p>
                 )}
               </div>
             </li>
           ))}
         </ul>
-        {stage.practice && (
-          <p className="mt-4 rounded-xl bg-card px-5 py-4 text-sm leading-6">
-            <span className="mr-3 font-semibold">阶段作品</span>
-            <span className="text-muted">{stage.practice}</span>
-          </p>
-        )}
+        {stage.practice && <Callout label="阶段作品">{stage.practice}</Callout>}
       </div>
     </section>
   );
@@ -87,9 +92,9 @@ function StageSection({ stage, index }: { stage: Stage; index: number }) {
 
 export function Roadmap({ track }: { track: Track }) {
   return (
-    <div className="space-y-14">
+    <div>
       {track.stages.map((stage, i) => (
-        <StageSection key={stage.title} stage={stage} index={i} />
+        <StageSection key={stage.id} stage={stage} index={i} />
       ))}
     </div>
   );

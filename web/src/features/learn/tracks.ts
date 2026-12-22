@@ -13,16 +13,20 @@ export const STATUS = { done: "已学", learning: "学习中", planned: "计划"
 export type Status = keyof typeof STATUS;
 export type Counts = Record<Status, number>;
 
+export type Link = { label: string; url: string };
 export type Topic = {
   name: string;
   status: Status;
+  optional: boolean; // 选修：不计入阶段估时
   posts: { slug: string; title: string }[]; // 仅包含已发布的文章（草稿不生成页面，不链接）
-  resources: ShelfItem[];
+  resources: ShelfItem[]; // 书架条目：成体系的书、课程与文档
+  links: Link[]; // 单篇文章、规范、官方文档页等不进书架的参考资料
 };
 export type Stage = {
   id: string; // 全局唯一，供 plan.yaml / interview.yaml 引用，也是页面锚点
   title: string;
   goal: string;
+  weeks?: string; // 估时（按每周 8–10 小时、只算必修主题）
   topics: Topic[];
   practice?: string;
   counts: Counts;
@@ -38,6 +42,18 @@ export type Track = {
 export type StageRef = { trackId: TrackId; stage: Stage; href: string };
 
 const ID_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+// 外部链接：必须有名称，地址必须是 http(s)。加入前要实际访问确认（AGENTS.md R15）。
+function parseLinks(raw: unknown, where: string): Link[] {
+  if (raw === undefined) return [];
+  if (!Array.isArray(raw)) throw new Error(`${where}: links must be a list`);
+  return raw.map((item, i) => {
+    const { label, url } = (item ?? {}) as Record<string, unknown>;
+    if (typeof label !== "string" || !label.trim()) throw new Error(`${where}.links[${i}]: label is required`);
+    if (typeof url !== "string" || !/^https?:\/\/\S+$/.test(url)) throw new Error(`${where}.links[${i}]: url must be http(s)`);
+    return { label: label.trim(), url };
+  });
+}
 const LEARN_DIR = () => path.join(process.cwd(), "content/learn");
 
 export const emptyCounts = (): Counts => ({ done: 0, learning: 0, planned: 0 });
@@ -46,10 +62,12 @@ export function addCounts(into: Counts, from: Counts): Counts {
   return into;
 }
 
+// 构建期缓存解析结果。开发环境不缓存：改了 YAML 刷新页面就能看到。
+const CACHE = process.env.NODE_ENV !== "development";
 const trackCache = new Map<TrackId, Track>();
 
 export function getTrack(id: TrackId): Track {
-  const cached = trackCache.get(id);
+  const cached = CACHE ? trackCache.get(id) : undefined;
   if (cached) return cached;
 
   const raw = YAML.parse(fs.readFileSync(path.join(LEARN_DIR(), `${id}.yaml`), "utf8")) ?? {};
@@ -75,8 +93,10 @@ export function getTrack(id: TrackId): Track {
       return {
         name: t.name,
         status: t.status as Status,
+        optional: t.optional === true,
         posts: slugs.filter((slug) => published.has(slug)).map((slug) => ({ slug, title: published.get(slug)! })),
         resources: ((t.resources as string[] | undefined) ?? []).map(getShelfItem),
+        links: parseLinks(t.links, where),
       };
     });
 
@@ -84,6 +104,7 @@ export function getTrack(id: TrackId): Track {
       id: s.id,
       title: String(s.title),
       goal: String(s.goal ?? ""),
+      weeks: typeof s.weeks === "string" ? s.weeks : undefined,
       topics,
       practice: typeof s.practice === "string" ? s.practice : undefined,
       counts,
@@ -114,6 +135,15 @@ export function getStageIndex(): Map<string, StageRef> {
   return index;
 }
 
+// 当前"学习中"的主题，按路线顺序。首页用它展示"正在学"。
+export function getLearningNow(): { name: string; ref: StageRef }[] {
+  const out: { name: string; ref: StageRef }[] = [];
+  for (const ref of getStageIndex().values()) {
+    for (const topic of ref.stage.topics) if (topic.status === "learning") out.push({ name: topic.name, ref });
+  }
+  return out;
+}
+
 export type Phase = {
   title: string;
   weeks: string;
@@ -122,7 +152,22 @@ export type Phase = {
   stages: StageRef[];
   counts: Counts;
 };
-export type Plan = { goal: string; assumption: string; phases: Phase[]; counts: Counts };
+export type Checkpoint = { when: string; what: string };
+export type Plan = {
+  goal: string;
+  assumption: string;
+  basis: string[]; // 这样排的依据
+  habits: string[]; // 贯穿全程的做法
+  checkpoints: Checkpoint[]; // 关键节点
+  phases: Phase[];
+  counts: Counts;
+};
+
+const strings = (raw: unknown, where: string): string[] => {
+  if (raw === undefined) return [];
+  if (!Array.isArray(raw) || raw.some((x) => typeof x !== "string")) throw new Error(`${where}: must be a list of strings`);
+  return raw as string[];
+};
 
 // 全栈学习计划：每个阶段必须且只能被一个 phase 引用，保证计划完整、无重复。
 export function getPlan(): Plan {
@@ -155,6 +200,12 @@ export function getPlan(): Plan {
   return {
     goal: String(raw.goal ?? ""),
     assumption: String(raw.assumption ?? ""),
+    basis: strings(raw.basis, "learn/plan.yaml basis"),
+    habits: strings(raw.habits, "learn/plan.yaml habits"),
+    checkpoints: ((raw.checkpoints as Record<string, unknown>[] | undefined) ?? []).map((c, i) => {
+      if (typeof c.when !== "string" || typeof c.what !== "string") throw new Error(`learn/plan.yaml checkpoints[${i}]: when and what are required`);
+      return { when: c.when, what: c.what };
+    }),
     phases,
     counts: phases.reduce((acc, p) => addCounts(acc, p.counts), emptyCounts()),
   };

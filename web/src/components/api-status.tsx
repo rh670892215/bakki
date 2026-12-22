@@ -23,9 +23,14 @@ function useReadiness(): State {
   return state;
 }
 
-const DOT = { ok: "bg-emerald-400", error: "bg-red-400", loading: "bg-on-night-muted" } as const;
+type Tone = "ok" | "error" | "loading";
+const DOT: Record<Tone, string> = { ok: "bg-ok", error: "bg-seal", loading: "bg-line-strong" };
 
-// 单行状态（页脚）
+function Dot({ tone }: { tone: Tone }) {
+  return <span className={`inline-block h-1.5 w-1.5 shrink-0 rounded-full ${DOT[tone]}`} />;
+}
+
+// 单行状态（页脚、关于页）
 export function ApiStatus() {
   const state = useReadiness();
   const text =
@@ -35,30 +40,31 @@ export function ApiStatus() {
         ? "服务不可用"
         : "检查服务状态…";
   return (
-    <p className="flex items-center gap-2 font-mono text-xs" title="Caddy → Go API → PostgreSQL">
-      <span className={`inline-block h-1.5 w-1.5 rounded-full ${DOT[state.kind]}`} />
+    <span className="inline-flex items-center gap-2 font-mono text-xs" title="浏览器 → Caddy → Go API → PostgreSQL">
+      <Dot tone={state.kind} />
       {text}
-    </p>
+    </span>
   );
 }
 
-// 分项状态（视觉面板 / 关于页）
-export function ApiStatusChips() {
+// 分项状态（首页）：每一层单独一项，文字始终写明状态，不只靠颜色
+export function ApiStatusList() {
   const state = useReadiness();
   const ok = state.kind === "ok";
-  const items: [string, string, keyof typeof DOT][] = [
-    ["Caddy", state.kind === "loading" ? "…" : "在线", state.kind === "loading" ? "loading" : "ok"],
-    ["Go API", ok ? "正常" : state.kind === "error" ? "异常" : "…", state.kind],
-    ["PostgreSQL", ok ? (state.data.db === "up" ? "正常" : "异常") : state.kind === "error" ? "未知" : "…", state.kind],
+  const pending = state.kind === "loading";
+  const items: [string, string, Tone][] = [
+    ["Caddy", pending ? "…" : "在线", pending ? "loading" : "ok"],
+    ["Go API", ok ? "正常" : pending ? "…" : "异常", state.kind],
+    ["PostgreSQL", ok ? (state.data.db === "up" ? "正常" : "异常") : pending ? "…" : "未知", state.kind],
     ["版本", ok ? state.data.version.slice(0, 7) : "—", state.kind],
   ];
   return (
-    <ul className="flex flex-wrap gap-2 font-mono text-[0.72rem]">
-      {items.map(([name, value, kind]) => (
-        <li key={name} className="flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 backdrop-blur">
-          <span className={`inline-block h-1.5 w-1.5 rounded-full ${DOT[kind]}`} />
-          <span className="text-on-night-muted">{name}</span>
-          <span className="text-on-night">{value}</span>
+    <ul className="flex flex-wrap gap-x-6 gap-y-2 font-mono text-xs">
+      {items.map(([name, value, tone]) => (
+        <li key={name} className="flex items-center gap-2">
+          <Dot tone={tone} />
+          <span className="text-subtle">{name}</span>
+          <span className="text-ink">{value}</span>
         </li>
       ))}
     </ul>

@@ -14,10 +14,12 @@ function oneOf<T extends object>(map: T, value: unknown, where: string): keyof T
   return value as keyof T;
 }
 
+// 构建期缓存解析结果（一次构建里会被几十个页面反复调用）。开发环境不缓存：改了 YAML 刷新页面就能看到。
+const CACHE = process.env.NODE_ENV !== "development";
 let cache: ShelfItem[] | undefined;
 
 export function getShelf(): ShelfItem[] {
-  if (cache) return cache;
+  if (CACHE && cache) return cache;
   const raw = YAML.parse(fs.readFileSync(path.join(process.cwd(), "content/shelf.yaml"), "utf8"));
   const seen = new Set<string>();
   cache = (raw?.items ?? []).map((it: Record<string, unknown>, i: number): ShelfItem => {

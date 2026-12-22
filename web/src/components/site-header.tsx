@@ -1,27 +1,34 @@
 import Link from "next/link";
+import { CommandPalette } from "@/components/command-palette";
+import { ArrowUpRight } from "@/components/icons";
 import { navItems } from "@/components/nav";
-import { NavPills } from "@/components/nav-pills";
+import { Seal } from "@/components/seal";
+import { SiteNav } from "@/components/site-nav";
 import { site } from "@/config/site";
 
-// 宽屏：导航 | 字标 | GitHub 三栏；窄屏：字标 + GitHub 一行，导航单独一行可横向滑动
+// 宽屏：印章字标 | 导航 | 搜索与 GitHub 一行；窄屏：导航单独一行，放不下时可横向滑动
 export function SiteHeader() {
   const items = navItems();
   return (
-    <header className="mx-auto w-full max-w-[1280px] px-6 py-5 md:px-10">
-      <div className="grid grid-cols-[1fr_auto] items-center gap-4 xl:grid-cols-[1fr_auto_1fr]">
-        <NavPills items={items} className="hidden xl:flex" />
-        <Link href="/" className="flex items-baseline gap-2 justify-self-start xl:justify-self-center" aria-label="首页">
-          <span className="text-[1.35rem] font-bold uppercase tracking-[0.18em]">{site.name}</span>
-          <span className="font-serif text-lg text-muted">岸</span>
+    <header className="shell">
+      <div className="flex items-center justify-between gap-6 py-5 md:py-7">
+        <Link href="/" className="group flex items-center gap-3" aria-label="bakki 首页">
+          <Seal className="h-7 w-7 transition-transform duration-500 ease-swift group-hover:-rotate-6" />
+          <span className="font-serif text-[1.65rem] leading-none tracking-tight">{site.name}</span>
         </Link>
-        <a
-          href={site.github}
-          className="justify-self-end rounded-full border border-line-strong px-3.5 py-1.5 text-sm text-ink-2 transition-colors hover:bg-card"
-        >
-          GitHub ↗
-        </a>
+        <SiteNav items={items} className="hidden items-center gap-9 text-[0.95rem] md:flex" />
+        <div className="flex items-center gap-1 text-sm text-muted">
+          <CommandPalette />
+          <a href={site.github} className="inline-flex items-center gap-1 px-2 py-1.5 transition-colors hover:text-ink">
+            GitHub
+            <ArrowUpRight />
+          </a>
+        </div>
       </div>
-      <NavPills items={items} className="-mx-6 mt-4 flex overflow-x-auto px-6 pb-1 [scrollbar-width:none] md:-mx-10 md:px-10 xl:hidden" />
+      <SiteNav
+        items={items}
+        className="-mx-5 flex gap-7 overflow-x-auto px-5 pb-3 text-[0.95rem] [scrollbar-width:none] md:hidden [&::-webkit-scrollbar]:hidden"
+      />
     </header>
   );
 }

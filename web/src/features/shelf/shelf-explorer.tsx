@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Meta, SectionLabel } from "@/components/section-label";
+import { FilterGroup } from "@/components/filter-group";
+import { ArrowRight, ArrowUpRight } from "@/components/icons";
 import { SHELF_KINDS, SHELF_STATUS, TRACKS, type ShelfItem } from "./meta";
 
 type Props = { items: ShelfItem[]; publishedPosts: string[] };
@@ -11,36 +12,9 @@ const STATUS_ORDER: ShelfItem["status"][] = ["reading", "read", "want"];
 type TrackKey = keyof typeof TRACKS;
 type KindKey = keyof typeof SHELF_KINDS;
 
-// 一组互斥的筛选按钮（"全部" + 各个取值）
-function Segmented<K extends string>({
-  options,
-  value,
-  onChange,
-}: {
-  options: Record<K, string>;
-  value: K | null;
-  onChange: (v: K | null) => void;
-}) {
-  const entries: [string, K | null][] = [["全部", null], ...(Object.entries(options) as [K, string][]).map(([k, l]): [string, K] => [l, k])];
-  return (
-    <div className="flex flex-wrap overflow-hidden rounded-lg border border-line-strong text-sm">
-      {entries.map(([label, v]) => (
-        <button
-          key={label}
-          type="button"
-          onClick={() => onChange(v)}
-          aria-pressed={value === v}
-          className={`border-r border-line-strong px-3.5 py-1.5 last:border-r-0 ${
-            value === v ? "bg-ink text-paper" : "bg-card-2 text-ink-2 hover:bg-card"
-          }`}
-        >
-          {label}
-        </button>
-      ))}
-    </div>
-  );
-}
+const options = <K extends string>(map: Record<K, string>) => (Object.entries(map) as [K, string][]).map(([key, text]) => ({ key, text }));
 
+// 书架：按"在读 / 读过 / 想读"分组的目录式列表，可按方向与类型筛选
 export function ShelfExplorer({ items, publishedPosts }: Props) {
   const [track, setTrack] = useState<TrackKey | null>(null);
   const [kind, setKind] = useState<KindKey | null>(null);
@@ -49,49 +23,58 @@ export function ShelfExplorer({ items, publishedPosts }: Props) {
 
   return (
     <div>
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <p className="font-mono text-sm uppercase tracking-wider text-subtle">
-          {shown.length} 项{track && ` · ${TRACKS[track]}`}
-          {kind && ` · ${SHELF_KINDS[kind]}`}
-        </p>
-        <div className="flex flex-wrap gap-3">
-          <Segmented options={TRACKS} value={track} onChange={setTrack} />
-          <Segmented options={SHELF_KINDS} value={kind} onChange={setKind} />
-        </div>
+      <div className="flex flex-wrap items-baseline justify-between gap-x-12 gap-y-1 border-t border-ink pt-3">
+        <FilterGroup label="按方向筛选" options={options(TRACKS)} value={track} onChange={setTrack} />
+        <FilterGroup label="按类型筛选" options={options(SHELF_KINDS)} value={kind} onChange={setKind} />
       </div>
 
       {STATUS_ORDER.map((status) => {
         const group = shown.filter((it) => it.status === status);
         if (group.length === 0) return null;
         return (
-          <section key={status} className="mt-14">
-            <SectionLabel title={`${SHELF_STATUS[status]} · ${group.length}`} />
-            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-              {group.map((it) => (
-                <article key={it.id} id={it.id} className="flex scroll-mt-8 flex-col rounded-2xl bg-card p-6">
-                  <Meta tag={SHELF_KINDS[it.kind]}>{it.tracks.map((t) => TRACKS[t]).join(" · ")}</Meta>
-                  <h3 className="mt-4 text-lg font-semibold leading-snug tracking-tight">{it.title}</h3>
-                  <p className="mt-1 text-sm text-subtle">{it.author}</p>
-                  <p className="mt-3 text-sm leading-6 text-muted">{it.desc}</p>
-                  {it.note && <p className="mt-4 border-l-2 border-clay pl-3 font-serif leading-7 text-ink-2">{it.note}</p>}
-                  <div className="mt-auto flex flex-wrap gap-2 pt-6 text-sm">
-                    {it.post && published.has(it.post) && (
-                      <Link href={`/blog/${it.post}`} className="rounded-lg bg-line px-3 py-1.5 transition-colors hover:bg-line-strong">
-                        读书笔记 →
-                      </Link>
-                    )}
-                    {it.url && (
-                      <a href={it.url} className="rounded-lg border border-line-strong px-3 py-1.5 text-ink-2 transition-colors hover:bg-card-2">
-                        访问 ↗
-                      </a>
-                    )}
-                  </div>
-                </article>
-              ))}
+          <section key={status} className="mt-14 grid gap-x-10 gap-y-4 md:mt-20 lg:grid-cols-12">
+            <div className="flex items-baseline gap-4 lg:sticky lg:top-8 lg:col-span-2 lg:block lg:self-start">
+              <h2 className="display text-4xl md:text-5xl">{SHELF_STATUS[status]}</h2>
+              <p className="eyebrow lg:mt-3">{group.length} 项</p>
             </div>
+            <ul className="border-t border-line lg:col-span-10">
+              {group.map((it) => (
+                <li key={it.id} id={it.id} className="grid scroll-mt-8 gap-x-10 gap-y-3 border-b border-line py-6 md:grid-cols-10 md:py-7">
+                  <div className="md:col-span-4">
+                    <h3 className="text-lg font-medium leading-snug tracking-tight">{it.title}</h3>
+                    <p className="mt-1.5 text-sm text-subtle">{it.author}</p>
+                  </div>
+                  <div className="md:col-span-4">
+                    <p className="text-[0.9375rem] leading-7 text-muted">{it.desc}</p>
+                    {it.note && <p className="mt-3 border-l-2 border-seal pl-4 font-serif text-lg leading-relaxed text-ink-2">{it.note}</p>}
+                  </div>
+                  <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 md:col-span-2 md:flex-col md:items-end md:justify-start">
+                    <p className="text-[0.8125rem] text-subtle">
+                      {SHELF_KINDS[it.kind]} · {it.tracks.map((t) => TRACKS[t]).join(" / ")}
+                    </p>
+                    <p className="flex gap-5 text-sm">
+                      {it.post && published.has(it.post) && (
+                        <Link href={`/blog/${it.post}`} className="group inline-flex items-center gap-1.5 text-ink-2 transition-colors hover:text-seal">
+                          笔记
+                          <ArrowRight className="transition-transform duration-300 ease-swift group-hover:translate-x-0.5" />
+                        </Link>
+                      )}
+                      {it.url && (
+                        <a href={it.url} className="inline-flex items-center gap-1.5 text-ink-2 transition-colors hover:text-seal">
+                          访问
+                          <ArrowUpRight />
+                        </a>
+                      )}
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ul>
           </section>
         );
       })}
+
+      {shown.length === 0 && <p className="mt-14 text-muted">没有符合条件的条目。</p>}
     </div>
   );
 }

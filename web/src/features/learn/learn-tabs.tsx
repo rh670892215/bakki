@@ -1,27 +1,34 @@
 import Link from "next/link";
 
-// "技术学习"页内切换：总览（全栈计划）/ 后端 / 前端
+// "学习"页内切换：计划（三条路线串成的总览）/ 前端 / 后端 / AI
 const TABS = [
-  { href: "/learn", label: "总览" },
-  { href: "/learn/backend", label: "后端" },
+  { href: "/learn", label: "计划" },
   { href: "/learn/frontend", label: "前端" },
+  { href: "/learn/backend", label: "后端" },
+  { href: "/learn/ai", label: "AI 与 Agent" },
 ];
 
 export function LearnTabs({ current }: { current: string }) {
   return (
-    <nav className="inline-flex overflow-hidden rounded-lg border border-line-strong text-sm">
-      {TABS.map((tab) => (
-        <Link
-          key={tab.href}
-          href={tab.href}
-          aria-current={tab.href === current ? "page" : undefined}
-          className={`border-r border-line-strong px-4 py-1.5 last:border-r-0 ${
-            tab.href === current ? "bg-ink text-paper" : "bg-card-2 text-ink-2 hover:bg-card"
-          }`}
-        >
-          {tab.label}
-        </Link>
-      ))}
+    <nav aria-label="学习路线" className="flex flex-wrap gap-x-7 gap-y-1 border-t border-ink pt-3 text-[0.95rem]">
+      {TABS.map((tab) => {
+        const active = tab.href === current;
+        return (
+          <Link
+            key={tab.href}
+            href={tab.href}
+            aria-current={active ? "page" : undefined}
+            className={`group relative py-1.5 transition-colors duration-200 ${active ? "text-ink" : "text-muted hover:text-ink"}`}
+          >
+            {tab.label}
+            <span
+              className={`absolute inset-x-0 bottom-0 h-px origin-left bg-seal transition-transform duration-300 ease-swift ${
+                active ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100"
+              }`}
+            />
+          </Link>
+        );
+      })}
     </nav>
   );
 }

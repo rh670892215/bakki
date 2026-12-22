@@ -1,59 +1,64 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { ArrowUpRight } from "@/components/icons";
+import { navIndex } from "@/components/nav";
+import { PageHead } from "@/components/section-label";
+import { pageMeta } from "@/config/meta";
 import { LearnTabs } from "@/features/learn/learn-tabs";
 import { Progress, Roadmap } from "@/features/learn/roadmap";
 import { getTrack, TRACK_IDS, type TrackId } from "@/features/learn/tracks";
 
-// 技术学习 = 总览（/learn）+ 后端 + 前端（页内切换）；AI 学习单独成页。三者共用同一套路线图组件。
+// 学习 = 计划（/learn）+ 前端 + 后端 + AI 四个页签；三条路线共用同一套路线图组件。
 export const dynamicParams = false;
 
 export function generateStaticParams() {
   return TRACK_IDS.map((track) => ({ track }));
 }
 
-const isTech = (id: TrackId) => id !== "ai";
-
 export async function generateMetadata({ params }: PageProps<"/learn/[track]">): Promise<Metadata> {
   const { track } = await params;
   const t = getTrack(track as TrackId);
-  return { title: isTech(t.id) ? `技术学习 · ${t.title}` : "AI 与 Agent 学习", description: t.summary };
+  return pageMeta({ title: `学习路线 · ${t.title}`, description: t.summary, path: `/learn/${t.id}` });
 }
 
 export default async function LearnPage({ params }: PageProps<"/learn/[track]">) {
   const { track: id } = await params;
   const track = getTrack(id as TrackId);
-  const tech = isTech(track.id);
 
   return (
-    <div className="mx-auto w-full max-w-[1280px] px-6 pt-10 md:px-10 md:pt-16">
-      <header className="mb-12 grid gap-8 md:grid-cols-[1fr_1.2fr] md:items-end">
-        <div className="space-y-6">
-          <h1 className="text-5xl font-semibold tracking-tight md:text-7xl">{tech ? "技术学习" : "AI 学习"}</h1>
-          {tech ? (
-            <LearnTabs current={`/learn/${track.id}`} />
-          ) : (
-            <Link href="/learn" className="inline-block text-sm text-muted underline decoration-line-strong underline-offset-4 hover:text-ink">
-              查看全栈 + AI Agent 学习计划 →
-            </Link>
-          )}
-        </div>
-        <p className="font-serif text-xl leading-relaxed text-ink-2 md:text-2xl">{track.summary}</p>
-      </header>
+    <div className="shell">
+      <PageHead index={navIndex("/learn")} en={`Roadmap · ${track.id}`} title={track.title} lead={track.summary} />
 
-      <div className="mb-16 grid gap-6 rounded-2xl bg-card p-6 md:grid-cols-[1fr_1fr] md:items-end md:p-8">
-        <Progress counts={track.counts} />
-        <p className="text-sm leading-6 text-muted md:text-right">
-          路线依据：
-          {track.basis.map((b, i) => (
-            <span key={b.url}>
-              {i > 0 && " · "}
-              <a href={b.url} className="underline decoration-line-strong underline-offset-4 hover:text-ink">
-                {b.label}
-              </a>
-            </span>
-          ))}
-        </p>
+      <div className="mt-14 md:mt-20">
+        <LearnTabs current={`/learn/${track.id}`} />
       </div>
+
+      <div className="mt-10 grid gap-x-10 gap-y-8 pb-14 md:pb-20 lg:grid-cols-12">
+        <div className="lg:col-span-5">
+          <Progress counts={track.counts} />
+        </div>
+        <div className="text-sm leading-7 text-muted lg:col-span-6 lg:col-start-7">
+          <p className="eyebrow mb-2">路线依据</p>
+          <ul className="space-y-1">
+            {track.basis.map((b) => (
+              <li key={b.url}>
+                <a href={b.url} className="u-link inline-flex items-center gap-1.5">
+                  {b.label}
+                  <ArrowUpRight />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+
+      <nav aria-label="阶段" className="-mt-4 flex flex-wrap gap-x-6 gap-y-1 pb-14 text-sm md:-mt-8 md:pb-20">
+        {track.stages.map((stage, i) => (
+          <a key={stage.id} href={`#${stage.id}`} className="group py-1 text-muted transition-colors hover:text-ink">
+            <span className="mr-1.5 font-mono text-[0.6875rem] text-subtle">{String(i + 1).padStart(2, "0")}</span>
+            <span className="decoration-seal decoration-1 underline-offset-[0.3em] group-hover:underline">{stage.title}</span>
+          </a>
+        ))}
+      </nav>
 
       <Roadmap track={track} />
     </div>

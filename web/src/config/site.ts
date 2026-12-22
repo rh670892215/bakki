@@ -1,22 +1,32 @@
 // 全站配置。新增一个模块 = 在 src/app 下新建路由目录 + 在 nav 里登记一项。
-// match：哪些路径算作该导航项（默认只有 href 自身及其子路径）；多个导航项都匹配时，取前缀最长的那个。
-export type NavItem = { href: string; label: string; match?: string[] };
+// 这个文件不依赖 Node API，服务端与客户端组件都可以引用。
+
+// 导航项：label 是中文名，en 是页面眉题里配的英文小标注，desc 是首页目录里的一句功能性说明。
+export type NavItem = { href: string; label: string; en: string; desc: string };
 
 const nav: NavItem[] = [
-  { href: "/blog", label: "博客" },
-  { href: "/learn", label: "技术学习", match: ["/learn", "/learn/backend", "/learn/frontend"] },
-  { href: "/learn/ai", label: "AI 学习" },
-  { href: "/interview", label: "面试" },
-  { href: "/shelf", label: "书架" },
-  { href: "/projects", label: "项目" },
-  { href: "/about", label: "关于" },
+  { href: "/blog", label: "博客", en: "Writing", desc: "Go 运行时、分布式系统、数据库与中间件的原理笔记" },
+  { href: "/learn", label: "学习", en: "Roadmap", desc: "全栈 + AI Agent 的学习计划与三条路线，进度随笔记更新" },
+  { href: "/interview", label: "面试", en: "Interview", desc: "按技术方向整理的高频题，关联学习路线与笔记" },
+  { href: "/shelf", label: "书架", en: "Shelf", desc: "读过、在读和想读的书、课程与资料" },
+  { href: "/projects", label: "项目", en: "Work", desc: "亲手实现一遍常用的基础设施" },
+  { href: "/about", label: "关于", en: "About", desc: "这个网站，以及它是怎么搭起来的" },
 ];
 
 export const site = {
   name: "bakki",
   title: "bakki · 岸",
+  // 正式域名：用于 canonical、sitemap、RSS 与分享卡片里的绝对地址
+  url: "https://bakki.art",
   description: "bank 的个人网站：技术文章、全栈与 AI Agent 学习路线、面试准备、书架与项目。",
   author: "bank",
   github: "https://github.com/rh670892215",
+  // 站主本人的一句话介绍，显示在首页主视觉里。留空则不显示。
+  // 这是代表站主本人的文案，只能由站主填写（见 AGENTS.md R12）。
+  tagline: "",
+  // ICP 备案号，例如 "京ICP备2026000000号-1"。填写后显示在页脚并链接到工信部备案系统；留空则不显示。
+  icp: "",
+  // 公安联网备案号（可选），例如 "京公网安备 11000002000001号"。
+  police: "",
   nav,
 };
